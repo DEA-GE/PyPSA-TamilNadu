@@ -1,4 +1,4 @@
-"""Coal unit availability: auxiliary consumption, planned maintenance and forced outages.
+"""Coal and nuclear unit availability: auxiliary consumption, planned maintenance and forced outages.
 
 The ``outages`` section of a run config (see ``config/defaults.yaml``) turns
 this on. For every committable coal unit, the hourly ``p_max_pu`` becomes
@@ -64,6 +64,31 @@ PyPSA's maintenance scheduling needs the whole year in one solve (each event
 must fit inside the optimisation horizon), so ``optimise`` solves one MILP over
 the year at daily resolution without unit commitment and then fixes the
 schedule as hourly availability for every run mode, including rolling runs.
+
+**Nuclear** (``nuclear``): with ``record`` (the default) Tamil Nadu's nuclear
+units (Kudankulam 1-2, MAPS 1-2, sized at their rating less the largest
+scheduled export) get the coal logic without the capability cap:
+
+    base availability x (1 - share of the hour out)
+
+- Base availability is 1 - auxiliary consumption under ``net_of_auxiliary``:
+  gross capacity less the reference (net) unit power in the IAEA Power Reactor
+  Information System (Kudankulam VVER-1000 1,000/932 MW, MAPS PHWR 220/205 MW:
+  6.8%; ``data/model_inputs/nuclear_auxiliary_consumption.csv``).
+- No security reserve is held on nuclear: IEGC 2023, Regulation 30(10)(h),
+  Table 4, proviso 2, exempts nuclear stations from mandatory primary response.
+- Outages come from the NITI nuclear outage record
+  (``data/model_inputs/nuclear_unit_outages_FY2025_26.csv``) under the same
+  ``planned``, ``forced`` and ``resolution`` settings as coal. MAPS 1, shut
+  since January 2018, is out of service all year. With ``planned: none`` and
+  ``forced: none`` the other units run at base availability all year.
+
+The units run at their availability (``p_min_pu`` = ``p_max_pu``): nuclear is
+must-run, and the observed daily nuclear energy target is switched off for the
+run (``run_9ba_selection``). The REA export reservations keep their fixed
+schedules. ``none`` leaves nuclear as in earlier runs (static availability and
+the daily energy target). The SRPC declared capacity and the NITI nuclear
+generation are kept for validation (``scripts/validate_nuclear_availability.py``).
 """
 
 from __future__ import annotations
@@ -84,6 +109,12 @@ DEFAULT_AUXILIARY = "data/model_inputs/coal_auxiliary_consumption.csv"
 DEFAULT_CAPABILITY = "data/model_inputs/coal_unit_capability_FY2025_26.csv"
 DEFAULT_DECLARED = "data/model_inputs/central_station_declared_capacity_FY2025_26.csv"
 DEFAULT_DECLARED_UNITS = "data/model_inputs/central_station_units.csv"
+NUCLEAR_CHOICES = ("record", "none")
+NUCLEAR_DEFAULTS = {
+    "nuclear": "record",
+    "nuclear_record": "data/model_inputs/nuclear_unit_outages_FY2025_26.csv",
+    "nuclear_auxiliary": "data/model_inputs/nuclear_auxiliary_consumption.csv",
+}
 
 BASE_CHOICES = ("net_of_auxiliary", "gross", "model")
 DERATING_CHOICES = ("demonstrated", "none")
@@ -94,7 +125,7 @@ FORCED_CHOICES = ("none", "actual", "sampled")
 SECTION_KEYS = {
     "enabled", "base_availability", "partial_derating", "central_availability", "resolution",
     "planned", "forced", "seed", "record", "auxiliary", "capability", "declared_capacity",
-    "declared_units", "maintenance_schedule",
+    "declared_units", "maintenance_schedule", *NUCLEAR_DEFAULTS,
 }
 ALWAYS_IMPOSED = ("commissioning", "commercial")
 KINDS = ("planned", "forced", "commercial", "commissioning", "reserve_shutdown")
@@ -120,6 +151,10 @@ def validate_section(section: Mapping[str, Any]) -> dict[str, Any]:
     if unknown:
         raise OutageError(f"outages: unknown keys {sorted(unknown)}")
     settings = dict(section)
+    # Sections written before the nuclear keys existed take their defaults.
+    for key, default in NUCLEAR_DEFAULTS.items():
+        if settings.get(key) is None:
+            settings[key] = default
     if not isinstance(settings.get("enabled"), bool):
         raise OutageError("outages.enabled must be true or false")
     for key, choices in (
@@ -129,6 +164,7 @@ def validate_section(section: Mapping[str, Any]) -> dict[str, Any]:
         ("resolution", RESOLUTION_CHOICES),
         ("planned", PLANNED_CHOICES),
         ("forced", FORCED_CHOICES),
+        ("nuclear", NUCLEAR_CHOICES),
     ):
         value = str(settings.get(key)).strip().lower()
         if value not in choices:
@@ -142,7 +178,10 @@ def validate_section(section: Mapping[str, Any]) -> dict[str, Any]:
     seed = settings.get("seed")
     if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
         raise OutageError("outages.seed must be a non-negative integer")
-    for key in ("record", "auxiliary", "capability", "declared_capacity", "declared_units"):
+    for key in (
+        "record", "auxiliary", "capability", "declared_capacity", "declared_units",
+        *[key for key in NUCLEAR_DEFAULTS if key != "nuclear"],
+    ):
         if not settings.get(key):
             raise OutageError(f"outages.{key} must name a CSV file")
         settings[key] = str(settings[key])
@@ -435,6 +474,9 @@ class OutageResult:
     forced_parameters: pd.DataFrame | None = None
     maintenance_schedule: pd.DataFrame | None = None
     notes: list[str] = field(default_factory=list)
+    # Nuclear units, when outages.nuclear is not none (the energy target is then off).
+    nuclear_units: pd.DataFrame | None = None
+    nuclear_forced_parameters: pd.DataFrame | None = None
 
 
 def _daily_network(network: pypsa.Network) -> pypsa.Network:
@@ -688,7 +730,175 @@ def apply_outages(
         frame = shares.get(kind)
         summary[f"{kind}_hours"] = frame.reindex(columns=units, fill_value=0.0).sum() if frame is not None else 0.0
     summary["mean_availability"] = availability.mean()
-    return OutageResult(units=summary, forced_parameters=forced_parameters, maintenance_schedule=schedule, notes=notes)
+    result = OutageResult(units=summary, forced_parameters=forced_parameters, maintenance_schedule=schedule, notes=notes)
+    if settings["nuclear"] != "none":
+        nuclear = apply_nuclear_outages(
+            network, settings, schedule=schedule, solver_name=solver_name, threads=threads
+        )
+        if nuclear is not None:
+            result.nuclear_units = nuclear.units
+            result.nuclear_forced_parameters = nuclear.forced_parameters
+            result.notes.extend(nuclear.notes)
+            if nuclear.maintenance_schedule is not None:
+                parts = [frame for frame in (schedule, nuclear.maintenance_schedule) if frame is not None]
+                result.maintenance_schedule = pd.concat(parts, ignore_index=True)
+    return result
+
+
+def apply_nuclear_outages(
+    network: pypsa.Network,
+    settings: Mapping[str, Any],
+    *,
+    schedule: pd.DataFrame | None = None,
+    solver_name: str = "highs",
+    threads: int | None = None,
+) -> OutageResult | None:
+    """Set the hourly availability of the nuclear units and make them run at it.
+
+    ``settings`` is a validated ``outages`` section with ``nuclear: record``.
+    Availability is base availability x (1 - share of the hour out), with the
+    outage record governed by ``planned`` and ``forced`` as for coal; there is
+    no capability derating and no security reserve (see the module
+    docstring). ``schedule`` is a maintenance schedule already chosen (coal, or
+    given in the settings): its rows for nuclear units are used with
+    ``planned: optimise``; without any, the nuclear maintenance is scheduled
+    here, after coal. Returns ``None`` when the network has no nuclear unit of
+    the auxiliary table.
+    """
+    snapshots = pd.DatetimeIndex(network.snapshots)
+    auxiliary = read_auxiliary(settings["nuclear_auxiliary"])
+    units = auxiliary.index.intersection(network.generators.index)
+    if units.empty:
+        return None
+    notes: list[str] = []
+    record = read_record(settings["nuclear_record"])
+    record = record[record.component.isin(units)]
+    period = record[(record.date >= snapshots[0].normalize()) & (record.date <= snapshots[-1].normalize())]
+    out_of_service = out_of_service_units(period, snapshots.normalize()) if not period.empty else []
+    p_nom = network.generators.loc[units, "p_nom"].astype(float)
+
+    imposed = [*ALWAYS_IMPOSED]
+    if settings["planned"] == "actual":
+        imposed.append("planned")
+    if settings["forced"] == "actual":
+        imposed.append("forced")
+    rows = period[period.kind.isin(imposed) & ~period.component.isin(out_of_service)]
+    shares = hourly_outage(rows, snapshots)
+    if out_of_service:
+        shares["out_of_service"] = pd.DataFrame(1.0, index=snapshots, columns=out_of_service)
+    if settings["base_availability"] == "net_of_auxiliary":
+        base = 1.0 - auxiliary[units] / 100.0
+    elif settings["base_availability"] == "gross":
+        base = pd.Series(1.0, index=units)
+    else:
+        base = network.generators.loc[units, "p_max_pu"].astype(float)
+
+    physical = p_nom.copy()
+    if "capacity_mw" in record.columns and not record.empty:
+        physical = record.groupby("component").capacity_mw.first().reindex(units).fillna(physical)
+    forced_parameters = None
+    if settings["forced"] == "sampled":
+        forced_parameters = forced_outage_parameters(record, physical, exclude=out_of_service)
+        sampled_units = physical.index.difference(out_of_service)
+        drawn = sample_forced_outages(forced_parameters, physical[sampled_units], snapshots, settings["seed"])
+        blocked = _combine(shares, [*imposed, "out_of_service"], snapshots, sampled_units)
+        shares["forced"] = drawn.mul(1.0 - blocked)
+    nuclear_schedule = None
+    if settings["planned"] == "optimise":
+        given = None if schedule is None else schedule[schedule.component.isin(units)]
+        if given is not None and not given.empty:
+            nuclear_schedule = given
+        else:
+            unavailable = _combine(shares, [*ALWAYS_IMPOSED, "out_of_service"], snapshots, units)
+            scheduling = network.copy()
+            _set_availability(scheduling, units, base, (1.0 - unavailable).mul(base, axis=1))
+            durations = record[record.kind == "planned"].groupby("component").outage_days.sum()
+            durations = np.ceil(durations.reindex(units).fillna(0.0).drop(out_of_service, errors="ignore"))
+            nuclear_schedule = schedule_maintenance(scheduling, durations, solver_name=solver_name, threads=threads)
+            notes.append(f"Nuclear maintenance scheduled by PyPSA for {int((durations >= 1).sum())} units.")
+        in_period = (nuclear_schedule.date >= snapshots[0].normalize()) & (
+            nuclear_schedule.date <= snapshots[-1].normalize()
+        )
+        planned_shares = hourly_outage(nuclear_schedule[in_period].assign(kind="planned"), snapshots).get("planned")
+        if planned_shares is not None:
+            shares["planned"] = planned_shares
+
+    total = _combine(shares, list(shares), snapshots, units)
+    availability = (1.0 - total).mul(base, axis=1)
+    availability, capped = _cap_at_station_less_exports(network, availability, total, base, physical)
+    if capped:
+        notes.append(f"Nuclear units capped at station output less the export schedule: {', '.join(capped)}.")
+    if settings["resolution"] != "hourly":
+        commissioned = 1.0 - _combine(shares, ["commissioning"], snapshots, units)
+        availability, _ = smooth_availability(availability, commissioned, settings["resolution"])
+    # Must-run at the availability: minimum output equals the hourly limit.
+    _set_availability(network, units, base, availability)
+    _set_series(network, "p_min_pu", availability.reindex(index=network.snapshots, columns=units, fill_value=0.0))
+
+    summary = pd.DataFrame(index=units)
+    summary.index.name = "component"
+    summary["p_nom_mw"] = p_nom
+    summary["auxiliary_consumption_pct"] = auxiliary[units]
+    summary["base_availability"] = base
+    for kind in ("planned", "forced", "out_of_service"):
+        frame = shares.get(kind)
+        summary[f"{kind}_hours"] = frame.reindex(columns=units, fill_value=0.0).sum() if frame is not None else 0.0
+    weights = network.snapshot_weightings.generators.reindex(snapshots).fillna(1.0)
+    summary["mean_availability"] = availability.mean()
+    summary["available_gwh"] = availability.mul(p_nom, axis=1).mul(weights, axis=0).sum() / 1_000.0
+    notes.append(
+        f"Nuclear: {summary.available_gwh.sum():,.0f} GWh available to Tamil Nadu's units, "
+        "run as must-run; the nuclear energy target is off."
+    )
+    return OutageResult(
+        units=summary, forced_parameters=forced_parameters, maintenance_schedule=nuclear_schedule, notes=notes
+    )
+
+
+EXPORT_AUDIT = ROOT / "model" / "rea_plant_export_reservation_audit.csv"
+
+
+def _cap_at_station_less_exports(
+    network: pypsa.Network,
+    availability: pd.DataFrame,
+    out_share: pd.DataFrame,
+    base: pd.Series,
+    physical_mw: pd.Series,
+    audit_path: Path = EXPORT_AUDIT,
+) -> tuple[pd.DataFrame, list[str]]:
+    """Keep Tamil Nadu's units plus the fixed export schedule within the station's output.
+
+    A station with an REA export reservation is split into Tamil Nadu units
+    (rating less the largest export, shared over all units) and the export
+    schedule. When units are out, the export schedule can take more than its
+    share of what runs: MAPS runs one of its two units, and the export comes
+    from that unit alone. Each hour, Tamil Nadu's units are scaled down so
+    that they and the export schedule do not exceed the station's available
+    net output (physical rating x base availability x (1 - share out)).
+    Returns the availability and the reservations that bound in some hour.
+    """
+    if not Path(audit_path).exists():
+        return availability, []
+    audit = pd.read_csv(audit_path)
+    availability = availability.copy()
+    p_nom = network.generators.p_nom
+    capped = []
+    for row in audit.itertuples():
+        members = [c for c in str(row.component_ids).split(";") if c in availability.columns]
+        if not members or row.reservation_generator not in network.generators.index:
+            continue
+        station_mw = (1.0 - out_share[members]).mul(base[members] * physical_mw[members], axis=1).sum(axis=1)
+        export_mw = (
+            network.get_switchable_as_dense("Generator", "p_max_pu")[row.reservation_generator]
+            * float(p_nom[row.reservation_generator])
+        )
+        limit = (station_mw - export_mw).clip(lower=0.0)
+        tamil_nadu_mw = availability[members].mul(p_nom[members], axis=1).sum(axis=1)
+        scale = (limit / tamil_nadu_mw.where(tamil_nadu_mw > 0)).clip(upper=1.0).fillna(1.0)
+        if (scale < 1.0 - 1e-9).any():
+            capped.append(str(row.reservation_generator))
+        availability[members] = availability[members].mul(scale, axis=0)
+    return availability, capped
 
 
 COST_AUDIT = ROOT / "model" / "coal_operating_cost_audit.csv"
@@ -797,6 +1007,12 @@ def write_outputs(result: OutageResult, output_dir: Path) -> None:
     result.units.to_csv(output_dir / "coal_unit_availability.csv")
     if result.forced_parameters is not None:
         result.forced_parameters.drop(columns="durations_h").to_csv(output_dir / "forced_outage_parameters.csv")
+    if result.nuclear_units is not None:
+        result.nuclear_units.to_csv(output_dir / "nuclear_unit_availability.csv")
+    if result.nuclear_forced_parameters is not None:
+        result.nuclear_forced_parameters.drop(columns="durations_h").to_csv(
+            output_dir / "nuclear_forced_outage_parameters.csv"
+        )
     if result.maintenance_schedule is not None:
         schedule = result.maintenance_schedule.copy()
         schedule["date"] = pd.to_datetime(schedule.date).dt.strftime("%Y-%m-%d")

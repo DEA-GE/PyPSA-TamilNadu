@@ -224,7 +224,7 @@ technologies:
   fixed_capacities: null
 
 outages:
-  # Coal unit availability (scripts/generator_outages.py): auxiliary
+  # Coal and nuclear unit availability (scripts/generator_outages.py): auxiliary
   # consumption, planned maintenance and forced outages of the committable coal
   # units. Off by default, so a run without this section solves the model as
   # it is (static coal p_max_pu 0.85). When on, days before commissioning,
@@ -271,6 +271,20 @@ outages:
   # run (maintenance_schedule.csv in its folder), used instead of scheduling
   # again. The Snakemake workflow schedules once and shares it.
   maintenance_schedule: null
+  # Nuclear units (Kudankulam 1-2, MAPS 1-2):
+  #   record  base availability x (1 - share of the hour out): 1 - auxiliary
+  #           consumption (IAEA PRIS gross and net capacity) under
+  #           base_availability net_of_auxiliary, no capability cap and no
+  #           security reserve, and the NITI nuclear outage record under the
+  #           planned, forced and resolution settings above. The units run at
+  #           this availability (must-run) and the observed daily nuclear
+  #           energy target is switched off for the run.
+  #   none    leave nuclear as before (observed daily energy target)
+  nuclear: record
+  # Nuclear outage record and auxiliary consumption, from
+  # scripts/prepare_coal_outages.py.
+  nuclear_record: data/model_inputs/nuclear_unit_outages_FY2025_26.csv
+  nuclear_auxiliary: data/model_inputs/nuclear_auxiliary_consumption.csv
 
 exchange_trading:
   # Price-responsive power-exchange trading (scripts/exchange_trading.py). Off

@@ -1753,6 +1753,15 @@ def _run_selection(
             f"{(summary.mean_availability * summary.p_nom_mw).sum():,.0f} of "
             f"{summary.p_nom_mw.sum():,.0f} MW. " + " ".join(outage_result.notes)
         )
+        if outage_result.nuclear_units is not None:
+            # Nuclear now runs at its hourly availability (must-run); the
+            # observed daily energy would clash with it.
+            previous = (energy_targets or {}).get("nuclear", "target")
+            energy_targets = {**(energy_targets or {}), "nuclear": "free"}
+            report(
+                f"Nuclear outages ({outages.get('nuclear', 'record')}): nuclear runs at its hourly availability; "
+                f"energy_targets.nuclear {previous} -> free for this run."
+            )
     with profiler.phase("apply_exchange_trading"):
         trading_result = apply_exchange_trading(base_network, exchange_trading)
     if trading_result is not None:

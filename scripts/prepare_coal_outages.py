@@ -1,4 +1,4 @@
-"""Coal unit outages and auxiliary consumption, FY2025-26, for the outage module.
+"""Coal and nuclear unit outages and coal auxiliary consumption, FY2025-26, for the outage module.
 
 Reads the NITI Dashboard (ICED) unit outage and auxiliary consumption exports in
 ``data/source/NITI dashboard/`` and writes two model inputs used by
@@ -34,6 +34,19 @@ Reads the NITI Dashboard (ICED) unit outage and auxiliary consumption exports in
     hour, so the cap errs on the low side. Units with fewer than
     ``MIN_CLEAN_DAYS`` such days are not capped (capability 1).
 
+``data/model_inputs/nuclear_unit_outages_FY2025_26.csv``
+    The same record for the model's Tamil Nadu nuclear units (Kudankulam 1-2,
+    MAPS 1-2) from NITI's nuclear outage exports, for ``outages.nuclear:
+    record``. The nuclear export has a few days with two rows (maintenance and
+    a forced outage); their shares are added (at most one day) and the day
+    keeps the kind with the larger share, maintenance on a tie.
+
+``data/model_inputs/nuclear_auxiliary_consumption.csv``
+    Auxiliary consumption of the nuclear units: gross capacity less the
+    reference (net) unit power of the IAEA Power Reactor Information System,
+    as a share of gross capacity (``NUCLEAR_AUX``). Nuclear gets no
+    demonstrated-capability cap.
+
 NITI's outage tables give, per unit and day, the share of the day the unit was
 out (generation loss = capacity x 24 h x share), compiled from CEA's daily
 outage reports (Sub-report 10). Units are matched to the model by plant name
@@ -53,10 +66,13 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE_DIR = ROOT / "data" / "source" / "NITI dashboard"
 PLANNED_FILE = SOURCE_DIR / "unit outages Tamil Nadu" / "Electricity_Planned_Outage_1795169249625_coal.xlsx"
 FORCED_FILE = SOURCE_DIR / "unit outages Tamil Nadu" / "Electricity_Forced_Outage1795168629170_Coal.xlsx"
+NUCLEAR_PLANNED_FILE = SOURCE_DIR / "unit outages Tamil Nadu" / "Electricity_Planned_Outage_1795169216511_Nuclear.xlsx"
+NUCLEAR_FORCED_FILE = SOURCE_DIR / "unit outages Tamil Nadu" / "Electricity_Forced_Outage1795168494288_nuclear.xlsx"
 AUX_FILE = SOURCE_DIR / "auxiliary consumption Tamil Nadu" / "Aux-Consumption_Metatable_1795078497354.xlsx"
 MODEL_DIR = ROOT / "model"
 UNIT_GENERATION_FILE = ROOT / "data" / "model_inputs" / "niti_dashboard_tamil_nadu_generation_FY2025_26.csv"
 OUTAGE_OUTPUT = ROOT / "data" / "model_inputs" / "coal_unit_outages_FY2025_26.csv"
+NUCLEAR_OUTAGE_OUTPUT = ROOT / "data" / "model_inputs" / "nuclear_unit_outages_FY2025_26.csv"
 AUX_OUTPUT = ROOT / "data" / "model_inputs" / "coal_auxiliary_consumption.csv"
 CAPABILITY_OUTPUT = ROOT / "data" / "model_inputs" / "coal_unit_capability_FY2025_26.csv"
 MIN_CLEAN_DAYS = 20
@@ -85,6 +101,18 @@ REASON_KIND = {
     "No Demand from Distribution/Reserve Shut Down": "reserve_shutdown",
 }
 OUTAGE_COLUMNS = ["component", "date", "kind", "reason", "outage_days", "capacity_mw", "source_unit"]
+NUCLEAR_AUX_OUTPUT = ROOT / "data" / "model_inputs" / "nuclear_auxiliary_consumption.csv"
+# Nuclear auxiliary consumption: 1 - reference unit power (net) / gross electrical
+# capacity in the IAEA Power Reactor Information System (PRIS). No CEA or NPCIL
+# unit figure was found; CERC's norms do not cover nuclear stations.
+PRIS = (
+    "IAEA PRIS, country details India (https://pris.iaea.org/PRIS/CountryStatistics/CountryDetails.aspx?current=IN); "
+    "World Nuclear Association reactor database"
+)
+NUCLEAR_AUX = {
+    "Kudankulam Atomic Power Project": (1000.0, 932.0),
+    "Madras Atomic Power Station": (220.0, 205.0),
+}
 
 TNERC_2022 = (
     "TNERC Order No. 07 of 2022 (T.P. No. 1 of 2022), Table 4-41, approved FY2025-26; "
@@ -143,14 +171,27 @@ AUX_RULES: dict[str, list[tuple[tuple[int, ...] | None, tuple]]] = {
 def coal_units(model_dir: Path = MODEL_DIR) -> pd.DataFrame:
     """Committable coal units of the model with plant name, unit number and commissioning date."""
     generators = pd.read_csv(model_dir / "generators.csv", index_col=0)
-    metadata = pd.read_csv(model_dir / "component_metadata.csv")
     committable = generators.index[
         (generators.carrier == "coal") & generators.committable.astype(bool)
     ]
-    units = metadata[metadata.component_id.isin(committable)].copy()
-    missing = committable.difference(units.component_id)
+    return _model_units(committable, "coal", model_dir)
+
+
+def nuclear_units(model_dir: Path = MODEL_DIR) -> pd.DataFrame:
+    """Tamil Nadu nuclear units of the model (not the REA export reservations)."""
+    generators = pd.read_csv(model_dir / "generators.csv", index_col=0)
+    nuclear = generators.index[
+        (generators.carrier == "nuclear") & ~generators.index.str.startswith("rea_export_reservation__")
+    ]
+    return _model_units(nuclear, "nuclear", model_dir)
+
+
+def _model_units(components: pd.Index, carrier: str, model_dir: Path) -> pd.DataFrame:
+    metadata = pd.read_csv(model_dir / "component_metadata.csv")
+    units = metadata[metadata.component_id.isin(components)].copy()
+    missing = components.difference(units.component_id)
     if len(missing):
-        raise ValueError(f"No component metadata for coal units: {list(missing)}")
+        raise ValueError(f"No component metadata for {carrier} units: {list(missing)}")
     units["unit_no"] = units.unit_sequence.astype(int)
     units["commissioning_date"] = pd.to_datetime(units.commissioning_date)
     columns = ["component_id", "plant_name", "unit_no", "capacity_mw", "commissioning_date"]
@@ -184,23 +225,46 @@ def read_outage_records(
     return table
 
 
-def build_outage_record(records: pd.DataFrame, units: pd.DataFrame) -> pd.DataFrame:
-    """Match the NITI rows to model units and add the pre-commissioning days."""
+def merge_same_day(matched: pd.DataFrame) -> pd.DataFrame:
+    """One row per unit and day: shares added (at most 1), the larger share's kind.
+
+    Maintenance wins a tie. The reasons are joined with ``+``.
+    """
+    order = matched.assign(_planned=matched.kind.eq("planned")).sort_values(
+        ["component", "date", "outage_days", "_planned"], ascending=[True, True, False, False]
+    )
+    grouped = order.groupby(["component", "date"], sort=False)
+    first = grouped.head(1).set_index(["component", "date"])
+    first["outage_days"] = grouped.outage_days.sum().clip(upper=1.0)
+    first["Outage Reasons"] = grouped["Outage Reasons"].agg(lambda reasons: " + ".join(dict.fromkeys(reasons)))
+    return first.reset_index().drop(columns="_planned")
+
+
+def build_outage_record(records: pd.DataFrame, units: pd.DataFrame, same_day: str = "error") -> pd.DataFrame:
+    """Match the NITI rows to model units and add the pre-commissioning days.
+
+    ``same_day="merge"`` combines several rows of a unit on one day
+    (:func:`merge_same_day`); the default raises.
+    """
     matched = records.merge(
         units, left_on=["Plant Name", "unit_no"], right_on=["plant_name", "unit_no"], how="left"
     )
-    # The coal export also carries nuclear units; any other unmatched plant is an error.
+    # The coal export also carries nuclear units (and the nuclear export may
+    # carry other plants); a row of one of the units' plants that matches no
+    # unit is an error.
     unmatched = matched[matched.component.isna()]
-    coal_plants = set(units.plant_name)
-    bad = unmatched[unmatched["Plant Name"].isin(coal_plants)]
+    plants = set(units.plant_name)
+    bad = unmatched[unmatched["Plant Name"].isin(plants)]
     if not bad.empty:
-        raise ValueError(f"Coal outage rows match no model unit: {sorted(bad['Plant Unit'].unique())}")
+        raise ValueError(f"Outage rows match no model unit: {sorted(bad['Plant Unit'].unique())}")
     matched = matched[matched.component.notna()].copy()
     wrong = matched[(matched["Capacity (In MW)"] - matched.capacity_mw).abs() > 0.01]
     if not wrong.empty:
         raise ValueError(f"Unit capacity differs from the model: {sorted(wrong['Plant Unit'].unique())}")
     duplicated = matched.duplicated(["component", "date"], keep=False)
-    if duplicated.any():
+    if duplicated.any() and same_day == "merge":
+        matched = merge_same_day(matched)
+    elif duplicated.any():
         rows = matched.loc[duplicated, ["component", "date", "Outage Reasons"]]
         raise ValueError(f"More than one outage row per unit and day:\n{rows}")
     matched["outage_days"] = matched.outage_days.clip(lower=0.0, upper=1.0)
@@ -276,12 +340,32 @@ def build_auxiliary_table(units: pd.DataFrame, aux_file: Path = AUX_FILE) -> pd.
     return pd.DataFrame(rows)
 
 
+def build_nuclear_auxiliary_table(units: pd.DataFrame) -> pd.DataFrame:
+    """Auxiliary consumption (% of gross generation) of every model nuclear unit."""
+    rows = []
+    for unit in units.itertuples():
+        if unit.plant_name not in NUCLEAR_AUX:
+            raise ValueError(f"No auxiliary consumption for nuclear plant {unit.plant_name!r}")
+        gross, net = NUCLEAR_AUX[unit.plant_name]
+        rows.append({
+            "component": unit.component,
+            "plant_name": unit.plant_name,
+            "unit_no": unit.unit_no,
+            "capacity_mw": unit.capacity_mw,
+            "auxiliary_consumption_pct": round(100.0 * (1.0 - net / gross), 2),
+            "basis": f"1 - reference unit power {net:.0f} MW / gross capacity {gross:.0f} MW",
+            "source": PRIS,
+        })
+    return pd.DataFrame(rows)
+
+
 def build_capability_table(
-    units: pd.DataFrame, record: pd.DataFrame, generation_file: Path = UNIT_GENERATION_FILE
+    units: pd.DataFrame, record: pd.DataFrame, generation_file: Path = UNIT_GENERATION_FILE,
+    source: str = "coal",
 ) -> pd.DataFrame:
     """Best whole-day output per unit on days without any recorded outage."""
     daily = pd.read_csv(generation_file, encoding="utf-8-sig")
-    daily = daily[(daily.source == "coal") & (daily.frequency == "daily")].copy()
+    daily = daily[(daily.source == source) & (daily.frequency == "daily")].copy()
     daily["date"] = pd.to_datetime(daily.date)
     daily["unit_no"] = daily.unit_name.str.extract(r"Unit\s*(\d+)\s*$")[0].astype(float)
     daily = daily.dropna(subset=["unit_no"]).astype({"unit_no": int})
@@ -319,6 +403,15 @@ def main() -> None:
     out = record.copy()
     out["date"] = out.date.dt.strftime("%Y-%m-%d")
     out.to_csv(OUTAGE_OUTPUT, index=False, float_format="%.4g")
+    reactors = nuclear_units()
+    nuclear = build_outage_record(
+        read_outage_records(NUCLEAR_PLANNED_FILE, NUCLEAR_FORCED_FILE), reactors, same_day="merge"
+    )
+    nuclear_out = nuclear.copy()
+    nuclear_out["date"] = nuclear_out.date.dt.strftime("%Y-%m-%d")
+    nuclear_out.to_csv(NUCLEAR_OUTAGE_OUTPUT, index=False, float_format="%.4g")
+    nuclear_aux = build_nuclear_auxiliary_table(reactors)
+    nuclear_aux.to_csv(NUCLEAR_AUX_OUTPUT, index=False)
     auxiliary.to_csv(AUX_OUTPUT, index=False)
     capability.to_csv(CAPABILITY_OUTPUT, index=False)
     unit_days = record.groupby("kind").outage_days.agg(["size", "sum"]).rename(
@@ -326,6 +419,11 @@ def main() -> None:
     )
     print(f"Wrote {OUTAGE_OUTPUT.relative_to(ROOT)} ({len(record)} rows, {record.component.nunique()} units)")
     print(unit_days.round(1).to_string())
+    nuclear_days = nuclear.groupby(["component", "kind"]).outage_days.sum().round(1)
+    print(f"Wrote {NUCLEAR_OUTAGE_OUTPUT.relative_to(ROOT)} ({len(nuclear)} rows); unit-days:")
+    print(nuclear_days.to_string())
+    print(f"Wrote {NUCLEAR_AUX_OUTPUT.relative_to(ROOT)}:")
+    print(nuclear_aux[["component", "auxiliary_consumption_pct", "basis"]].to_string(index=False))
     weighted = (auxiliary.auxiliary_consumption_pct * auxiliary.capacity_mw).sum() / auxiliary.capacity_mw.sum()
     print(f"Wrote {AUX_OUTPUT.relative_to(ROOT)} ({len(auxiliary)} units, capacity-weighted {weighted:.2f}%)")
     capped = capability[capability.capability_pu < 1.0]
