@@ -285,6 +285,23 @@ outages:
   # scripts/prepare_coal_outages.py.
   nuclear_record: data/model_inputs/nuclear_unit_outages_FY2025_26.csv
   nuclear_auxiliary: data/model_inputs/nuclear_auxiliary_consumption.csv
+  # Transmission circuits, 400/230 kV transformers and HVDC poles
+  # (scripts/grid_outages.py):
+  #   none      no transmission outages
+  #   actual    the FY2025-26 outage record: planned outages unless planned is
+  #             none, forced outages when forced is actual. It covers
+  #             POWERGRID's elements for April-September 2025 only.
+  #   optimise  planned shutdowns scheduled on the days of lowest Tamil Nadu
+  #             residual load for every modelled element, at the recorded
+  #             hours per element and year, plus the recorded forced outages
+  #             when forced is actual
+  # Transformer outages need grid.two_level: true (the single-level grid has
+  # no transformers).
+  grid: none
+  # Mapped outage record and maintenance norms, from
+  # scripts/data_preparation/prepare_transmission_outages.py.
+  grid_record: data/model_inputs/tn_transmission_outages_FY2025_26.csv
+  grid_norms: data/model_inputs/transmission_maintenance_norms_FY2025_26.csv
 
 exchange_trading:
   # Price-responsive power-exchange trading (scripts/exchange_trading.py). Off

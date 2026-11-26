@@ -1515,6 +1515,80 @@ monsoon (see "Validation against metered plant output").
   circuit. No transfer capability between zones inside Tamil Nadu is
   published.
 
+### Transmission outages: circuits and transformers (optional)
+
+`outages.grid` (with `outages.enabled: true`) takes transmission elements out
+of service hour by hour, in `scripts/grid_outages.py`. It is off by default
+(`none`).
+
+**Data:** POWERGRID's monthly outage statements for Southern Region-II, filed
+with CERC (*Standard of Performance*, `apps.powergrid.in/cerc/docs/sop/`).
+- **What they hold:** every outage of POWERGRID's elements in Tamil Nadu,
+  Karnataka, Kerala and Puducherry, with element, outage code, start and end
+  time and the reason in words. Elements without an outage are listed too.
+- **Coverage:** April–September 2025. October 2025–March 2026 was not
+  published on 26 November 2026. TANTRANSCO's own circuits and transformers
+  are not in them; Grid-India's outage reports are the source for those.
+- **Parsing:** `scripts/data_preparation/prepare_powergrid_outages.py`
+  (text PDFs, downloaded with `--download`) gives 2,385 outages in the six
+  months.
+- **What counts as an outage:**
+  - 325 planned shutdowns for works and 176 trips are used;
+  - 1,884 switch-offs ordered by SRLDC for voltage or power regulation are
+    left out. They are the dispatcher's choice at light load, mostly bus
+    reactors and lines opened overnight, not a loss of capability.
+
+**Mapping to the model** (`scripts/data_preparation/prepare_transmission_outages.py`
+→ `data/model_inputs/tn_transmission_outages_FY2025_26.csv`):
+- **Circuits:** matched by both ends and voltage to the grid workbook's
+  circuits. Only circuits between areas or to neighbouring states are in the
+  workbook, so outages inside an area (for example Kudankulam–Tirunelveli)
+  are left out and listed in `tn_transmission_outages_unmapped_FY2025_26.csv`.
+- **Transformers:** matched to the 400/230 kV units of the ICT inventory
+  (POWERGRID's "Karur" is the inventory's Pugalur-PG). The 765/400 kV units
+  are not modelled.
+- **HVDC poles:** a pole is a quarter of Raigarh–Pugalur and half of
+  Pugalur–Thrissur (kept in the record, not applied; see below).
+- **Result:** 169 outages on 44 circuits, 20 transformer units and the two
+  HVDC links: 107 planned, 62 forced.
+
+**How an outage acts:**
+- **Corridors and interstate ties:** the group of circuits loses the
+  circuit's share of its capacity for the share of the hour it is out
+  (`s_max_pu` of a line, `p_max_pu` of both directions of a tie).
+- **Transformers** (two-level grid only): the unit is removed and the N-1 rule
+  (`grid.transformer_n_minus_1`) is applied to the units left. A substation
+  with 315, 315 and 500 MVA is secure for 630 MVA; with the 500 MVA unit out,
+  for 315 MVA. Grid-India also revises the transfer capability for planned
+  transformer outages, so the security rule is kept during them.
+- **Interstate ties and HVDC links are not derated.** Their flows are the
+  metered interchange, fixed hour by hour, which already contains the effect
+  of their outages. Derating them too would count the outages twice, and can
+  make an hour infeasible: Raigarh–Pugalur carried up to 5,258 MW in the week
+  of 7 April 2025, more than its capacity with one of four poles out.
+
+**Modes:**
+- `actual`: the record. Planned outages apply unless `outages.planned` is
+  `none`; forced outages when `outages.forced` is `actual`.
+- `optimise`: planned shutdowns for every modelled element, all year:
+  - how many and how long: the recorded planned outages per element and year
+    of the element's kind (`transmission_maintenance_norms_FY2025_26.csv`,
+    outages over 30 days left out as construction works): circuits 2.9 a
+    year of 36 hours on average, transformers 1.2 a year of 13 hours;
+  - when: from 09:00 on the days of lowest daily peak residual load (Tamil
+    Nadu load less wind and solar potential), never two elements of the same
+    corridor, tie, transformer branch or HVDC link on the same day;
+  - the recorded forced outages are added when `outages.forced` is `actual`.
+
+**Effect on the network** (FY2025-26, two-level grid):
+- `actual`: 39 model components are affected. The largest cuts are Vallur–
+  Kalivandapattu (both circuits out for about two weeks in July), Tiruvalam–
+  Kalivandapattu (both out 10–24 June) and the Trichy transformers (−25% for
+  25 hours).
+- `optimise`: 702 outages on 73 components. Each loses about 1% of its
+  capacity on average over the year; single-circuit ties are out completely
+  during their shutdowns.
+
 ### Tamil Nadu import limit (Grid-India)
 
 Grid-India declares one simultaneous limit on Tamil Nadu's drawal from the

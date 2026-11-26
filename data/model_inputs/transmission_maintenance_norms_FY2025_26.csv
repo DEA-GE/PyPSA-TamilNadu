@@ -1,0 +1,3 @@
+kind,elements_listed,planned_outages,planned_hours,hours_per_element_year,outages_per_element_year,mean_outage_hours,median_outage_hours,source
+circuit,57,82,2922.3816666666667,102.25954446681365,2.8693317994439647,35.63880081300813,6.366666666666667,"powergrid 2025-04-01 to 2025-10-01, outages over 30 days left out"
+ict,35,21,266.15,15.16701795472287,1.1967213114754096,12.673809523809522,9.166666666666666,"powergrid 2025-04-01 to 2025-10-01, outages over 30 days left out"

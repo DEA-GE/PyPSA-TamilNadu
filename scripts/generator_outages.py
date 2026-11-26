@@ -103,6 +103,8 @@ import pandas as pd
 import pypsa
 import xarray as xr
 
+from grid_outages import GRID_CHOICES, GRID_DEFAULTS
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_RECORD = "data/model_inputs/coal_unit_outages_FY2025_26.csv"
 DEFAULT_AUXILIARY = "data/model_inputs/coal_auxiliary_consumption.csv"
@@ -125,7 +127,7 @@ FORCED_CHOICES = ("none", "actual", "sampled")
 SECTION_KEYS = {
     "enabled", "base_availability", "partial_derating", "central_availability", "resolution",
     "planned", "forced", "seed", "record", "auxiliary", "capability", "declared_capacity",
-    "declared_units", "maintenance_schedule", *NUCLEAR_DEFAULTS,
+    "declared_units", "maintenance_schedule", *NUCLEAR_DEFAULTS, *GRID_DEFAULTS,
 }
 ALWAYS_IMPOSED = ("commissioning", "commercial")
 KINDS = ("planned", "forced", "commercial", "commissioning", "reserve_shutdown")
@@ -152,7 +154,7 @@ def validate_section(section: Mapping[str, Any]) -> dict[str, Any]:
         raise OutageError(f"outages: unknown keys {sorted(unknown)}")
     settings = dict(section)
     # Sections written before the nuclear keys existed take their defaults.
-    for key, default in NUCLEAR_DEFAULTS.items():
+    for key, default in {**NUCLEAR_DEFAULTS, **GRID_DEFAULTS}.items():
         if settings.get(key) is None:
             settings[key] = default
     if not isinstance(settings.get("enabled"), bool):
@@ -165,6 +167,7 @@ def validate_section(section: Mapping[str, Any]) -> dict[str, Any]:
         ("planned", PLANNED_CHOICES),
         ("forced", FORCED_CHOICES),
         ("nuclear", NUCLEAR_CHOICES),
+        ("grid", GRID_CHOICES),
     ):
         value = str(settings.get(key)).strip().lower()
         if value not in choices:
@@ -181,6 +184,7 @@ def validate_section(section: Mapping[str, Any]) -> dict[str, Any]:
     for key in (
         "record", "auxiliary", "capability", "declared_capacity", "declared_units",
         *[key for key in NUCLEAR_DEFAULTS if key != "nuclear"],
+        *[key for key in GRID_DEFAULTS if key != "grid"],
     ):
         if not settings.get(key):
             raise OutageError(f"outages.{key} must name a CSV file")

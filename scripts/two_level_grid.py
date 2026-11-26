@@ -138,7 +138,7 @@ def split_corridors(network: pypsa.Network, circuits: pd.DataFrame, upper: Mappi
                 "Line", label, bus0=buses[0], bus1=buses[1],
                 x=_parallel(group.x_ohm), r=_parallel(group.r_ohm), b=float(group.b_siemens.fillna(0).sum()),
                 s_nom=float(group.capacity_mw.sum()), s_max_pu=attrs["s_max_pu"], length=attrs.get("length", 0.0),
-                carrier=attrs.get("carrier", "AC"),
+                carrier=attrs.get("carrier", "AC"), line_ids=" ".join(group.index),
             )
             report.append({"component": "Line", "name": label, "level": level, "bus0": buses[0], "bus1": buses[1],
                            "rating_mw": float(group.capacity_mw.sum()), "circuits": len(group)})
@@ -154,23 +154,26 @@ def split_ties(network: pypsa.Network, circuits: pd.DataFrame, upper: Mapping[st
         tn_end = "bus0" if link.bus0 in upper else "bus1"
         if link.carrier == "DC":
             ratings = {"upper": float(link.p_nom)}
+            members = {"upper": _ids(link.get("line_ids"))}
         else:
             own = circuits.reindex(_ids(link.get("line_ids"))).dropna(subset=["capacity_mw"])
             if own.empty:
                 raise TwoLevelGridError(f"Link {name} has no rated circuits in the workbook")
             ratings = own.groupby("level").capacity_mw.sum().to_dict()
+            members = {level: group.index.tolist() for level, group in own.groupby("level")}
         main = "upper" if "upper" in ratings else "lower"
         for level, rating in ratings.items():
             bus = upper[link[tn_end]] if level == "upper" else link[tn_end]
             if level == main:
                 network.links.loc[name, [tn_end, "p_nom"]] = [bus, rating]
+                network.links.loc[name, "line_ids"] = " ".join(members[level])
                 label = name
             else:
                 label = name.replace(" (AC tie)", " (AC tie, 230 kV)")
                 attrs = {key: link[key] for key in ("bus0", "bus1", "carrier", "p_min_pu", "p_max_pu",
                                                      "marginal_cost", "efficiency", "length") if key in link}
                 attrs[tn_end] = bus
-                network.add("Link", label, **{**attrs, "p_nom": rating})
+                network.add("Link", label, **{**attrs, "p_nom": rating, "line_ids": " ".join(members[level])})
             report.append({"component": "Link", "name": label, "level": level, "bus0": network.links.at[label, "bus0"],
                            "bus1": network.links.at[label, "bus1"], "rating_mw": rating, "circuits": None})
     return report
