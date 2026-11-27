@@ -29,5 +29,5 @@ analysis/
 `scripts/build_results_report.py` writes them, with `results_report.html`, at
 the end of every run; `notebooks/analyze_peak_week.ipynb`,
 `notebooks/analyze_rolling_year.ipynb` and `scripts/analyze_results.py` read
-or rebuild them. The [README](../README.md#run-modes-and-results) describes
+or rebuild them. [Running the model](../docs/07-running-the-model.md#run-modes) describes
 the run modes and their outputs.
