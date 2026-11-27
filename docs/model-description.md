@@ -53,15 +53,15 @@ Tamil Nadu is split into nine balancing areas, each one electrical bus.
 
 | Area | Districts | Area (km²) | Demand (TWh) | Share | Peak (MW) | Installed (MW) |
 |---|---|---:|---:|---:|---:|---:|
-| Chennai North | Chennai, Tiruvallur | 3,570 | 11.13 | 8.5% | 1,696 | 5,142 |
-| Chennai South | Chengalpattu, Kancheepuram | 4,670 | 13.93 | 10.6% | 2,100 | 733 |
-| Coimbatore | The Nilgiris, Coimbatore, Tiruppur | 12,230 | 20.16 | 15.3% | 3,091 | 5,889 |
-| Erode | Salem, Namakkal, Erode | 14,450 | 17.11 | 13.0% | 2,572 | 2,535 |
-| Madurai | Dindigul, Theni, Madurai, Sivagangai, Ramanathapuram | 20,740 | 12.88 | 9.8% | 1,969 | 5,861 |
-| Tirunelveli | Virudhunagar, Tenkasi, Tirunelveli, Thoothukudi, Kanniyakumari | 17,210 | 10.98 | 8.4% | 1,668 | 18,911 |
-| Trichy | Ariyalur, Perambalur, Tiruchirappalli, Thanjavur, Thiruvarur, Mayiladuthurai, Nagapattinam, Pudukkottai, Karur | 23,790 | 15.90 | 12.1% | 2,405 | 2,918 |
-| Vellore | Ranipet, Vellore, Tirupathur, Krishnagiri, Dharmapuri | 15,830 | 15.91 | 12.1% | 2,413 | 512 |
-| Villupuram | Tiruvannamalai, Viluppuram, Kallakurichi, Cuddalore | 17,190 | 13.38 | 10.2% | 2,072 | 5,723 |
+| Chennai North | Chennai, Tiruvallur | 3,570 | 16.56 | 12.6% | 2,519 | 5,142 |
+| Chennai South | Chengalpattu, Kancheepuram | 4,670 | 21.17 | 16.1% | 3,221 | 733 |
+| Coimbatore | The Nilgiris, Coimbatore, Tiruppur | 12,230 | 19.67 | 15.0% | 2,993 | 5,889 |
+| Erode | Salem, Namakkal, Erode | 14,450 | 15.78 | 12.0% | 2,400 | 2,535 |
+| Madurai | Dindigul, Theni, Madurai, Sivagangai, Ramanathapuram | 20,740 | 11.61 | 8.8% | 1,766 | 5,861 |
+| Tirunelveli | Virudhunagar, Tenkasi, Tirunelveli, Thoothukudi, Kanniyakumari | 17,210 | 11.46 | 8.7% | 1,743 | 18,911 |
+| Trichy | Ariyalur, Perambalur, Tiruchirappalli, Thanjavur, Thiruvarur, Mayiladuthurai, Nagapattinam, Pudukkottai, Karur | 23,790 | 13.92 | 10.6% | 2,118 | 2,918 |
+| Vellore | Ranipet, Vellore, Tirupathur, Krishnagiri, Dharmapuri | 15,830 | 11.74 | 8.9% | 1,786 | 512 |
+| Villupuram | Tiruvannamalai, Viluppuram, Kallakurichi, Cuddalore | 17,190 | 9.48 | 7.2% | 1,442 | 5,723 |
 | **Tamil Nadu** | 38 districts | 129,680 | 131.38 | 100% | 19,987 | 48,224 |
 
 Demand and peaks are those of the model's synthetic area series
