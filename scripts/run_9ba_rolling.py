@@ -24,18 +24,22 @@ import xarray as xr
 
 from linopy_compat import configure_for_pypsa_124
 from highs_solver_options import (
+    DEFAULT_ROLLING_TIME_LIMIT_SECONDS,
     NON_RETRYABLE_CONDITIONS,
     highs_solver_options,
     reset_highs_global_scheduler,
     solve_attempts,
 )
 from bio_power_targets import bio_power_energy_target_mwh, read_bio_power_monthly_targets
+from commitment_prices import price_fixed_commitment
+from generator_outages import coal_own_use
 from small_hydro_targets import small_hydro_energy_target_mwh, read_small_hydro_monthly_targets
 
 from nuclear_energy_targets import (
     add_nuclear_targets,
     generator_dimension,
 )
+from energy_target_policy import add_energy_caps, target_enabled
 from period_energy_targets import drop_native_energy_targets
 from run_profiling import (
     format_solve_breakdown,
@@ -44,6 +48,7 @@ from run_profiling import (
     report,
 )
 from run_9ba_weekly_days_2025_26 import MODEL_DIR
+from interstate_drawal_limit import add_drawal_limit
 from transmission_assumptions import (
     TRANSMISSION_LOSSES,
     add_transmission_flow_cost,
@@ -797,8 +802,12 @@ def _add_daily_targets(
     network: pypsa.Network,
     snapshots: pd.DatetimeIndex,
     gas_targets: pd.Series,
+    committed: pd.DatetimeIndex | None = None,
 ) -> None:
     add_nuclear_targets(network, snapshots)
+    add_energy_caps(network, snapshots, committed)
+    if not target_enabled(network, "oil_gas"):
+        return
     gas_units = network.generators.index[network.generators.carrier == "oil_gas"]
     dispatch = network.model["Generator-p"]
     generator_dim = generator_dimension(dispatch)
@@ -830,6 +839,8 @@ def _add_committed_biomass_target(
     double-counting that look-ahead. Month-crossing windows receive a prorated
     share from each month they cover.
     """
+    if not target_enabled(network, "bio_power"):
+        return
     biomass_units = network.generators.index[
         network.generators.carrier.eq("bio_power")
     ]
@@ -864,6 +875,8 @@ def _add_committed_small_hydro_target(
     monthly_targets_mwh: pd.Series,
 ) -> None:
     """Fix weekly small-hydro energy while leaving its hourly dispatch free."""
+    if not target_enabled(network, "small_hydro"):
+        return
     units = network.generators.index[network.generators.carrier.eq("small_hydro")]
     if not len(units):
         raise ValueError("Small-hydro target is configured but no small_hydro units exist")
@@ -924,6 +937,12 @@ def _window_metrics(network: pypsa.Network, snapshots: pd.DatetimeIndex) -> dict
     output["comparable_total"] = output[
         ["coal", "oil_gas", "nuclear", "hydro", "solar", "wind"]
     ].sum(axis=1)
+    # Auxiliary consumption of net (ex-bus) coal dispatch, added back when
+    # comparing with observed gross generation.
+    own_use = coal_own_use(network).reindex(snapshots).mul(weights, axis=0)
+    output["coal_own_use"] = (
+        own_use.groupby(own_use.index.normalize()).sum().div(1000.0).reindex(output.index).fillna(0.0)
+    )
     output.index.name = "date"
     return output
 
@@ -955,8 +974,15 @@ def run_annual_no_uc(
     solver_name: str,
     solver_threads: int,
     simplex_strategy: int | None = None,
+    lp_solver: str | None = "simplex",
+    crossover: bool = True,
 ) -> tuple[pd.DataFrame, dict, pypsa.Network]:
     """Solve all annual snapshots as one continuous no-unit-commitment LP.
+
+    The full-year LP (about 2 million rows after presolve) is solved with the
+    dual simplex by default. The interior-point method (``lp_solver="ipm"``)
+    was far slower on the battery capacity-expansion LP: HiGHS' IPX took about
+    28 min to build its starting basis and 21 min per iteration.
 
     This keeps the operational constraints used by the rolling workflow, but
     adds them to a single chronological optimisation model.  There are no
@@ -984,7 +1010,8 @@ def run_annual_no_uc(
     network = base_network.copy()
     # The source profile is a placeholder. The period-energy constraints below
     # are the operating evidence, so dispatch remains available at nameplate.
-    network.generators_t.p_max_pu.loc[:, small_hydro_units] = 1.0
+    if target_enabled(network, "small_hydro"):
+        network.generators_t.p_max_pu.loc[:, small_hydro_units] = 1.0
     measured_store_targets = _measured_store_targets(
         observed_soc, hydro_parameters, network
     )
@@ -1032,6 +1059,7 @@ def run_annual_no_uc(
                     active_network, period, small_hydro_monthly_targets_mwh,
                 )
         _timed("transmission_flow_cost", add_transmission_flow_cost, active_network, active_snapshots)
+        _timed("drawal_limit", add_drawal_limit, active_network, active_snapshots)
 
     report(
         f"Solving annual no-UC LP: {snapshots[0].date()} to {snapshots[-1].date()} "
@@ -1044,7 +1072,9 @@ def run_annual_no_uc(
             network,
             solver_name=solver_name,
             solver_options=highs_solver_options(
-                "none", None, solver_threads, simplex_strategy
+                "none", None, solver_threads, simplex_strategy,
+                lp_solver=None if simplex_strategy is not None else lp_solver,
+                crossover=crossover,
             ),
             extra_functionality=extra_functionality,
             tag="annual_no_uc",
@@ -1084,6 +1114,8 @@ def run_annual_no_uc(
         "pypsa_version": pypsa.__version__,
         "hydro_input_hash": hydro_input_hash,
         "unit_commitment": "none",
+        "lp_solver": "simplex" if simplex_strategy is not None else lp_solver,
+        "crossover": crossover,
         "formulation": "single 8,760-hour no-unit-commitment LP",
         "snapshots_solved": len(snapshots),
         "full_horizon_snapshots": len(snapshots),
@@ -1245,7 +1277,8 @@ def run_rolling_year(
         # The inherited placeholder profile cannot supply the observed monthly
         # energy. Weekly energy equalities replace that profile as the operating
         # evidence, so availability is nameplate and timing is optimized.
-        base_network.generators_t.p_max_pu.loc[:, small_hydro_units] = 1.0
+        if target_enabled(base_network, "small_hydro"):
+            base_network.generators_t.p_max_pu.loc[:, small_hydro_units] = 1.0
         observed_soc, hydro_parameters, monthly_soc, hydro_input_hash = _hydro_storage_inputs()
         measured_store_targets = _measured_store_targets(
             observed_soc, hydro_parameters, base_network
@@ -1301,6 +1334,8 @@ def run_rolling_year(
                         and checkpoint_meta.get("hydro_input_hash") == hydro_input_hash
                         and checkpoint_meta.get("input_fingerprint") == input_fingerprint
                         and checkpoint_meta.get("unit_commitment", "full") == unit_commitment
+                        # Full unit commitment: only checkpoints with prices.
+                        and (unit_commitment != "full" or checkpoint_meta.get("commitment_prices") is True)
                         and np.isclose(
                             checkpoint_meta.get("bio_power_target_mwh", np.nan),
                             expected_bio_power_target_mwh,
@@ -1373,7 +1408,7 @@ def run_rolling_year(
             original_global_constraints = network.global_constraints.index.copy()
 
             def window_constraints(n: pypsa.Network, s: pd.DatetimeIndex) -> None:
-                _timed("daily_targets", _add_daily_targets, n, s, gas_targets)
+                _timed("daily_targets", _add_daily_targets, n, s, gas_targets, committed)
                 _timed("cascade_targets", _add_weekly_cascade_targets, n, committed, cascade_targets)
                 _timed(
                     "biomass_target", _add_committed_biomass_target,
@@ -1384,6 +1419,7 @@ def run_rolling_year(
                     n, committed, small_hydro_monthly_targets_mwh,
                 )
                 _timed("transmission_flow_cost", add_transmission_flow_cost, n, s)
+                _timed("drawal_limit", add_drawal_limit, n, s)
                 _timed("measured_storage", _add_exact_measured_storage, n, s, measured_store_targets)
                 if unit_commitment == "relaxed":
                     _timed("relaxed_boundary", _add_relaxed_boundary_constraints, n, previous)
@@ -1460,8 +1496,36 @@ def run_rolling_year(
                     f"MIP gap {mip_gap:.2%} (limit {max_time_limit_mip_gap:.2%})."
                 )
 
+            # A MIP has no duals: prices come from the dispatch LP with the
+            # commitment fixed, whose solution also replaces the MIP dispatch.
+            price_summary: dict[str, object] = {}
+            if unit_commitment == "full":
+                with profiler.phase("commitment_prices"):
+                    price_summary = price_fixed_commitment(
+                        network,
+                        solver_name=solver_name,
+                        threads=solver_threads,
+                        time_limit=(
+                            DEFAULT_ROLLING_TIME_LIMIT_SECONDS["relaxed"]
+                            if time_limit is not None else None
+                        ),
+                        assign_all_duals=True,
+                    )
+                report(
+                    f"Window {number}/{len(starts)}: prices with the commitment fixed "
+                    f"({price_summary['price_lp_attempts']})."
+                )
+                if not price_summary["commitment_prices"]:
+                    report(
+                        f"Window {number}/{len(starts)}: WARNING the fixed-commitment LP "
+                        "did not solve; this window keeps the MIP dispatch and has no prices."
+                    )
             with profiler.phase("write_shadow_prices"):
-                shadow_price_constraints = _write_shadow_prices(network, dual_file)
+                if price_summary.get("commitment_prices", True):
+                    shadow_price_constraints = _write_shadow_prices(network, dual_file)
+                else:
+                    xr.Dataset().to_netcdf(dual_file)
+                    shadow_price_constraints = 0
 
             # The checkpoint contains only accepted hours. It is also the complete
             # state source for the next window and for restart/resume.
@@ -1525,8 +1589,9 @@ def run_rolling_year(
                 "solver_status": str(status),
                 "termination_condition": str(condition),
                 "accepted_solution": accepted_solution,
-                "shadow_prices_recorded": True,
+                "shadow_prices_recorded": bool(price_summary.get("commitment_prices", True)),
                 "shadow_price_constraints": shadow_price_constraints,
+                **price_summary,
                 "shadow_price_file": dual_file.name,
                 "mip_gap": mip_gap,
                 "time_limit_seconds": time_limit,
