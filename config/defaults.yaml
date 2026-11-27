@@ -165,6 +165,11 @@ grid:
   # the loss of its own largest transformer); area drops only the area's
   # largest unit; none uses all units.
   transformer_n_minus_1: substation
+  # Substations (names of the transformer inventory) whose units all count,
+  # with transformer_n_minus_1: substation. SRLDC's quarterly reports record
+  # NNTPP and NLC STG2 (Villupuram) as operated beyond N-1 for up to 77% of a
+  # month (data/source/srldc_quarterly_reports_fy2025_26).
+  transformer_n_minus_1_exempt: []
 
 
 interstate:

@@ -29,10 +29,10 @@ How an outage acts on the model, hour by hour (share of the hour out):
   5,258 MW in the week of 7 April 2025, above its capacity with a pole out).
   The record keeps their outages for reference.
 
-Coverage of the record: POWERGRID's Southern Region-II elements, April-September
-2025. TANTRANSCO's own circuits and transformers, and October 2025-March 2026,
-need another source (Grid-India's outage reports); until then they have no
-recorded outages. ``optimise`` covers every modelled element all year.
+Coverage of the record: every owner's circuits and transformers, April 2025-March
+2026 (SRLDC's monthly System Operation Reports), with POWERGRID's own outage
+statements for its elements in April-September 2025. ``optimise`` covers every
+modelled element all year.
 """
 
 from __future__ import annotations
@@ -206,17 +206,20 @@ def schedule_maintenance(network: pypsa.Network, elements: pd.DataFrame, norms: 
     return pd.DataFrame(rows)
 
 
-def _secure(mva: pd.DataFrame, substations: pd.Series, mode: str) -> pd.Series:
-    """N-1 secure MVA of an area's in-service units (columns = units) per hour."""
+def _secure(mva: pd.DataFrame, substations: pd.Series, mode: str, exempt=()) -> pd.Series:
+    """N-1 secure MVA of an area's in-service units (columns = units) per hour.
+
+    Substations in ``exempt`` (``grid.transformer_n_minus_1_exempt``) keep all their units.
+    """
     total = mva.sum(axis=1)
     if mode == "none":
         return total
     if mode == "area":
         return total - mva.max(axis=1)
     secure = pd.Series(0.0, index=mva.index)
-    for _, members in substations.groupby(substations).groups.items():
+    for substation, members in substations.groupby(substations).groups.items():
         own = mva[list(members)]
-        secure += own.sum(axis=1) - own.max(axis=1)
+        secure += own.sum(axis=1) if substation in exempt else own.sum(axis=1) - own.max(axis=1)
     return secure
 
 
@@ -266,6 +269,7 @@ def apply_grid_outages(
                         "max_derate": float(lost.max())})
     # Transformers: N-1 secure capacity of the units in service.
     mode = _n_minus_1_mode(grid["transformer_n_minus_1"])
+    exempt = set(grid.get("transformer_n_minus_1_exempt") or [])
     icts = elements[elements.kind.eq("ict")]
     for name, members in icts.groupby("name"):
         keys = members.key.tolist()
@@ -275,8 +279,9 @@ def apply_grid_outages(
         mva = pd.DataFrame({key: rating[key] * (1.0 - out[key]) if key in out else rating[key] for key in keys},
                            index=network.snapshots)
         substations = members.set_index("key").bus
-        nominal = float(_secure(pd.DataFrame([rating[keys].to_numpy()], columns=keys), substations, mode).iloc[0])
-        secure = _secure(mva, substations, mode)
+        nominal = float(_secure(pd.DataFrame([rating[keys].to_numpy()], columns=keys), substations, mode,
+                                exempt).iloc[0])
+        secure = _secure(mva, substations, mode, exempt)
         factor = (secure / nominal).clip(lower=0.0, upper=1.0)
         _derate(network, "Line", name, factor)
         summary.append({"component": "Line", "name": name, "elements": int(sum(key in out for key in keys)),

@@ -60,7 +60,7 @@ are read only at run time, by the options of the run configuration.
 | Plant-specific export reservations | `data/model_inputs/rea_plant_export_mapping.csv`, `rea_plant_export_hourly_FY2025_26.csv`, `rea_plant_export_mapping_audit_FY2025_26.csv` | `model/generators.csv`, `model/generators-p_min_pu.csv`, `model/generators-p_max_pu.csv`, `model/rea_plant_export_reservation_audit.csv` | [Grid](model-description.md#exports-from-named-tamil-nadu-plants) |
 | Historical four-station capacity shares | `data/model_inputs/tn_export_capacity_allocations.csv` | `model/tn_export_capacity_allocations.csv` (reference only) | [Grid](model-description.md#exports-from-named-tamil-nadu-plants) |
 | Tamil Nadu import limit | `data/source/grid_india_ttc_fy2025_26/transfer_capability_fy2025_26.csv` | Run time, `interstate.drawal_limit` | [Grid](model-description.md#tamil-nadu-import-limit-grid-india) |
-| Transmission outages | `data/source/powergrid_sop_fy2025_26/` (POWERGRID Southern Region-II outage statements); `data/model_inputs/tn_transmission_outages_FY2025_26.csv`, `tn_transmission_outages_unmapped_FY2025_26.csv`, `transmission_maintenance_norms_FY2025_26.csv` | Run time, `outages.grid` (`scripts/grid_outages.py`) | [Grid](model-description.md#transmission-outages-optional) |
+| Transmission outages | `data/source/srldc_system_operation_reports_fy2025_26/` (SRLDC monthly System Operation Reports), `data/source/powergrid_sop_fy2025_26/` (POWERGRID Southern Region-II outage statements); `data/model_inputs/tn_transmission_outages_FY2025_26.csv`, `tn_transmission_outages_unmapped_FY2025_26.csv`, `transmission_maintenance_norms_FY2025_26.csv` | Run time, `outages.grid` (`scripts/grid_outages.py`) | [Grid](model-description.md#transmission-outages-optional) |
 | Transformers and plant connection levels | `data/source/srldc_transmission_elements/tn_icts_2026-03.csv`, `tn_plant_connection_levels.csv`; `data/model_inputs/tn_ict_capacity_by_area_FY2025_26.csv` | Run time, `grid.two_level` | [Grid](model-description.md#two-voltage-levels-per-balancing-area-optional) |
 | Exchange trades and prices | `data/model_inputs/tn_exchange_trades_FY2025_26.csv`; `data/source/iex_dam_fy2025_26/iex_dam_tamil_nadu_hourly_fy2025_26.csv` | Run time, `exchange_trading` | [Grid](model-description.md#exchange-trading-at-iex-prices-optional) |
 
@@ -159,7 +159,9 @@ then rebuild the model.
 | `data/source/grid_india_ttc_fy2025_26/*.csv` | `scripts/data_preparation/prepare_grid_india_ttc.py` | Grid-India PDFs in that folder |
 | `data/source/srldc_transmission_elements/*`, `tn_ict_capacity_by_area_FY2025_26.csv` | `scripts/data_preparation/prepare_tn_ict_inventory.py` | SRLDC compendiums |
 | `data/source/powergrid_sop_fy2025_26/*.csv` | `scripts/data_preparation/prepare_powergrid_outages.py` (`--download` fetches the PDFs; needs `pypdf`) | POWERGRID's monthly outage statements filed with CERC |
-| `tn_transmission_outages_*`, `transmission_maintenance_norms_FY2025_26.csv` | `scripts/data_preparation/prepare_transmission_outages.py` | The parsed statements, the grid workbook's circuits and the ICT inventory |
+| `data/source/srldc_system_operation_reports_fy2025_26/*.csv` | `scripts/data_preparation/prepare_srldc_outages.py` (`--import-from <folder or zip>`; needs `pypdf`) | SRLDC's monthly System Operation Reports |
+| `data/source/srldc_quarterly_reports_fy2025_26/*.csv` | `scripts/data_preparation/prepare_srldc_ict_constraints.py` (`--import-from <folder or zip>`; needs `pypdf`) | SRLDC's quarterly reports |
+| `tn_transmission_outages_*`, `transmission_maintenance_norms_FY2025_26.csv` | `scripts/data_preparation/prepare_transmission_outages.py` | The parsed POWERGRID and SRLDC outages, the grid workbook's circuits and the ICT inventory |
 | `data/source/iex_dam_fy2025_26/*.csv` | `scripts/data_preparation/prepare_iex_dam_prices.py`, `prepare_iex_tn_area_prices.py` | IEX market-data exports |
 
 The REA hourly input uses the deduplicated transaction ledger: resolved
@@ -184,6 +186,8 @@ and checks:
 | [`data/source/lava_profiles_fy2025_26/`](../data/source/lava_profiles_fy2025_26/README.md) | LAVA/atlite wind and solar profile extracts |
 | [`data/source/re_capacity_releases_fy2025_26/`](../data/source/re_capacity_releases_fy2025_26/README.md) | MNRE state-wise renewable capacity releases |
 | [`data/source/powergrid_sop_fy2025_26/`](../data/source/powergrid_sop_fy2025_26/README.md) | POWERGRID Southern Region-II outage statements, April–September 2025 |
+| [`data/source/srldc_system_operation_reports_fy2025_26/`](../data/source/srldc_system_operation_reports_fy2025_26/README.md) | Transmission outages of all owners in the Southern Region, April 2025–March 2026 |
+| [`data/source/srldc_quarterly_reports_fy2025_26/`](../data/source/srldc_quarterly_reports_fy2025_26/README.md) | Share of time each substation's transformers were loaded beyond N-1 |
 | [`data/source/srldc_transmission_elements/`](../data/source/srldc_transmission_elements/README.md) | Tamil Nadu's 400 kV transformers and plant connection levels |
 
 The SRPC Regional Energy Account archives (`data/source/REA data/`) are not

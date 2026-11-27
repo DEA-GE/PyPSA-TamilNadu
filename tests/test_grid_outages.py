@@ -97,3 +97,81 @@ def test_circuit_names_map_to_workbook_circuits():
     assert prep.match_circuit("220kV TIRUNELVELI-EDAMON(KSEB)-1", circuits) == "L0135"
     assert prep.match_circuit("400kV KUDAMKULAM(NPCIL)-TIRUNELVELI-1", circuits) is None
     assert prep.circuit_ends("400KV TUTICORIN GIS -TUTICORIN PS- 1") == (400.0, "TUTICORIN GIS", "TUTICORIN PS", 1)
+
+
+def test_exempt_substation_loses_only_the_unit_out(monkeypatch, tmp_path):
+    n, circuits, units = _network()
+    n.lines.loc["A" + go.ICT_SUFFIX, "s_max_pu"] = 1.0  # exempt: all 1130 MVA usable
+    record = _record(a={"kind": "ict", "category": "forced", "bus": "S1", "ict_id": 3, "ict_kv": "400/230",
+                        "start": pd.Timestamp("2025-04-02 00:00"), "end": pd.Timestamp("2025-04-02 02:00")})
+    path = tmp_path / "record.csv"
+    record.to_csv(path, index=False)
+    units_path = tmp_path / "units.csv"
+    units.to_csv(units_path, index=False)
+    monkeypatch.setattr("two_level_grid.read_circuits", lambda path: circuits)
+    go.apply_grid_outages(n, {"enabled": True, "grid": "actual", "grid_record": str(path),
+                              "planned": "actual", "forced": "actual"},
+                          {"transformers": str(units_path), "transformer_n_minus_1": "substation",
+                           "transformer_n_minus_1_exempt": ["S1"]})
+    limit = n.get_switchable_as_dense("Line", "s_max_pu")["A" + go.ICT_SUFFIX]
+    assert limit["2025-04-02 01:00"] == pytest.approx(630.0 / 1130.0)
+    assert limit["2025-04-02 03:00"] == pytest.approx(1.0)
+
+
+def test_srldc_names_map_to_circuits_and_transformers():
+    circuits = pd.DataFrame({
+        "line_id": ["L0014", "L0015", "L0513", "L0129"],
+        "frm": ["ALAMATHI", "ALAMATHI", "CHITTOOR 220/132", "S V CHATHRAM"],
+        "to": ["THIRUVALAM-TN", "THIRUVALAM-TN", "THIRUVALAM 230/110", "NCTPS STG2"],
+        "kv": [400.0, 400.0, 220.0, 400.0], "circuit": ["1", "2", "1", "1"],
+    })
+    units = pd.DataFrame({"bus": ["KORATTUR", "KORATTUR", "S V CHATHRAM"], "ict_id": [3, 4, 2],
+                          "kv": ["400/230", "400/110", "400/230"]})
+    assert prep.srldc_circuit_ends("400KV-NCTPS_STAGE_II- SUNGAVARACHATRAM-1") == (
+        400.0, "NCTPS_STAGE_II", "SUNGAVARACHATRAM", 1)
+    assert prep.srldc_circuit_ends("230KV-NLC-TNEB-NEYVELI_TS_II- 2") == (230.0, "NLC_TNEB", "NEYVELI_TS_II", 2)
+    assert prep.srldc_circuit_ends("400KV/230KV KORATTUR-ICT-3") is None
+
+    def match(name):
+        return prep.match_circuit(name, circuits, prep.SRLDC_ALIASES, prep.srldc_circuit_ends)
+
+    assert match("400KV-ALAMATHY-TIRUVALAM_TN-2") == "L0015"
+    assert match("220KV-CHITTOOR_AP-THIRUVALAM_TN-1") == "L0513"
+    assert match("400KV-NCTPS_STAGE_II- SUNGAVARACHATRAM-1") == "L0129"
+    assert match("400KV-VALLUR-ALAMATHY-1") is None
+    assert prep.match_srldc_ict("400KV/230KV KORATTUR-ICT-3", units) == ("KORATTUR", 3, "400/230")
+    assert prep.match_srldc_ict("400KV/110KV KORATTUR-ICT-4", units) == ("KORATTUR", 4, "400/110")
+    assert prep.match_srldc_ict("400KV/230KV SUNGAVARACHATRAM-ICT-2", units) == ("S V CHATHRAM", 2, "400/230")
+    assert prep.match_srldc_ict("400KV/230KV KORATTUR-ICT-4", units) is None  # the ratio must match
+
+
+def _mapped(**rows) -> pd.DataFrame:
+    base = {"source": "srldc", "element": "", "category": "forced", "code": "", "reason": "", "kind": "circuit",
+            "line_id": "L1", "bus": None, "ict_id": None, "ict_kv": None, "share": 1.0, "report_months": "2025-05"}
+    return pd.DataFrame([{**base, **row} for row in rows.values()])
+
+
+def test_open_srldc_outages_end_at_next_outage_month_end_or_year_end():
+    frame = _mapped(
+        a={"start": pd.Timestamp("2025-05-14 23:55"), "end": pd.NaT},
+        b={"start": pd.Timestamp("2025-05-20 10:00"), "end": pd.Timestamp("2025-05-20 12:00")},
+        c={"line_id": "L2", "start": pd.Timestamp("2025-05-10 09:00"), "end": pd.NaT},
+        d={"line_id": "L3", "start": pd.Timestamp("2026-03-11 14:00"), "end": pd.NaT, "report_months": "2026-03"},
+    )
+    closed = prep.close_open_outages(frame, "2026-04-01")
+    assert closed.end.tolist() == [pd.Timestamp("2025-05-20 10:00"), pd.Timestamp("2025-05-20 12:00"),
+                                   pd.Timestamp("2025-06-01"), pd.Timestamp("2026-04-01")]
+    assert closed.revival.tolist() == ["next outage", "reported", "end of last listed month", "still out at year end"]
+
+
+def test_srldc_outages_repeating_a_powergrid_outage_are_dropped():
+    powergrid = _mapped(a={"source": "powergrid", "start": pd.Timestamp("2025-05-01 09:00"),
+                           "end": pd.Timestamp("2025-05-01 17:00")})
+    srldc = _mapped(
+        a={"start": pd.Timestamp("2025-05-01 09:05"), "end": pd.Timestamp("2025-05-01 16:55")},  # the same event
+        b={"start": pd.Timestamp("2025-05-03 09:00"), "end": pd.Timestamp("2025-05-03 12:00")},
+        c={"line_id": "L2", "start": pd.Timestamp("2025-05-01 09:00"), "end": pd.Timestamp("2025-05-01 12:00")},
+    )
+    merged = prep.merge_sources(powergrid, srldc)
+    assert merged.source.tolist() == ["powergrid", "srldc", "srldc"]
+    assert merged.start.tolist()[1:] == [pd.Timestamp("2025-05-03 09:00"), pd.Timestamp("2025-05-01 09:00")]
