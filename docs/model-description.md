@@ -2518,7 +2518,11 @@ annual mode solves whole periods and always enforces caps exactly):
 - `shadow_price` is experimental: it recovers each cap's shadow price from the
   annual LP (price minus marginal cost in hours the plant runs part-loaded,
   or the midpoint of the bounds from hours it is off or at full output), adds
-  it to the plant's marginal cost and drops the cap (zero caps stay).
+  it to the plant's marginal cost and drops the cap (zero caps stay). The
+  annual LP must then give a basic solution: when it is solved with
+  `solver.lp_method: ipm`, run it with `energy_targets.cap_transfer:
+  shadow_price` so that `solver.crossover: auto` turns crossover on (or set
+  `crossover: true`); a source solved without crossover is refused.
 
 Caps whose solved hours span several months are written sparsely: one
 auxiliary energy variable per month, defined over that month's hours, and one

@@ -155,8 +155,12 @@ def test_annual_lp_method_and_crossover_settings(tmp_path):
     annual = ["run.name=x", "run.mode=annual", "formulation.unit_commitment=none"]
     config = load_run_config(None, annual)
     assert config["solver"]["lp_method"] == "Default"
-    assert config["solver"]["crossover"] is True
+    assert config["solver"]["crossover"] is False  # auto: off unless the cap shadow prices are read
     assert run_selection_kwargs(config)["lp_method"] == "Default"
+    config = load_run_config(None, [*annual, "energy_targets.cap_transfer=shadow_price"])
+    assert config["solver"]["crossover"] is True
+    config = load_run_config(None, [*annual, "solver.crossover=true"])
+    assert config["solver"]["crossover"] is True
 
     config = load_run_config(None, [*annual, "solver.lp_method=IPM", "solver.crossover=false"])
     assert config["solver"]["lp_method"] == "ipm"
@@ -168,6 +172,13 @@ def test_annual_lp_method_and_crossover_settings(tmp_path):
         load_run_config(None, [*annual, "solver.lp_method=barrier"])
     with pytest.raises(ConfigError, match="crossover"):
         load_run_config(None, [*annual, "solver.crossover=maybe"])
+
+    import energy_target_policy as etp
+
+    saved = _write(tmp_path / "run_config.yaml", "solver:\n  lp_method: ipm\n  crossover: false\n")
+    with pytest.raises(ValueError, match="basic solution"):
+        etp._check_basic_solution(saved)
+    etp._check_basic_solution(_write(tmp_path / "run_config.yaml", "solver:\n  lp_method: ipm\n  crossover: true\n"))
 
     assert highs_solver_options("none", None, 8, lp_solver="ipm", crossover=False)["run_crossover"] == "off"
     assert highs_solver_options("none", None, 8, lp_solver="ipm")["run_crossover"] == "on"

@@ -46,8 +46,9 @@ solver:
   # ipm (HiGHS IPX) was far slower on the battery capacity-expansion LP.
   lp_method: Default
   # annual with ipm only: run crossover to a basic solution. false skips it
-  # (faster; capacities and dispatch are exact, duals of interior-point accuracy).
-  crossover: true
+  # (faster; energies close, prices of interior-point accuracy). auto = on only
+  # with energy_targets.cap_transfer: shadow_price, which reads the prices.
+  crossover: auto
 
 rolling:                          # used by mode: rolling only
   # Seconds per window attempt. "Default" = per mode (none 300, relaxed 700,

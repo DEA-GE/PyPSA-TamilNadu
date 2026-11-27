@@ -178,8 +178,8 @@ def _validate(config: dict[str, Any]) -> dict[str, Any]:
     solver["lp_method"] = "Default" if lp_method == "default" else lp_method
     if solver["lp_method"] != "Default" and mode != "annual":
         raise ConfigError("solver.lp_method applies to run.mode: annual only")
-    if not isinstance(solver["crossover"], bool):
-        raise ConfigError("solver.crossover must be true or false")
+    if not (isinstance(solver["crossover"], bool) or str(solver["crossover"]).strip().lower() == "auto"):
+        raise ConfigError("solver.crossover must be true, false or auto")
     if solver["simplex_strategy"] is not None:
         if isinstance(solver["simplex_strategy"], bool) or not isinstance(
             solver["simplex_strategy"], int
@@ -235,6 +235,10 @@ def _validate(config: dict[str, Any]) -> dict[str, Any]:
 
     try:
         config["energy_targets"] = normalise_policy(config["energy_targets"])
+        if not isinstance(solver["crossover"], bool):
+            # auto: crossover only when the cap shadow prices are to be read
+            # from this annual LP's solution.
+            solver["crossover"] = config["energy_targets"]["cap_transfer"] == "shadow_price"
         normalise_cost_overrides(config["marginal_costs"])
         config["rooftop_solar"] = validate_rooftop_solar(config["rooftop_solar"])
     except ValueError as error:
