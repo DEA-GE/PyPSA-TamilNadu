@@ -40,6 +40,17 @@ from nuclear_energy_targets import (
     generator_dimension,
 )
 from energy_target_policy import add_energy_caps, target_enabled
+from hydro_water_values import (
+    add_allocation_caps,
+    add_monthly_targets,
+    add_weekly_targets,
+    daily_generation as hydro_asset_daily_generation,
+    hydro_mode,
+    monthly_targets as hydro_monthly_targets,
+    water_value_table,
+    weekly_targets as hydro_weekly_targets,
+    write_outputs as write_hydro_outputs,
+)
 from period_energy_targets import drop_native_energy_targets
 from run_profiling import (
     format_solve_breakdown,
@@ -65,85 +76,12 @@ WATER_BALANCE_ADJUSTMENT_COST = 1_000_000.0
 WATER_BALANCE_ADJUSTMENT_CAPACITY_MW = 10_000.0
 WATER_BALANCE_SINK = "measured_storage_balance_sink"
 KODAYAR_WATER_MWH_PER_MCFT = 1000.0 / 16.5
-CASCADE_TARGET_FILE = MODEL_DIR / "hydro_cascade_generation_targets.csv"
 
 
 def _timed(name: str, function, *args, **kwargs):
     """Run one model-building step as a named profile phase."""
     with get_profiler().phase(name):
         return function(*args, **kwargs)
-
-
-def _cascade_generation_targets() -> pd.DataFrame:
-    """Read the rolling-week targets created by the model build step."""
-    targets = pd.read_csv(CASCADE_TARGET_FILE, parse_dates=["week_start", "week_end"])
-    required = {
-        "week_start", "week_end", "week_days", "asset_id",
-        "weekly_generation_target_mwh", "constraint_kind",
-    }
-    if required - set(targets):
-        raise ValueError("Cascade generation target file is missing required columns")
-    targets["week_start"] = targets["week_start"].dt.normalize()
-    targets["week_end"] = targets["week_end"].dt.normalize()
-    if targets.duplicated(["week_start", "asset_id"]).any():
-        raise ValueError("Cascade generation targets contain duplicates")
-    return targets.set_index(["week_start", "asset_id"]).sort_index()
-
-
-def _add_weekly_cascade_targets(
-    network: pypsa.Network, snapshots: pd.DatetimeIndex, targets: pd.DataFrame,
-) -> None:
-    """Apply CEA-month-derived weekly hydro objectives and Agriculture-flow caps."""
-    audit = pd.read_csv(MODEL_DIR / "hydro_capacity_validation.csv")
-    if {"asset_id", "model_component", "model_component_type"} - set(audit):
-        raise ValueError("Hydro component audit is missing target-mapping columns")
-    link_dispatch = network.model["Link-p"]
-    link_dim = next(dim for dim in link_dispatch.dims if dim != "snapshot")
-    generator_dispatch = network.model["Generator-p"]
-    generator_dim = generator_dimension(generator_dispatch)
-    storage_dispatch = network.model["StorageUnit-p_dispatch"]
-    storage_dim = next(dim for dim in storage_dispatch.dims if dim != "snapshot")
-    weights = network.snapshot_weightings.generators
-    week_start = snapshots[0].normalize()
-    assets = targets.index.get_level_values("asset_id").unique()
-    weekly = targets.reindex(pd.MultiIndex.from_product([[week_start], assets]))
-    if weekly.weekly_generation_target_mwh.isna().any():
-        raise ValueError(f"Missing CEA hydro target for week {week_start.date()}")
-    if weekly.week_days.nunique() != 1:
-        raise ValueError(f"Inconsistent CEA target week length for {week_start.date()}")
-    expected_days = int(weekly.week_days.iloc[0])
-    if snapshots.normalize().nunique() != expected_days:
-        raise ValueError(f"CEA target week length mismatch for {week_start.date()}")
-    weight = xr.DataArray(
-        weights.reindex(snapshots), dims="snapshot", coords={"snapshot": snapshots}
-    )
-    for asset in assets:
-        row = weekly.loc[(week_start, asset)]
-        components = audit.loc[
-            audit.asset_id.eq(asset)
-            & audit.model_component_type.str.contains("turbine|run-of-river", case=False, regex=True)
-        ]
-        if len(components) == 0:
-            raise ValueError(f"No model components found for CEA target {asset}")
-        component_type = components.model_component_type.iloc[0]
-        names = components.model_component.to_list()
-        if component_type.startswith("Link"):
-            expression = link_dispatch.sel({link_dim: names, "snapshot": snapshots})
-        elif component_type.startswith("Generator"):
-            expression = generator_dispatch.sel({generator_dim: names, "snapshot": snapshots})
-        elif component_type.startswith("StorageUnit"):
-            expression = storage_dispatch.sel({storage_dim: names, "snapshot": snapshots})
-        else:
-            raise ValueError(f"Unsupported CEA target component type for {asset}: {component_type}")
-        expression = (expression * weight).sum()
-        target = float(row.weekly_generation_target_mwh)
-        name = f"GlobalConstraint-CEAHydro-{asset}-{week_start:%Y%m%d}"
-        if row.constraint_kind == "equality":
-            network.model.add_constraints(expression == target, name=name)
-        elif row.constraint_kind == "maximum":
-            network.model.add_constraints(expression <= target, name=name)
-        else:
-            raise ValueError(f"Unknown CEA hydro target kind for {asset}: {row.constraint_kind}")
 
 
 def _measured_store_targets(
@@ -976,6 +914,7 @@ def run_annual_no_uc(
     simplex_strategy: int | None = None,
     lp_solver: str | None = "simplex",
     crossover: bool = True,
+    output_dir: Path | None = None,
 ) -> tuple[pd.DataFrame, dict, pypsa.Network]:
     """Solve all annual snapshots as one continuous no-unit-commitment LP.
 
@@ -987,6 +926,10 @@ def run_annual_no_uc(
     This keeps the operational constraints used by the rolling workflow, but
     adds them to a single chronological optimisation model.  There are no
     weekly state hand-offs or look-ahead hours in this formulation.
+
+    The CEA hydro targets are weekly or, with ``energy_targets.hydro:
+    monthly``, monthly; each one's dual is written to ``hydro_water_values.csv``
+    in ``output_dir``, with every asset's daily generation.
     """
     snapshots = pd.DatetimeIndex(base_network.snapshots)
     if not snapshots.is_monotonic_increasing or snapshots.has_duplicates:
@@ -996,8 +939,16 @@ def run_annual_no_uc(
     if base_network.generators.committable.any():
         raise ValueError("Annual mode requires UNIT_COMMITMENT = 'none'")
 
-    cascade_targets = _cascade_generation_targets()
+    cascade_targets = hydro_weekly_targets()
     constraint_periods = _annual_constraint_periods(snapshots, cascade_targets)
+    hydro_energy_mode = hydro_mode(base_network)
+    if hydro_energy_mode not in ("weekly", "monthly"):
+        raise ValueError(
+            "Annual mode solves the CEA hydro targets itself (weekly or monthly), "
+            f"not {hydro_energy_mode!r}"
+        )
+    hydro_months = hydro_monthly_targets()
+    hydro_constraints: list[dict] = []
     biomass_monthly_targets_mwh = read_bio_power_monthly_targets()
     small_hydro_monthly_targets_mwh = read_small_hydro_monthly_targets()
     small_hydro_units = base_network.generators.index[
@@ -1047,9 +998,17 @@ def run_annual_no_uc(
             "measured_storage", _add_exact_measured_storage,
             active_network, active_snapshots, measured_store_targets,
         )
+        hydro_constraints.clear()
+        if hydro_energy_mode == "monthly":
+            hydro_constraints.extend(_timed(
+                "cascade_targets", add_monthly_targets, active_network, active_snapshots, hydro_months,
+            ))
         with get_profiler().phase("weekly_period_targets", periods=len(constraint_periods)):
             for period in constraint_periods:
-                _timed("cascade_targets", _add_weekly_cascade_targets, active_network, period, cascade_targets)
+                if hydro_energy_mode == "weekly":
+                    hydro_constraints.extend(_timed(
+                        "cascade_targets", add_weekly_targets, active_network, period, cascade_targets,
+                    ))
                 _timed(
                     "biomass_target", _add_committed_biomass_target,
                     active_network, period, biomass_monthly_targets_mwh,
@@ -1091,8 +1050,14 @@ def run_annual_no_uc(
 
     with get_profiler().phase("annual_metrics"):
         modeled = _window_metrics(network, snapshots)
+        hydro_values = water_value_table(network, hydro_constraints)
+        hydro_daily = hydro_asset_daily_generation(
+            network, hydro_months.index.get_level_values("asset_id").unique()
+        )
         water_balance = _measured_water_balance_daily(network, measured_store_targets)
         kodayar_balance = _upper_kodayar_daily_balance(network)
+    if output_dir is not None:
+        write_hydro_outputs(output_dir, daily=hydro_daily, water_values=hydro_values)
     kodayar_residual = float(kodayar_balance.balance_residual_mwh_equiv.abs().max())
     if kodayar_residual > 1e-3:
         raise RuntimeError(f"Upper Kodayar water-balance residual is {kodayar_residual:.6g} MWh")
@@ -1126,6 +1091,11 @@ def run_annual_no_uc(
         "solver_threads": solver_threads,
         "simplex_strategy": simplex_strategy,
         "constraint_periods": len(constraint_periods),
+        "hydro_energy_mode": hydro_energy_mode,
+        "hydro_cea_constraints": len(hydro_values),
+        "hydro_water_value_max_inr_per_mwh": (
+            float(hydro_values.water_value_inr_per_mwh.max()) if len(hydro_values) else None
+        ),
         "max_abs_gas_target_deviation_mwh": float(gas_deviation.abs().max()),
         "max_abs_nuclear_target_deviation_mwh": float(nuclear_deviation.abs().max()),
         "measured_storage_max_error_mwh": measured_error,
@@ -1266,7 +1236,10 @@ def run_rolling_year(
         raise ValueError("Network snapshots must be unique and chronological")
     profiler = get_profiler()
     with profiler.phase("rolling_inputs"):
-        cascade_targets = _cascade_generation_targets()
+        cascade_targets = hydro_weekly_targets()
+        hydro_months = hydro_monthly_targets()
+        hydro_assets = hydro_months.index.get_level_values("asset_id").unique()
+        hydro_energy_mode = hydro_mode(base_network)
         biomass_monthly_targets_mwh = read_bio_power_monthly_targets()
         small_hydro_monthly_targets_mwh = read_small_hydro_monthly_targets()
         small_hydro_units = base_network.generators.index[
@@ -1294,6 +1267,7 @@ def run_rolling_year(
     daily_parts: list[pd.DataFrame] = []
     water_balance_parts: list[pd.DataFrame] = []
     kodayar_balance_parts: list[pd.DataFrame] = []
+    hydro_parts: list[pd.DataFrame] = []
     window_rows: list[dict] = []
     run_started = time.perf_counter()
 
@@ -1359,6 +1333,7 @@ def run_rolling_year(
                             _measured_water_balance_daily(previous, measured_store_targets)
                         )
                         kodayar_balance_parts.append(_upper_kodayar_daily_balance(previous))
+                        hydro_parts.append(hydro_asset_daily_generation(previous, hydro_assets))
                         window_rows.append(checkpoint_meta)
                     continue
                 report(f"Re-solving stale checkpoint {number}/{len(starts)}: {start.date()}")
@@ -1409,7 +1384,14 @@ def run_rolling_year(
 
             def window_constraints(n: pypsa.Network, s: pd.DatetimeIndex) -> None:
                 _timed("daily_targets", _add_daily_targets, n, s, gas_targets, committed)
-                _timed("cascade_targets", _add_weekly_cascade_targets, n, committed, cascade_targets)
+                if hydro_energy_mode == "weekly":
+                    _timed("cascade_targets", add_weekly_targets, n, committed, cascade_targets)
+                elif hydro_energy_mode == "monthly":
+                    _timed("cascade_targets", add_monthly_targets, n, committed, hydro_months)
+                else:
+                    # Water values are in the turbines' marginal cost; the
+                    # optional backstop caps each asset at its annual-LP dispatch.
+                    _timed("hydro_allocation", add_allocation_caps, n, s, committed)
                 _timed(
                     "biomass_target", _add_committed_biomass_target,
                     n, committed, biomass_monthly_targets_mwh,
@@ -1545,6 +1527,7 @@ def run_rolling_year(
                     previous, measured_store_targets
                 )
                 kodayar_balance_daily = _upper_kodayar_daily_balance(previous)
+                hydro_daily = hydro_asset_daily_generation(previous, hydro_assets)
             kodayar_residual = float(kodayar_balance_daily.balance_residual_mwh_equiv.abs().max())
             if kodayar_residual > 1e-3:
                 raise RuntimeError(f"Upper Kodayar water-balance residual is {kodayar_residual:.6g} MWh")
@@ -1571,6 +1554,8 @@ def run_rolling_year(
                 "upper_kodayar_inflow_mwh": float(kodayar_balance_daily.estimated_natural_inflow_mwh_equiv.sum()),
                 "kodayar_i_water_use_mwh": float(kodayar_balance_daily.kodayar_i_water_use_mwh_equiv.sum()),
                 "upper_kodayar_spill_mwh": float(kodayar_balance_daily.spill_mwh_equiv.sum()),
+                "hydro_energy_mode": hydro_energy_mode,
+                "hydro_cea_assets_mwh": float(hydro_daily.generation_mwh.sum()),
                 "bio_power_target_mwh": biomass_target_mwh,
                 "bio_power_generation_mwh": biomass_generation_mwh,
                 "bio_power_target_error_mwh": biomass_generation_mwh - biomass_target_mwh,
@@ -1620,6 +1605,7 @@ def run_rolling_year(
             daily_parts.append(daily)
             water_balance_parts.append(water_balance_daily)
             kodayar_balance_parts.append(kodayar_balance_daily)
+            hydro_parts.append(hydro_daily)
             window_rows.append(row)
 
             with profiler.phase("write_partial_logs"):
@@ -1631,6 +1617,9 @@ def run_rolling_year(
                     output_dir / "upper_kodayar_balance.partial.csv", index=False
                 )
                 pd.DataFrame(window_rows).to_csv(output_dir / "window_log.partial.csv", index=False)
+                write_hydro_outputs(
+                    output_dir, daily=pd.concat(hydro_parts, ignore_index=True), suffix=".partial"
+                )
             report(
                 f"Window {number}/{len(starts)}: {runtime:.1f} s wall, "
                 f"{resources.cpu_seconds:.1f} s CPU "
@@ -1664,6 +1653,7 @@ def run_rolling_year(
         "full_horizon_snapshots": len(snapshots),
         "windows_completed": len(window_log),
         "windows_planned": len(starts),
+        "hydro_energy_mode": hydro_energy_mode,
         "complete": completed_snapshots == len(snapshots),
         "all_solver_statuses_ok": bool(
             len(window_log) and window_log["accepted_solution"].all()
@@ -1713,4 +1703,6 @@ def run_rolling_year(
         water_balance.to_csv(output_dir / "measured_water_balance.csv", index=False)
         kodayar_balance.to_csv(output_dir / "upper_kodayar_balance.csv", index=False)
         window_log.to_csv(output_dir / "window_log.csv", index=False)
+        if hydro_parts:
+            write_hydro_outputs(output_dir, daily=pd.concat(hydro_parts, ignore_index=True))
     return modeled, validation, None

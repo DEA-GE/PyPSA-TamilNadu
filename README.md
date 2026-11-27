@@ -125,6 +125,8 @@ are rejected before the network is loaded, so a typo fails immediately.
 | `config/runs/annual_released.yaml` | Annual LP with the four energy targets released (nuclear must-run) |
 | `config/runs/annual_capped_annual.yaml`, `annual_capped_monthly.yaml` | Annual LP with gas and bio-power as fuel-limited plants, annual or monthly energy caps |
 | `config/runs/rolling_relaxed_cap_allocation.yaml`, `rolling_relaxed_cap_shadow_price.yaml` | Rolling year with the monthly caps passed on from `annual_capped_monthly` (run that first) |
+| `config/runs/annual_hydro_monthly.yaml` | Annual LP with monthly CEA hydro targets; writes each asset's monthly water value |
+| `config/runs/rolling_relaxed_hydro_water_value.yaml` | Rolling year with hydro dispatched on the water values of `annual_hydro_monthly` (run that first) |
 
 For a new study, copy one of these files, give `run.name` a new value, and
 change the settings you need. A rolling relaxed run config looks like this:
@@ -200,7 +202,7 @@ the run's `profile/highs/` folder instead.
 | `logging.sample_interval` | Seconds between resource samples in `profile/resources.csv`; default `1.0`. |
 | `logging.console_log` | `true` (the default) copies Python console output to `results/run_results/console_logs/<run name>_<UTC time>.log`. |
 | `analysis.enabled`, `analysis.compare_observed` | Build the results report after the run, and include comparisons with observed generation and capacity. Both default to `true`. |
-| `energy_targets.*` | How the observed energy of oil and gas, nuclear, bio-power and small hydro is imposed: `target` (exact equalities, the default), `availability`, `must_run`, `energy_cap` or `free`, with the availability and cap settings. See [Releasing the energy targets](docs/model-description.md#releasing-the-energy-targets). |
+| `energy_targets.*` | How the observed energy of oil and gas, nuclear, bio-power and small hydro is imposed: `target` (exact equalities, the default), `availability`, `must_run`, `energy_cap` or `free`, with the availability and cap settings. See [Releasing the energy targets](docs/model-description.md#releasing-the-energy-targets). `energy_targets.hydro` sets how the CEA station generation of the hydro plants is imposed: `weekly` (default), `monthly` or `water_value`, with `hydro_backstop` and `hydro_value_source`. See [Water values](docs/model-description.md#water-values-optional). |
 | `marginal_costs.*` | Marginal-cost overrides (INR/MWh) for every unit of `oil_gas`, `diesel`, `bio_power`, `nuclear` or `small_hydro`, for sensitivity runs; `null` keeps the official costs. |
 | `rooftop_solar.include` | `true` (the default) keeps grid-connected rooftop solar as supply, as built. `false` removes its nine area generators before the solve, because the demand series is already net of rooftop output. See [Rooftop solar](docs/model-description.md#rooftop-solar). |
 | `outages.*` | Coal unit availability; off by default (`outages.enabled: false`, static coal `p_max_pu` 0.85). When on, the hourly availability of the 49 committable coal units follows auxiliary consumption, demonstrated capability, the FY2025-26 maintenance and forced-outage record (or optimised maintenance and sampled outages) and, for the seven central stations, their declared capacity. See [Coal availability](docs/model-description.md#availability-maintenance-and-outages). |
@@ -257,6 +259,12 @@ missed. The thread count covers the whole Python process and may include
 library threads in addition to HiGHS threads. The same metrics are stored in
 each window's checkpoint JSON. Resumed checkpoints created before these
 metrics were added will have empty values for the new columns.
+
+Annual and rolling runs also write `hydro_asset_daily_generation.csv` (daily
+generation of each hydro asset with a CEA target) and
+`hydro_asset_monthly_comparison.csv` (its months against CEA). An annual run
+also writes `hydro_water_values.csv`: every CEA hydro constraint with its dual
+and water value.
 
 **Selected weeks.** Every date in `selected_weeks.week_starts` is the first
 day of an independent seven-day test period. Each optimization also includes
