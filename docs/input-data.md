@@ -1196,6 +1196,30 @@ Each run with nuclear outages also writes `nuclear_unit_availability.csv`
 (per unit: auxiliary consumption, base availability, hours out by kind, mean
 availability and available energy).
 
+**Full-year test** (full unit commitment, two-level grid with N-1 per
+substation, Grid-India limit, coal maintenance, interstate plants on metered
+output with the seasonal wind factors), nuclear `record` against the nuclear
+target:
+
+| | Nuclear target | Nuclear `record` |
+|---|---|---|
+| Nuclear (net) | 15,144 GWh | 14,465 GWh (15,520 gross equivalent; NITI 15,684) |
+| Coal | 50,507 GWh | 51,405 GWh |
+| Unserved energy (all at Villupuram) | 5.5 GWh, 35 h | 7.5 GWh, 46 h |
+| Coal start-ups | 1,024 | 1,240 |
+| Villupuram transformers at the limit | 5,919 h | 6,249 h |
+| Tamil Nadu price, load-weighted mean (IEX 3,849) | 4,827 INR/MWh | 4,824 INR/MWh |
+| Price span of the average day (IEX 5,612) | 1,141 INR/MWh | 1,656 INR/MWh |
+| Hours at the 10,000 INR/MWh cap | 209 | 105 |
+
+- **Monthly nuclear** follows the outage record: 1,539 GWh in May against
+  1,271 GWh with the target (NITI daily 507 GWh, the known gap in the daily
+  series), and 5–9% below the target from August to March, which the target
+  took from NITI's gross figures.
+- **Coal makes up the net-basis difference** (+0.9 TWh) and starts more
+  often: nuclear is now must-run at its availability instead of following a
+  daily energy, so coal does more of the balancing.
+
 ## Hydro: assets, water, and storage
 
 `data/model_inputs/hydro_asset_registry.csv` classifies inventory units by
@@ -1581,13 +1605,32 @@ with CERC (*Standard of Performance*, `apps.powergrid.in/cerc/docs/sop/`).
   - the recorded forced outages are added when `outages.forced` is `actual`.
 
 **Effect on the network** (FY2025-26, two-level grid):
-- `actual`: 39 model components are affected. The largest cuts are Vallur–
-  Kalivandapattu (both circuits out for about two weeks in July), Tiruvalam–
-  Kalivandapattu (both out 10–24 June) and the Trichy transformers (−25% for
-  25 hours).
-- `optimise`: 702 outages on 73 components. Each loses about 1% of its
-  capacity on average over the year; single-circuit ties are out completely
-  during their shutdowns.
+- `actual`: 19 model components are affected (inter-area lines and
+  transformer branches). The largest cuts are Vallur–Kalivandapattu (both
+  circuits out for about two weeks in July), Tiruvalam–Kalivandapattu (both
+  out 10–24 June) and the Trichy transformers (−25% for 25 hours).
+- `optimise`: 569 outages on 39 components. Each loses about 1% of its
+  capacity on average over the year.
+
+**Full-year test** (full unit commitment, two-level grid with N-1 per
+substation, Grid-India limit, coal and nuclear maintenance, interstate plants
+on metered output with the seasonal wind factors): `outages.grid: actual`
+against `none` changes little.
+
+| | Grid outages off | `actual` |
+|---|---|---|
+| Coal | 51,405 GWh | 51,400 GWh |
+| Diesel | 94 GWh | 103 GWh |
+| Unserved energy (all at Villupuram) | 7.5 GWh, 46 h | 7.4 GWh, 48 h |
+| Transformer branch-hours at the limit | 6,249 | 6,213 |
+| Corridor branch-hours at the limit | 3,185 | 3,176 |
+| Tamil Nadu price, load-weighted mean | 4,824 INR/MWh | 4,857 INR/MWh |
+
+The recorded outages fall on corridors that rarely bind, and the transformer
+outages mostly at substations with spare N-1 capacity. Prices also move
+slightly in October–March, where the record has no outages: rolling windows
+pass their end state on, so the earlier months' changes carry into the later
+ones.
 
 ### Tamil Nadu import limit (Grid-India)
 
