@@ -261,6 +261,12 @@ Calibration`), are still written to `model/demand_allocation.csv` as
 the shares used, each area's modelled energy and peak, and the slope and
 intercept of the area series (slope = share, intercept 0).
 
+Test results reported elsewhere in this document dated before 27 November
+2026 were run with the projection shares. With the new shares, four seasonal
+test weeks (relaxed unit commitment) have no unserved energy and an operating
+cost within 0.2% of the projection shares; the Erode–Trichy corridor, already
+near its limit, is near it in 64 instead of 55 hours of the July week.
+
 **March 2026.** In the source, March 2026 is an hour-for-hour copy of January
 2026 (10,143 GWh). The fault is in the NITI Dashboard export and affects
 every state; the model keeps the series. Grid-India's daily reports put March
@@ -2021,7 +2027,10 @@ the area's 230 kV load, the rest of which comes over 230 kV lines from Trichy
 and Chennai South. The Villupuram 230 kV price is then about 800 INR/MWh above
 its 400 kV bus in the July week. Binding in 83% of hours is more than the
 declarations suggest, so the area's 230 kV supply (demand share, plants at
-230 kV) should be checked before using Villupuram prices.
+230 kV) should be checked before using Villupuram prices. These runs used the
+earlier projection shares (Villupuram 10.2% of demand); with the
+consumption-based shares Villupuram has 7.2% ([Demand](#demand)), about 0.6 GW
+less at the peak, which should ease the transformer limit.
 
 SRLDC confirms the direction. In CTUIL's 41st Southern Region planning
 meeting (27 November 2025) it reported that the 400/230 kV transformers and
@@ -2251,8 +2260,9 @@ sensitivity runs; `null` keeps the official costs.
 The main limitations across the model; each section lists its own.
 
 - **Spatial detail.** Plant allocation is partly geographically unspecified
-  (low- and medium-confidence district proxies), area demand is synthetic,
-  and the provisional July 2026 capacity overlay should be replaced when a
+  (low- and medium-confidence district proxies), area demand is the
+  statewide series split by FY2024-25 circle consumption without
+  distribution losses, and the provisional July 2026 capacity overlay should be replaced when a
   district-level commissioning register becomes available.
 - **Vintages.** Installed capacity is the July 2026 vintage, while demand,
   weather and the interstate schedule are FY2025-26.
