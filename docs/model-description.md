@@ -221,24 +221,45 @@ peaks at 19,987.33 MW (11 July 2025, 16:00).
 - **ex-bus**: generation net of auxiliary consumption, which is why coal is
   dispatched net ([Coal](#availability-maintenance-and-outages)).
 
-**Area profiles.** No hourly area data exist.
-`data/model_inputs/tamil_nadu_balancing_area_demand.xlsx`, sheet `FY2025-26
-Calibration`, gives each area's share of projected annual energy (Excel rows
-9–17) and of the projected peak (rows 23–31). These are shares of projected
-area totals, not meter readings. Each area's load is an affine
-transformation of the statewide series, `slope × statewide MW + intercept`,
-chosen so that it:
+**Area profiles.** No hourly area data exist. Each area's load is its share
+of electricity consumption times the statewide series, so the nine loads sum
+to the statewide load in every hour (the build checks this) and all have the
+statewide shape.
 
-1. matches the area's share of annual energy;
-2. matches its share of the peak; and
-3. keeps the nine loads summing to the statewide load in every hour (the
-   build checks this).
+The shares come from the BEE Annual Energy Audit Report of TNPDCL for
+FY2024-25, which gives billed energy for each of TNPDCL's 45 distribution
+circles (`scripts/data_preparation/prepare_tnpdcl_circle_consumption.py`):
 
-The model keeps the realised 131.38 TWh and 19,987 MW instead of the
-workbook's 149.063 TWh and 21,481 MW projection.
-`model/demand_allocation.csv` records the shares, the modelled energy and
-peak, and each slope and intercept. The area series are synthetic: they all
-have the statewide shape.
+- Circle billed energy includes open-access sales (100,250 MU over the 45
+  circles).
+- Unmetered agricultural and hut supply, 16,500 MU, is reported for the
+  state only; it is split over circles by agricultural connected load.
+- Circles go to areas by district (`data/model_inputs/Balancing_areas.txt`).
+  The exception is the Chennai South-1 and South-2 circles, which go to
+  Chennai South by name; the district table puts all of Chennai district in
+  Chennai North.
+- These are shares of consumption at the meter. The report gives no input
+  energy per circle, so distribution losses, probably higher in rural
+  circles, are not in the shares.
+
+| Area | Consumption FY2024-25 (GWh) | Share | Earlier projection share |
+|---|---:|---:|---:|
+| Chennai North | 14,714 | 12.6% | 8.5% |
+| Chennai South | 18,815 | 16.1% | 10.6% |
+| Coimbatore | 17,480 | 15.0% | 15.3% |
+| Erode | 14,018 | 12.0% | 13.0% |
+| Madurai | 10,313 | 8.8% | 9.8% |
+| Tirunelveli | 10,180 | 8.7% | 8.4% |
+| Trichy | 12,370 | 10.6% | 12.1% |
+| Vellore | 10,434 | 8.9% | 12.1% |
+| Villupuram | 8,426 | 7.2% | 10.2% |
+
+The earlier shares, from a projection of area energy and peak
+(`data/model_inputs/tamil_nadu_balancing_area_demand.xlsx`, sheet `FY2025-26
+Calibration`), are still written to `model/demand_allocation.csv` as
+`projection_energy_share` and `projection_peak_share`. That file also records
+the shares used, each area's modelled energy and peak, and the slope and
+intercept of the area series (slope = share, intercept 0).
 
 **March 2026.** In the source, March 2026 is an hour-for-hour copy of January
 2026 (10,143 GWh). The fault is in the NITI Dashboard export and affects

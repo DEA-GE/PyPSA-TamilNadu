@@ -38,7 +38,7 @@ are read only at run time, by the options of the run configuration.
 | Plant capacities and technologies | Plant inventory, sheets `PlantInfo` and `District Allocation`; `data/build_template/generators.csv` | `model/generators.csv`, `model/storage_units.csv`, `model/component_metadata.csv`, `model/district_capacity_allocation.csv`, `model/capacity_by_balancing_area.csv` | [Scope](model-description.md#plant-inventory-and-allocation-to-areas) |
 | July 2026 capacity additions | `data/model_inputs/additional_capacity_2026_07.csv` | `model/additional_capacity_2026_07.csv`, `model/capacity_reconciliation_2026_07.csv` | [Scope](model-description.md#installed-capacity) |
 | Statewide hourly demand | `data/build_template/loads-p_set.csv` | Sum of the nine area columns of `model/loads-p_set.csv` | [Demand](model-description.md#demand) |
-| Balancing-area demand | `data/model_inputs/tamil_nadu_balancing_area_demand.xlsx`, sheet `FY2025-26 Calibration` | `model/loads-p_set.csv`, `model/demand_allocation.csv` | [Demand](model-description.md#demand) |
+| Balancing-area demand | `data/model_inputs/tnpdcl_area_consumption_FY2024_25.csv` (from `data/source/tnpdcl_energy_audit/tnpdcl_circles_FY2024_25.csv`); `tamil_nadu_balancing_area_demand.xlsx` for reference only | `model/loads-p_set.csv`, `model/demand_allocation.csv` | [Demand](model-description.md#demand) |
 | Coal costs and start-up costs | `data/model_inputs/coal_operating_costs.csv`, `central_coal_energy_charges_FY2025_26.csv` | `model/generators.csv`, `model/generators-marginal_cost.csv`, `model/coal_operating_cost_audit.csv` | [Coal](model-description.md#marginal-costs) |
 | Coal outages, auxiliary consumption and capability | `data/source/NITI dashboard/unit outages Tamil Nadu`, `auxiliary consumption Tamil Nadu`; `data/model_inputs/coal_unit_outages_FY2025_26.csv`, `coal_auxiliary_consumption.csv`, `coal_unit_capability_FY2025_26.csv` | Run time, `outages.enabled` (`scripts/generator_outages.py`) | [Coal](model-description.md#availability-maintenance-and-outages) |
 | Central coal stations: entitlement and declared capacity | `data/source/REA data/*.zip` (SRPC REA, not in Git); `data/model_inputs/central_station_tn_entitlement_FY2025_26.csv`, `central_station_declared_capacity_FY2025_26.csv`, `central_station_units.csv` | Entitlement shares size the Tamil Nadu units in the build; declared capacity at run time with `outages.central_availability: declared` | [Coal](model-description.md#central-stations-and-export-reservations) |
@@ -72,10 +72,25 @@ the FY portion of `data/source/Tamilnadu_Yearly Demand Profile_2025.xlsx` and
 The template is the file the build reads; there is no demand-workbook import
 in `scripts/build_9ba_model.py`.
 
-**Area demand.** `data/model_inputs/tamil_nadu_balancing_area_demand.xlsx` has
-`Inputs`, `Interpolation` and `FY2025-26 Calibration` sheets. The build reads
-nine area rows from two tables on `FY2025-26 Calibration`: annual energy
-shares at Excel rows 9–17 and peak shares at rows 23–31. `model/loads-p_set.csv`
+**Area demand.** `data/model_inputs/tnpdcl_area_consumption_FY2024_25.csv`
+has one row per balancing area: `circles`, `connections`,
+`connected_load_mw`, `billed_mu` (metered sales including open access),
+`agri_hut_mu` (unmetered agricultural and hut supply), `consumption_mu` and
+`consumption_share`. The build uses `consumption_share` for each area. It is
+written by `scripts/data_preparation/prepare_tnpdcl_circle_consumption.py`
+from `data/source/tnpdcl_energy_audit/tnpdcl_circles_FY2024_25.csv`, which
+holds the 45 circles of Table 22 of the BEE Annual Energy Audit Report of
+TNPDCL for FY2024-25 (circle code, name, area, connections, connected load,
+billed MU, agricultural connections and connected load). Run the script with
+`--report <pdf>` to extract the circles again; it needs `pdftotext` (poppler)
+and checks the circle sums against the report's totals. The PDF is not in Git.
+
+`data/model_inputs/tamil_nadu_balancing_area_demand.xlsx` (sheets `Inputs`,
+`Interpolation`, `FY2025-26 Calibration`) holds the earlier projection-based
+shares: annual energy at Excel rows 9–17 and peak at rows 23–31 of
+`FY2025-26 Calibration`. The build still reads them and writes them to
+`model/demand_allocation.csv` as `projection_energy_share` and
+`projection_peak_share` for comparison. `model/loads-p_set.csv`
 has one MW column per load, named like `chennai_north_demand` for the areas and
 `interstate_*` for the exchange at the neighbour buses, with row order matching
 `model/snapshots.csv`.
