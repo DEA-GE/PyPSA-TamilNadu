@@ -182,4 +182,7 @@ def test_annual_lp_method_and_crossover_settings(tmp_path):
 
     assert highs_solver_options("none", None, 8, lp_solver="ipm", crossover=False)["run_crossover"] == "off"
     assert highs_solver_options("none", None, 8, lp_solver="ipm")["run_crossover"] == "on"
+    assert "ipm_optimality_tolerance" not in highs_solver_options("none", None, 8, lp_solver="ipm")
+    assert highs_solver_options("none", None, 8, lp_solver="ipm", ipm_optimality_tolerance=1e-7)[
+        "ipm_optimality_tolerance"] == 1e-7
     assert highs_solver_options("none", None, 3)["solver"] == "simplex"  # weekly windows unchanged

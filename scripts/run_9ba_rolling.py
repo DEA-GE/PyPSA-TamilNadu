@@ -904,6 +904,13 @@ def _annual_constraint_periods(
     return periods
 
 
+# The full-year LP's interior point stops at a relative gap of 1e-7 instead of
+# HiGHS' 1e-8: in December 2026 the weekly-hydro LP reached 5e-8 at iteration
+# 133 and then stalled at 1.1e-8 for over 30 iterations (about 35 minutes)
+# without stopping. The objective agreed to nine digits; crossover, when on,
+# still returns a basic solution.
+ANNUAL_IPM_OPTIMALITY_TOLERANCE = 1e-7
+
 def run_annual_no_uc(
     base_network: pypsa.Network,
     observed: pd.DataFrame,
@@ -1034,6 +1041,7 @@ def run_annual_no_uc(
                 "none", None, solver_threads, simplex_strategy,
                 lp_solver=None if simplex_strategy is not None else lp_solver,
                 crossover=crossover,
+                ipm_optimality_tolerance=ANNUAL_IPM_OPTIMALITY_TOLERANCE,
             ),
             extra_functionality=extra_functionality,
             tag="annual_no_uc",

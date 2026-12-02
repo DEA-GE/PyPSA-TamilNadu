@@ -43,6 +43,7 @@ def highs_solver_options(
     simplex_strategy: int | None = None,
     lp_solver: str | None = None,
     crossover: bool = True,
+    ipm_optimality_tolerance: float | None = None,
 ) -> dict[str, object]:
     """Return explicit, formulation-appropriate HiGHS options.
 
@@ -54,6 +55,8 @@ def highs_solver_options(
     ``simplex_strategy`` implies the simplex. ``crossover=False`` stops the
     interior-point solver at its interior solution (no basis; faster on very
     large LPs, with duals of interior-point accuracy).
+    ``ipm_optimality_tolerance`` overrides HiGHS' relative-gap stopping
+    tolerance of the interior-point solver (default 1e-8).
     """
     if isinstance(threads, bool) or not isinstance(threads, int) or threads < 1:
         raise ValueError("solver_threads must be a positive integer")
@@ -88,6 +91,8 @@ def highs_solver_options(
             raise ValueError(f"lp_solver must be 'ipm' or 'simplex', not {lp_solver!r}")
         if lp_solver == "ipm":
             options.update({"solver": "ipm", "run_crossover": "on" if crossover else "off"})
+            if ipm_optimality_tolerance is not None:
+                options["ipm_optimality_tolerance"] = ipm_optimality_tolerance
         else:
             options.update(
                 {
