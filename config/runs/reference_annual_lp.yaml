@@ -1,0 +1,45 @@
+# Reference run: the full year as one no-unit-commitment LP with every data
+# option on, solved to a basic solution (interior point with crossover) so
+# that its shadow prices can be used. It is also the default cap_source
+# (energy caps of oil/gas and bio-power, any cap_transfer, including
+# shadow_price) and hydro_value_source (weekly water values) of shorter runs.
+# About 4-5 hours on 8 threads.
+#   python scripts/run_model.py config/runs/reference_annual_lp.yaml
+run:
+  name: reference_annual_lp
+  mode: annual
+
+formulation:
+  unit_commitment: none
+
+solver:
+  threads: 8
+  lp_method: ipm
+  crossover: true
+
+energy_targets:
+  oil_gas: energy_cap
+  bio_power: energy_cap
+  small_hydro: availability
+  cap_period: monthly
+  hydro: weekly
+
+grid:
+  two_level: true
+  transformer_n_minus_1: substation
+
+interstate:
+  drawal_limit: ttc
+
+ists_re_plants:
+  enabled: true
+  wind_seasonal: true
+
+outages:
+  enabled: true
+  nuclear: record
+  grid: actual
+
+exchange_trading:
+  enabled: true
+  limit: observed

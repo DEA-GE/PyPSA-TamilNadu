@@ -28,6 +28,7 @@ are rejected before the network is loaded, so a typo fails immediately.
 | `config/runs/rolling_full_uc.yaml` | Full-year rolling run, binary unit commitment |
 | `config/runs/selected_weeks_relaxed.yaml` | Four independent seasonal test weeks |
 | `config/runs/annual_lp.yaml` | All 8,760 hours as one no-unit-commitment LP |
+| `config/runs/reference_annual_lp.yaml` | The reference run: annual LP with every data option on (two-level grid, TTC limit, coal, nuclear and transmission outages, metered interstate plants, `observed` exchange trading, monthly gas and bio-power caps, weekly hydro targets), solved with crossover; the default `cap_source` and `hydro_value_source` |
 | `config/runs/annual_released.yaml` | Annual LP with the four energy targets released (nuclear must-run) |
 | `config/runs/annual_capped_annual.yaml`, `annual_capped_monthly.yaml` | Annual LP with gas and bio-power as fuel-limited plants, annual or monthly energy caps |
 | `config/runs/rolling_relaxed_cap_allocation.yaml`, `rolling_relaxed_cap_shadow_price.yaml` | Rolling year with the monthly caps passed on from `annual_capped_monthly` (run that first) |
