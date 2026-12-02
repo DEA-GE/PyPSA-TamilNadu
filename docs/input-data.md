@@ -39,7 +39,7 @@ are read only at run time, by the options of the run configuration.
 | July 2026 capacity additions | `data/model_inputs/additional_capacity_2026_07.csv` | `model/additional_capacity_2026_07.csv`, `model/capacity_reconciliation_2026_07.csv` | [Scope](03-generation-fleet.md#installed-capacity) |
 | Statewide hourly demand | `data/build_template/loads-p_set.csv` | Sum of the nine area columns of `model/loads-p_set.csv` | [Demand](02-areas-and-demand.md#demand) |
 | Balancing-area demand | `data/model_inputs/tnpdcl_area_consumption_FY2024_25.csv` (from `data/source/tnpdcl_energy_audit/tnpdcl_circles_FY2024_25.csv`); `tamil_nadu_balancing_area_demand.xlsx` for reference only | `model/loads-p_set.csv`, `model/demand_allocation.csv` | [Demand](02-areas-and-demand.md#demand) |
-| Coal costs and start-up costs | `data/model_inputs/coal_operating_costs.csv`, `central_coal_energy_charges_FY2025_26.csv` | `model/generators.csv`, `model/generators-marginal_cost.csv`, `model/coal_operating_cost_audit.csv` | [Coal](technologies/coal-and-lignite.md#marginal-costs) |
+| Coal costs and start-up costs | `data/source/NITI dashboard/power_purchase/` (state stations, SEPC, TAQA); `data/model_inputs/coal_operating_costs.csv`, `central_coal_energy_charges_FY2025_26.csv`, `ipp_coal_energy_charges_FY2025_26.csv` | `model/generators.csv`, `model/generators-marginal_cost.csv`, `model/coal_operating_cost_audit.csv` | [Coal](technologies/coal-and-lignite.md#marginal-costs) |
 | Coal outages, auxiliary consumption and capability | `data/source/NITI dashboard/unit outages Tamil Nadu`, `auxiliary consumption Tamil Nadu`; `data/model_inputs/coal_unit_outages_FY2025_26.csv`, `coal_auxiliary_consumption.csv`, `coal_unit_capability_FY2025_26.csv` | Run time, `outages.enabled` (`scripts/generator_outages.py`) | [Coal](technologies/coal-and-lignite.md#availability-maintenance-and-outages) |
 | Nuclear outages and auxiliary consumption | `data/source/NITI dashboard/unit outages Tamil Nadu` (nuclear exports); `data/model_inputs/nuclear_unit_outages_FY2025_26.csv`, `nuclear_auxiliary_consumption.csv` | Run time, `outages.nuclear` (`scripts/generator_outages.py`) | [Nuclear](technologies/nuclear-gas-diesel-bio.md#availability-and-outages) |
 | Nuclear declared capacity (validation only) | `data/source/REA data/*.zip` (not in Git); `data/model_inputs/nuclear_declared_capacity_FY2025_26.csv`, `nuclear_station_units.csv` | `scripts/validate_nuclear_availability.py` | [Nuclear](technologies/nuclear-gas-diesel-bio.md#availability-and-outages) |
@@ -168,6 +168,7 @@ then rebuild the model.
 | `coal_unit_outages_FY2025_26.csv`, `coal_auxiliary_consumption.csv`, `coal_unit_capability_FY2025_26.csv` | `scripts/prepare_coal_outages.py` | `data/source/NITI dashboard/` |
 | `nuclear_unit_outages_FY2025_26.csv`, `nuclear_auxiliary_consumption.csv` | `scripts/prepare_coal_outages.py` | `data/source/NITI dashboard/` (nuclear outage exports; auxiliary consumption from IAEA PRIS, in the script) |
 | `central_coal_energy_charges_FY2025_26.csv` | `scripts/data_preparation/prepare_central_coal_energy_charges.py` | `data/source/apspdcl_fppca_fy2025_26/` |
+| `ipp_coal_energy_charges_FY2025_26.csv`, `coal_operating_costs.csv` | Entered by hand (no script); sources in the `source` and `notes` columns | CERC orders 161/MP/2022 and 162/MP/2022, ICRA; `data/source/NITI dashboard/power_purchase/` |
 | `niti_iced_tamil_nadu_monthly_generation.csv` | `scripts/data_preparation/prepare_niti_iced_monthly_generation.py` | `data/source/NITI dashboard/monthly plant generation Tamil Nadu/` |
 | `cea_hydro_monthly_generation_FY2025_26.csv` | `scripts/parse_cea_monthly_hydro_generation.py` | `data/source/cea_fy2025_26_monthly_generation/` |
 | `data/reservoirs/*` | `scripts/scrape_tn_reservoirs.py` | Tamil Nadu Agriculture daily reservoir pages |
@@ -192,7 +193,7 @@ and checks:
 
 | Folder | Content |
 | --- | --- |
-| [`data/source/NITI dashboard/`](../data/source/NITI%20dashboard) | NITI Dashboard (ICED) exports: annual and monthly generation, monthly plant generation, monthly installed capacity, monthly solar generation, unit outages, auxiliary consumption |
+| [`data/source/NITI dashboard/`](../data/source/NITI%20dashboard) | NITI Dashboard (ICED) exports: annual and monthly generation, monthly plant generation, monthly installed capacity, monthly solar generation, unit outages, auxiliary consumption, power purchase cost per plant |
 | [`data/source/apspdcl_fppca_fy2025_26/`](../data/source/apspdcl_fppca_fy2025_26/README.md) | Monthly bills of the central coal stations |
 | [`data/source/cea_fy2025_26_monthly_generation/`](../data/source/cea_fy2025_26_monthly_generation/README.md) | CEA monthly station-generation reports (manifest) |
 | [`data/source/era5_open_meteo/`](../data/source/era5_open_meteo/README.md) | ERA5 daily weather at the area centroids |

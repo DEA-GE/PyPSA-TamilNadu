@@ -75,16 +75,17 @@ dated 2024 or later are used.
 | NLC TPS-II Expansion | 3,142–3,579 (mean 3,301) | FY2025-26 actual, monthly | APSPDCL |
 | NLC TPS-II Stage I / Stage II | 3,220–3,534 (mean 3,309) | FY2025-26 actual, monthly | APSPDCL |
 | NTECL Vallur | 4,079 (Apr) to 2,873 (Mar), mean 3,496 | FY2025-26 actual, monthly | APSPDCL |
-| North Chennai TPS-I | 3,590 | FY2023-24 actual | TNERC |
-| Tuticorin TPS | 3,800 | FY2023-24 actual | TNERC |
-| NTPL Tuticorin | 3,718–4,630 (mean 4,096) | FY2025-26 actual, monthly | APSPDCL |
-| North Chennai TPS-II | 4,110 | FY2023-24 actual | TNERC |
-| North Chennai TPS-III | 4,110 | proxy: Stage II | TNERC |
-| SEPC Tuticorin | 4,280 | FY2023-24 actual | TNERC |
-| ITPCL, Coastal Energen, Tuticorin private TPP, OPG, TCP, Tulsyan | 4,280 | proxy: SEPC | TNERC |
-| TAQA Neyveli (ST-CMS) | 4,590 | FY2023-24 actual | TNERC |
-| Mettur TPS-I | 5,400 | FY2023-24 actual | TNERC |
-| Mettur TPS-II | 6,190 | FY2023-24 actual | TNERC |
+| North Chennai TPS-I | 3,600 | FY2024-25 | NITI ICED |
+| SEPC Tuticorin | 3,150 | FY2024-25 | NITI ICED |
+| TAQA Neyveli (ST-CMS) | 3,810 | FY2024-25 | NITI ICED |
+| ITPCL Cuddalore | 4,500 (Apr–Jun), 3,582 (Jul–Mar), mean 3,812 | Section 11 benchmark (estimate), then PPA | ICRA, CERC |
+| North Chennai TPS-II | 3,940 | FY2024-25 | NITI ICED |
+| North Chennai TPS-III | 3,940 | proxy: Stage II | NITI ICED |
+| Tuticorin TPS | 3,970 | FY2024-25 | NITI ICED |
+| Coastal Energen Mutiara | 4,500 (Apr–Jun), 4,096 (Jul–Mar), mean 4,197 | Section 11 benchmark (estimate), then PPA | ICRA, CERC |
+| Tuticorin private TPP, OPG, TCP, Tulsyan | 4,280 | proxy: SEPC FY2023-24 | TNERC |
+| Mettur TPS-II | 4,990 | FY2024-25 | NITI ICED |
+| Mettur TPS-I | 5,010 | FY2024-25 | NITI ICED |
 
 The central stations (NLC, NTPL, Vallur) have one charge per month, from
 `data/model_inputs/central_coal_energy_charges_FY2025_26.csv`
@@ -94,12 +95,47 @@ The central stations (NLC, NTPL, Vallur) have one charge per month, from
 annual mean. The NLC stations' charges step up by about INR 300/MWh from
 January 2026, and Vallur's fall steadily through the year.
 
+ITPCL and Coastal Energen burn imported coal. Until 30 June 2025 they ran
+under the Ministry of Power's Section 11 directions for imported-coal plants,
+paid at a benchmark energy charge set fortnightly from coal indices; from
+July 2025 their 2013 PPAs apply. No benchmark rate for April–June 2025 is
+published, so 4,500 is an estimate: ITPCL's energy cost of INR 5.09/kWh in
+April–September 2024 less its reported under-recovery of INR 0.4–0.8/kWh at
+the benchmark (ICRA, CARE). Their monthly charges are in
+`data/model_inputs/ipp_coal_energy_charges_FY2025_26.csv`. The build applies
+them like the central stations' charges.
+
+Until December 2026 the state stations, SEPC and TAQA used TNERC's FY2023-24
+true-up, and ITPCL and Coastal Energen used SEPC's charge as a proxy: 4,280,
+which made ITPCL the most frequent price-setting unit. Mettur was 5,400 and
+6,190.
+The update lowered the mean Tamil Nadu price over five test weeks (full unit
+commitment, weeks of 7 and 28 April, 7 July, 13 October 2025 and 16 February
+2026) by only 20 INR/MWh with fixed interstate flows and by 70 with
+`exchange_trading.limit: observed`. Coal energy was unchanged. At night the
+online coal units are almost fully loaded and reservoir hydro sets the price
+at its water value; at midday most prices come from congestion inside the
+state rather than from a coal unit's charge.
+
 Sources:
 
+- NITI Aayog, India Climate and Energy Dashboard, *Power Purchase Parameter
+  Analysis*, Tamil Nadu, `Discoms` sheet: TNPDCL's variable cost per plant
+  for FY2024-25 (the sheet does not state the year; the dashboard shows the
+  latest one). Export in `data/source/NITI dashboard/power_purchase/`.
+  https://iced.niti.gov.in
+- CERC: orders in Petitions 162/MP/2022 (ITPCL, 13 October 2025, energy charge
+  INR 3.5817/kWh) and 161/MP/2022 (Coastal Energen, 22 May 2025,
+  INR 4.0960/kWh).
+  https://cercind.gov.in/2025/orders/162-MP-2022.pdf,
+  https://cercind.gov.in/2025/orders/161-MP-2022.pdf
+- ICRA, IL&FS Tamil Nadu Power Company rationale, 3 January 2025; CARE Ratings
+  press release, 2 January 2025 (Section 11 billing and under-recovery).
+  https://www.icra.in/Rating/GetRationalReportFilePdf?id=132266
 - TNERC: *Approval of True Up of TNPDCL (formerly TANGEDCO) for FY 2023-24*,
-  order of 30 April 2025 (M.P. No. 18 of 2025). State stations from Table
-  2-42 (energy charge approved after true-up); SEPC and TAQA from the
-  power-purchase cost table (variable cost per unit).
+  order of 30 April 2025 (M.P. No. 18 of 2025). Table 2-42 (energy charge
+  approved after true-up) and the power-purchase cost table; now only the
+  SEPC value, used as the proxy for the small private plants.
   https://www.tnerc.tn.gov.in/Orders/files/TO-MP%20No%201300420251931.pdf
   (archived copy:
   http://web.archive.org/web/20250505210653/http://www.tnerc.tn.gov.in/Orders/files/TO-MP%20No%201300420251931.pdf)
@@ -436,18 +472,16 @@ is about 2 TWh too low ([Demand](../02-areas-and-demand.md#demand)).*
 
 ## Limitations
 
-- State and private stations use FY2023-24 energy charges; the only FY2025-26
-  projection for them is TNERC's 2022 tariff order, which is older than the
-  2024 cut-off. These values are probably too high for FY2025-26: imported
-  coal prices fell about 23% from FY2023-24 to FY2025-26 (World Bank
-  commodity prices), and Vallur's actual charge fell from 4,079 to
-  2,873 INR/MWh within FY2025-26. A search in November 2026 found no
-  station-wise FY2024-25 or FY2025-26 charges (no TNERC true-up for those
-  years, and the SLDC merit-order lists were not reachable).
+- State stations, SEPC and TAQA use NITI ICED's FY2024-25 variable costs, a
+  year before the modelled one; imported coal prices fell further into
+  FY2025-26. ITPCL's and Coastal Energen's April–June 2025 charge is an
+  estimate. The small private plants (Tuticorin private TPP, OPG, TCP,
+  Tulsyan) still use SEPC's FY2023-24 charge: no later value was found.
 - Mettur is dispatched on cost and runs far less than observed. CEA's
   generation reports give a FY2025-26 PLF of 65.5% for Mettur-I and 52.2%
   for Mettur-II (51–68% in FY2024-25), about 85% of the units' modelled
-  availability, although their charges (5,400 and 6,190 INR/MWh) exceed the
+  availability, although their charges (5,010 and 4,990 INR/MWh; 5,400 and
+  6,190 when this was measured) exceed the
   IEX Tamil Nadu area price in 83% and 85% of FY2025-26 hours. No must-run
   or grid-support order was found. Over four test weeks with fixed
   interstate flows, Mettur is 96% below its observed generation and accounts

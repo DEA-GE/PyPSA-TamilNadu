@@ -1,20 +1,20 @@
 name,bus,p_nom,p_min_pu,p_max_pu,p_init,e_sum_max,carrier,marginal_cost,committable,start_up_cost,shut_down_cost,min_up_time,min_down_time,up_time_before,down_time_before,ramp_limit_up,ramp_limit_down,ramp_limit_start_up,ramp_limit_shut_down
-itpcl_or_cuddalore_tpp__unit_01,Villupuram,600.0,0.55,0.85,,inf,coal,4280.0,True,1394064.0,1394064.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-itpcl_or_cuddalore_tpp__unit_02,Villupuram,600.0,0.55,0.85,,inf,coal,4280.0,True,1394064.0,1394064.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-mettur_tps__unit_01,Erode,210.0,0.55,0.85,,inf,coal,5400.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-mettur_tps__unit_02,Erode,210.0,0.55,0.85,,inf,coal,5400.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-mettur_tps__unit_03,Erode,210.0,0.55,0.85,,inf,coal,5400.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-mettur_tps__unit_04,Erode,210.0,0.55,0.85,,inf,coal,5400.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-mettur_tps__unit_05,Erode,600.0,0.55,0.85,,inf,coal,6190.0,True,1394064.0,1394064.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-muthiara_tpp__unit_01,Tirunelveli,600.0,0.55,0.85,,inf,coal,4280.0,True,1394064.0,1394064.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-muthiara_tpp__unit_02,Tirunelveli,600.0,0.55,0.85,,inf,coal,4280.0,True,1394064.0,1394064.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+itpcl_or_cuddalore_tpp__unit_01,Villupuram,600.0,0.55,0.85,,inf,coal,3812.0,True,1394064.0,1394064.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+itpcl_or_cuddalore_tpp__unit_02,Villupuram,600.0,0.55,0.85,,inf,coal,3812.0,True,1394064.0,1394064.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+mettur_tps__unit_01,Erode,210.0,0.55,0.85,,inf,coal,5010.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+mettur_tps__unit_02,Erode,210.0,0.55,0.85,,inf,coal,5010.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+mettur_tps__unit_03,Erode,210.0,0.55,0.85,,inf,coal,5010.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+mettur_tps__unit_04,Erode,210.0,0.55,0.85,,inf,coal,5010.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+mettur_tps__unit_05,Erode,600.0,0.55,0.85,,inf,coal,4990.0,True,1394064.0,1394064.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+muthiara_tpp__unit_01,Tirunelveli,600.0,0.55,0.85,,inf,coal,4197.0,True,1394064.0,1394064.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+muthiara_tpp__unit_02,Tirunelveli,600.0,0.55,0.85,,inf,coal,4197.0,True,1394064.0,1394064.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 neyveli_ext_tps_i__unit_01,Villupuram,103.32,0.55,0.85,,inf,coal,3067.0,True,381044.16,381044.16,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 neyveli_ext_tps_i__unit_02,Villupuram,103.32,0.55,0.85,,inf,coal,3067.0,True,381044.16,381044.16,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 neyveli_ext_tps_ii__unit_01,Villupuram,122.42500000000001,0.55,0.85,,inf,coal,3301.0,True,451503.4,451503.4,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 neyveli_ext_tps_ii__unit_02,Villupuram,122.42500000000001,0.55,0.85,,inf,coal,3301.0,True,451503.4,451503.4,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 neyveli_new_tpp_neyveli_extension__unit_01,Villupuram,350.4,0.55,0.85,,inf,coal,2921.0,True,814133.3759999999,814133.3759999999,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 neyveli_new_tpp_neyveli_extension__unit_02,Villupuram,350.4,0.55,0.85,,inf,coal,2921.0,True,814133.3759999999,814133.3759999999,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-neyveli_tps_z__unit_01,Villupuram,250.0,0.55,0.85,,inf,coal,4590.0,True,922000.0,922000.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+neyveli_tps_z__unit_01,Villupuram,250.0,0.55,0.85,,inf,coal,3810.0,True,922000.0,922000.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 neyveli_tps_ii__unit_03,Villupuram,81.102,0.55,0.85,,inf,coal,3309.0,True,299104.17600000004,299104.17600000004,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 neyveli_tps_ii__unit_02,Villupuram,81.102,0.55,0.85,,inf,coal,3309.0,True,299104.17600000004,299104.17600000004,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 neyveli_tps_ii__unit_01,Villupuram,81.102,0.55,0.85,,inf,coal,3309.0,True,299104.17600000004,299104.17600000004,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
@@ -22,12 +22,12 @@ neyveli_tps_ii__unit_04,Villupuram,93.66,0.55,0.85,,inf,coal,3309.0,True,345418.
 neyveli_tps_ii__unit_05,Villupuram,93.66,0.55,0.85,,inf,coal,3309.0,True,345418.08,345418.08,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 neyveli_tps_ii__unit_06,Villupuram,93.66,0.55,0.85,,inf,coal,3309.0,True,345418.08,345418.08,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 neyveli_tps_ii__unit_07,Villupuram,93.66,0.55,0.85,,inf,coal,3309.0,True,345418.08,345418.08,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-north_chennai_tps__unit_01,Chennai North,210.0,0.55,0.85,,inf,coal,3590.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-north_chennai_tps__unit_02,Chennai North,210.0,0.55,0.85,,inf,coal,3590.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-north_chennai_tps__unit_03,Chennai North,210.0,0.55,0.85,,inf,coal,3590.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-north_chennai_tps__unit_05,Chennai North,600.0,0.55,0.85,,inf,coal,4110.0,True,1394064.0,1394064.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-north_chennai_tps__unit_04,Chennai North,600.0,0.55,0.85,,inf,coal,4110.0,True,1394064.0,1394064.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-north_chennai_tps__unit_06,Chennai North,800.0,0.55,0.85,,inf,coal,4110.0,True,2323440.0,2323440.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+north_chennai_tps__unit_01,Chennai North,210.0,0.55,0.85,,inf,coal,3600.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+north_chennai_tps__unit_02,Chennai North,210.0,0.55,0.85,,inf,coal,3600.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+north_chennai_tps__unit_03,Chennai North,210.0,0.55,0.85,,inf,coal,3600.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+north_chennai_tps__unit_05,Chennai North,600.0,0.55,0.85,,inf,coal,3940.0,True,1394064.0,1394064.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+north_chennai_tps__unit_04,Chennai North,600.0,0.55,0.85,,inf,coal,3940.0,True,1394064.0,1394064.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+north_chennai_tps__unit_06,Chennai North,800.0,0.55,0.85,,inf,coal,3940.0,True,2323440.0,2323440.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 opg_power_generation_private_ltd__unit_01,Chennai North,4.459999999999994,0.55,0.85,,inf,coal,4280.0,True,16448.479999999978,16448.479999999978,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 opg_power_generation_private_ltd__unit_02,Chennai North,4.459999999999994,0.55,0.85,,inf,coal,4280.0,True,16448.479999999978,16448.479999999978,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 opg_power_generation_private_ltd__unit_03,Chennai North,80.0,0.55,0.85,,inf,coal,4280.0,True,295040.0,295040.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
@@ -39,12 +39,12 @@ tuticorin_p_tpp__unit_01,Tirunelveli,150.0,0.55,0.85,,inf,coal,4280.0,True,55320
 tuticorin_p_tpp__unit_02,Tirunelveli,150.0,0.55,0.85,,inf,coal,4280.0,True,553200.0,553200.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 tuticorin_joint_venture__unit_01,Tirunelveli,205.6,0.55,0.85,,inf,coal,4096.0,True,477699.264,477699.264,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 tuticorin_joint_venture__unit_02,Tirunelveli,205.6,0.55,0.85,,inf,coal,4096.0,True,477699.264,477699.264,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-tuticorin_tps__unit_01,Tirunelveli,210.0,0.55,0.85,,inf,coal,3800.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-tuticorin_tps__unit_02,Tirunelveli,210.0,0.55,0.85,,inf,coal,3800.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-tuticorin_tps__unit_03,Tirunelveli,210.0,0.55,0.85,,inf,coal,3800.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-tuticorin_tps__unit_05,Tirunelveli,210.0,0.55,0.85,,inf,coal,3800.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-tuticorin_tps__unit_04,Tirunelveli,210.0,0.55,0.85,,inf,coal,3800.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-tuticorin_thermal_power_plant__unit_01,Tirunelveli,525.0,0.55,0.85,,inf,coal,4280.0,True,1219806.0,1219806.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+tuticorin_tps__unit_01,Tirunelveli,210.0,0.55,0.85,,inf,coal,3970.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+tuticorin_tps__unit_02,Tirunelveli,210.0,0.55,0.85,,inf,coal,3970.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+tuticorin_tps__unit_03,Tirunelveli,210.0,0.55,0.85,,inf,coal,3970.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+tuticorin_tps__unit_05,Tirunelveli,210.0,0.55,0.85,,inf,coal,3970.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+tuticorin_tps__unit_04,Tirunelveli,210.0,0.55,0.85,,inf,coal,3970.0,True,774480.0,774480.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+tuticorin_thermal_power_plant__unit_01,Tirunelveli,525.0,0.55,0.85,,inf,coal,3150.0,True,1219806.0,1219806.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 vallur_tpp__unit_01,Chennai North,346.65000000000003,0.55,0.85,,inf,coal,3496.0,True,805420.4760000001,805420.4760000001,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 vallur_tpp__unit_02,Chennai North,346.65000000000003,0.55,0.85,,inf,coal,3496.0,True,805420.4760000001,805420.4760000001,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 vallur_tpp__unit_03,Chennai North,346.65000000000003,0.55,0.85,,inf,coal,3496.0,True,805420.4760000001,805420.4760000001,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55

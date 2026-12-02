@@ -10,6 +10,7 @@ import re
 import shutil
 import unicodedata
 from pathlib import Path
+from typing import Iterable
 
 import numpy as np
 import pandas as pd
@@ -65,6 +66,8 @@ TN_EXPORT_CAPACITY_FILE = SOURCE_DIR / "tn_export_capacity_allocations.csv"
 COAL_OPERATING_COST_FILE = SOURCE_DIR / "coal_operating_costs.csv"
 PLANT_OPERATING_COST_FILE = SOURCE_DIR / "plant_operating_costs.csv"
 CENTRAL_COAL_MONTHLY_CHARGE_FILE = SOURCE_DIR / "central_coal_energy_charges_FY2025_26.csv"
+# Imported-coal IPPs: Section 11 benchmark until June 2025, then their PPA energy charge.
+IPP_COAL_MONTHLY_CHARGE_FILE = SOURCE_DIR / "ipp_coal_energy_charges_FY2025_26.csv"
 # CEA, "Recommendations on Operational norms of secondary fuel oil
 # consumption" to CERC (13 Jan 2025): oil per hot start-up (kl) by unit
 # series. Used only to scale the Tuticorin (210 MW) cycling cost per MW to
@@ -2042,14 +2045,19 @@ def apply_coal_operating_costs(
 
 
 def coal_monthly_marginal_costs(
-    audit: pd.DataFrame, snapshots: pd.Series, path: Path = CENTRAL_COAL_MONTHLY_CHARGE_FILE,
+    audit: pd.DataFrame, snapshots: pd.Series,
+    path: Path | Iterable[Path] = (CENTRAL_COAL_MONTHLY_CHARGE_FILE, IPP_COAL_MONTHLY_CHARGE_FILE),
 ) -> pd.DataFrame:
     """Hourly marginal cost of the coal units whose station has monthly energy charges.
 
     ``audit`` is the coal operating-cost audit (unit ``name`` and ``station``).
-    Every snapshot month must have a charge for each such station.
+    ``path`` is one charge file or several (``station``, ``month``,
+    ``energy_charge_inr_per_mwh``). Every snapshot month must have a charge
+    for each such station.
     """
-    charges = pd.read_csv(path)
+    paths = [path] if isinstance(path, (str, Path)) else list(path)
+    columns = ["station", "month", "energy_charge_inr_per_mwh"]
+    charges = pd.concat([pd.read_csv(item, usecols=columns) for item in paths], ignore_index=True)
     charges["month"] = pd.PeriodIndex(charges["month"], freq="M")
     table = charges.pivot(index="month", columns="station", values="energy_charge_inr_per_mwh")
     index = pd.DatetimeIndex(pd.to_datetime(snapshots, errors="raise"))
