@@ -973,6 +973,19 @@ series does not correspond directly to a plant, the model uses a labelled
 connected-reservoir proxy or neutral endogenous pondage; it does not copy
 absolute volume between reservoirs.
 
+A storage reading is the stock at the start of its model day, so model day d
+runs from the reading of d to that of d + 1. The inflow and outflow published
+with a reading describe the 24 hours before it: with the flows of d + 1,
+storage change equals inflow minus outflow far more closely in all 19
+reservoirs of the table (median daily residual for Mettur 27 against
+56 M.cft, Periyar 1.2 against 12.4, Parambikulam 1.1 against 11.6). The build
+therefore gives model day d the flows reported on d + 1 (the last day keeps
+its own): the natural inflows of the five measured reservoirs, the Pechiparai
+inflow behind the Upper Kodayar estimate, and the Mettur and Bhavanisagar
+releases that set the run-of-river availability
+(`flow_over_model_day` in `scripts/build_9ba_model.py`). Builds before
+2 December 2026 used the flows of d itself.
+
 `model/hydro_reservoir_inflow.csv` records the daily source-derived inflow
 and `model/storage_units-inflow.csv` the hourly inflow of the Suruliyar storage
 unit; inflows to water buses are `water_inflow` generators.
@@ -995,7 +1008,15 @@ with source and quality.
   cannot otherwise satisfy the water balance; it is reported in
   `measured_water_balance.csv`, not counted as measured natural inflow. This
   prevents an inconsistent source record from silently changing storage or
-  creating unlabelled water. The other stores have no storage target: their
+  creating unlabelled water. With the same-day flows of earlier builds it
+  added 69 GWh of water and removed 7 GWh over the year (82 days). With the
+  flows aligned as above, the readings imply about 14 GWh added and 3 GWh
+  removed (estimated from the readings, not yet from a run): the Mettur flood
+  of 10–12 October, whose readings were interpolated between repeated pages
+  (8 GWh); two single-day Sholayar storage values that disagree with the
+  reported level (18 November and 7 February, 4 GWh); and flood days whose
+  inflow exceeds the modelled release capacity of Mettur (29 July) and
+  Papanasam, which has no spill path (24 November). The other stores have no storage target: their
   levels follow from the weekly CEA generation targets and their water
   balance. Proxy levels set only their opening storage on the first day (or,
   if `model/hydro_monthly_stored_energy.csv` is present, its interpolated
