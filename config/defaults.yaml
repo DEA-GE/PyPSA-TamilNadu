@@ -116,6 +116,22 @@ energy_targets:
   # used by allocation and shadow_price, relative to the repository root.
   # Produce it with: python scripts/run_model.py config/runs/annual_capped_monthly.yaml
   cap_source: results/run_results/annual_2025-04-01_2026-03-31_LP/annual_capped_monthly
+  # CEA station generation of the 15 hydro assets with targets (annual and
+  # rolling modes):
+  #   weekly       one constraint per asset and committed week, the CEA month
+  #                spread evenly over its days (equality for the unobserved
+  #                cascades, maximum for the reservoir-fed plants)
+  #   monthly      one constraint per asset and calendar month; the annual LP
+  #                writes each one's dual (water value) to hydro_water_values.csv
+  #   water_value  no CEA constraint; turbines pay the monthly water value of
+  #                the hydro_value_source annual LP (an annual run with
+  #                water_value solves monthly targets instead)
+  hydro: weekly                   # weekly | monthly | water_value
+  # water_value only: also cap each asset at its daily dispatch in the annual
+  # LP, summed over the days a window solves (allocation), or not (none).
+  hydro_backstop: allocation      # allocation | none
+  # Produce it with: python scripts/run_model.py config/runs/annual_hydro_monthly.yaml
+  hydro_value_source: results/run_results/annual_2025-04-01_2026-03-31_LP/annual_hydro_monthly
 
 marginal_costs:
   # Marginal-cost overrides in INR/MWh, applied to every unit of the carrier,

@@ -220,6 +220,14 @@ PAPANASAM_SERVALAR_TRANSFER_CAPACITY_MW = 20.0
 # provisional rating must accommodate observed reservoir drawdown that can
 # exceed the 32 MW powerhouse throughput.
 PAPANASAM_DIRECT_RELEASE_CAPACITY_MW = 100.0
+# Without a spill path the reservoir's only outlets are the Servalar tunnel
+# and the direct release (120 MW water-equivalent together). The largest
+# reported outflow, 1,078 M.cft over the day before the reading of
+# 25 November 2025, is about 312 MW water-equivalent; on that day the model
+# had to remove 1.7 GWh as balancing outflow. A non-generating flood release
+# to the downstream river brings the outlets to 320 MW. Provisional, pending a
+# surveyed spillway rating.
+PAPANASAM_FLOOD_RELEASE_CAPACITY_MW = 200.0
 PAPANASAM_LOWER_PONDAGE_BYPASS_CAPACITY_MW = 100.0
 PAPANASAM_LOWER_PONDAGE_HOURS = 6.0
 PAPANASAM_LOWER_PONDAGE_INITIAL_SOC_FRACTION = 0.5
@@ -231,6 +239,26 @@ METTUR_OBSERVED_RELEASE_CAPACITY_MW = 2_500.0
 PERIYAR_OBSERVED_RELEASE_CAPACITY_MW = 500.0
 # Reservoir inflow is derived from the validated Tamil Nadu Agriculture daily
 # observations. Do not fall back to an allocation of reported hydro generation.
+
+
+def flow_over_model_day(daily: pd.Series) -> pd.Series:
+    """Daily reservoir flows aligned to the model day that starts at each reading.
+
+    The Agriculture pages give each reservoir's storage at the reading and the
+    inflow and outflow reported with it. The model treats a reading as the
+    start-of-day stock, so model day d runs from the reading of d to that of
+    d + 1. The flows reported with the reading of d + 1 describe that interval:
+    with them, storage change equals inflow minus outflow far more closely in
+    all 19 reservoirs (Mettur median residual 27 against 56 M.cft a day, Periyar
+    1.2 against 12.4). With the flows of d itself, the measured reservoirs
+    gained more water than their reported inflow on 82 days, which the rolling
+    runs closed with 69 GWh of costly balancing inflow. The last date keeps
+    its own value (and so does any date whose next reading is missing).
+    """
+    daily = daily.sort_index()
+    following = daily.reindex(daily.index + pd.Timedelta(days=1))
+    following.index = daily.index
+    return following.fillna(daily)
 
 
 def slugify(value: object) -> str:
@@ -1179,7 +1207,8 @@ def build_reservoir_inflow(
         daily_fraction = (data["current_storage_mcft"] / data["full_capacity_mcft"]).clip(0.0, 1.0)
         daily_soc = daily_fraction * e_nom
         daily_inflow_mwh = (
-            data["current_inflow_cusec"] * 0.0864 * MCFT_M_HEAD_TO_MWH * head_m * HYDRO_DEFAULT_EFFICIENCY
+            flow_over_model_day(data["current_inflow_cusec"])
+            * 0.0864 * MCFT_M_HEAD_TO_MWH * head_m * HYDRO_DEFAULT_EFFICIENCY
         )
         if soc_source == "proxy_connected_reservoir":
             # The connected observation is a seasonal filling proxy only. Do
@@ -1266,7 +1295,9 @@ def build_run_of_river_profiles(generators: pd.DataFrame, snapshots: pd.Series) 
         total_p_nom = float(units["p_nom"].sum())
         if total_p_nom <= 0.0:
             continue
-        daily = raw.loc[raw["reservoir"].eq(source)].set_index("date")["current_outflow_cusec"]
+        daily = flow_over_model_day(
+            raw.loc[raw["reservoir"].eq(source)].set_index("date")["current_outflow_cusec"]
+        )
         daily_mwh = daily * 0.0864 * MCFT_M_HEAD_TO_MWH * HYDRO_DEFAULT_HEAD_M * HYDRO_DEFAULT_EFFICIENCY
         availability = index.normalize().map(daily_mwh).fillna(0.0).to_numpy() / (24.0 * total_p_nom)
         for name in units["name"]:
@@ -1689,6 +1720,16 @@ def build_hydraulic_cascades(
                 "carrier": "water_spill",
                 "marginal_cost": WATER_SPILL_MARGINAL_COST,
             },
+            {
+                "name": "papanasam_flood_release",
+                "bus0": pap,
+                "bus1": downstream,
+                "p_nom": PAPANASAM_FLOOD_RELEASE_CAPACITY_MW,
+                "p_min_pu": 0.0,
+                "efficiency": 1.0,
+                "carrier": "water_spill",
+                "marginal_cost": WATER_SPILL_MARGINAL_COST,
+            },
         ]
     )
     add_asset_turbines(
@@ -1773,7 +1814,9 @@ def build_water_inflow_generators(
         reservoir = mapping.get(bus)
         if reservoir is None:
             continue
-        daily = raw.loc[raw["reservoir"].eq(reservoir)].set_index("date")["current_inflow_cusec"].fillna(0.0)
+        daily = flow_over_model_day(
+            raw.loc[raw["reservoir"].eq(reservoir)].set_index("date")["current_inflow_cusec"].fillna(0.0)
+        )
         mw = index.normalize().map(daily).fillna(0.0).to_numpy() * 0.0864 * MCFT_M_HEAD_TO_MWH * HYDRO_DEFAULT_HEAD_M * HYDRO_DEFAULT_EFFICIENCY / 24.0
         p_nom = max(float(np.max(mw)), 1e-6)
         name = f"{slugify(reservoir)}_natural_inflow"
@@ -1785,6 +1828,7 @@ def build_water_inflow_generators(
     pechiparai = raw.loc[raw["reservoir"].eq("Pechiparai")].set_index("date").sort_index()
     if pechiparai.index.has_duplicates or pechiparai.empty:
         raise ValueError("Expected one Pechiparai inflow reading per date")
+    pechiparai["current_inflow_cusec"] = flow_over_model_day(pechiparai["current_inflow_cusec"])
     dates = index.normalize().unique()
     pechiparai = pechiparai.reindex(dates)
     if pechiparai[["current_inflow_cusec", "full_capacity_mcft"]].isna().any().any():
@@ -3329,9 +3373,17 @@ def main() -> None:
     reservoir_inflow_audit.to_csv(
         OUTPUT_DIR / "hydro_reservoir_inflow.csv", index=False, date_format="%Y-%m-%d"
     )
+    # The hydro_* StorageUnits of the first build are replaced by water Stores
+    # and Links (build_hydraulic_cascades sizes the Stores from their rows);
+    # only components in the network are written.
+    hydro_components = set(stores["name"]) | set(storage["name"])
+    hydro_observed_soc = hydro_observed_soc.loc[hydro_observed_soc["pypsa_component"].isin(hydro_components)]
     hydro_observed_soc.to_csv(OUTPUT_DIR / "hydro_observed_soc.csv", index=False)
     kodayar_inflow_audit.to_csv(OUTPUT_DIR / "upper_kodayar_inflow_estimate.csv", index=False)
     hydro_parameter_report = pd.concat([hydro_parameters, cascade_metadata], ignore_index=True, sort=False)
+    hydro_parameter_report = hydro_parameter_report.loc[
+        hydro_parameter_report["pypsa_component"].isin(hydro_components)
+    ]
     hydro_parameter_report.to_csv(OUTPUT_DIR / "hydro_reservoir_parameters.csv", index=False)
     hydro_parameter_report.loc[
         hydro_parameter_report["data_quality"].ne("high")

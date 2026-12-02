@@ -59,6 +59,7 @@ from energy_target_policy import (
     policy_tag,
     target_enabled,
 )
+from hydro_water_values import apply_hydro_energy_policy
 from rooftop_solar import apply_rooftop_solar
 from exchange_trading import apply_exchange_trading
 from generator_outages import (
@@ -1778,6 +1779,12 @@ def _run_selection(
             f"{int((steps.direction == 'export').sum())} export steps, "
             + " ".join(trading_result.notes)
         )
+    requested_hydro = str((energy_targets or {}).get("hydro", "weekly")).strip().lower()
+    if requested_hydro != "weekly" and mode not in ("annual", "rolling"):
+        raise ValueError(
+            f"energy_targets.hydro: {requested_hydro} applies to the annual and rolling modes only, "
+            f"not {mode}"
+        )
     with profiler.phase("apply_energy_target_policy"):
         (
             energy_target_policy, cost_overrides, availability_report, cost_report,
@@ -1785,9 +1792,28 @@ def _run_selection(
             base_network,
             # The annual LP solves whole cap periods: caps apply exactly and
             # it is the source of any allocation, so no transfer is needed.
-            {**(energy_targets or {}), "cap_transfer": "prorate"} if mode == "annual" else energy_targets,
+            # Likewise it solves the monthly CEA hydro targets that are the
+            # source of water values.
+            {
+                **(energy_targets or {}),
+                "cap_transfer": "prorate",
+                **({"hydro": "monthly"} if requested_hydro == "water_value" else {}),
+            } if mode == "annual" else energy_targets,
             marginal_costs,
         )
+        hydro_report = apply_hydro_energy_policy(base_network, energy_target_policy)
+    if energy_target_policy["hydro"] != "weekly":
+        message = f"CEA hydro station generation: {energy_target_policy['hydro']}"
+        if not hydro_report.empty:
+            values = hydro_report.water_value_inr_per_mwh
+            message += (
+                f" from {energy_target_policy['hydro_value_source']} "
+                f"(water values {values.min():,.0f} to {values.max():,.0f} INR/MWh, "
+                f"backstop {energy_target_policy['hydro_backstop']}; spillable inflows: "
+                + ", ".join(base_network.meta["hydro_energy"].get("spillable_inflows", []) or ["none"])
+                + ")"
+            )
+        report(message + ".")
     released = [
         f"{carrier}: {energy_target_policy[carrier]}"
         for carrier in TARGET_CARRIERS if energy_target_policy[carrier] != "target"
@@ -1873,6 +1899,8 @@ def _run_selection(
         availability_report.to_csv(output_dir / "energy_target_availability.csv", index=False)
     if not cost_report.empty:
         cost_report.to_csv(output_dir / "marginal_cost_overrides.csv", index=False)
+    if not hydro_report.empty:
+        hydro_report.to_csv(output_dir / "hydro_water_value_costs.csv", index=False)
     if not added_technologies.empty:
         added_technologies.to_csv(output_dir / "scenario_technologies.csv", index=False)
     if not grid_report.empty:
@@ -1983,6 +2011,7 @@ def _solve_mode(
             simplex_strategy=simplex_strategy,
             lp_solver=annual_lp_solver,
             crossover=crossover,
+            output_dir=output_dir,
         )
     elif mode == "rolling":
         modeled, validation, solved_network = run_rolling_year(

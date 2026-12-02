@@ -23,6 +23,9 @@ observed energy with equality constraints. Each carrier now has a mode:
 ``free``
     No equality constraint and the network's own availability.
 
+``hydro`` (``weekly``, ``monthly`` or ``water_value``) sets how the CEA station
+generation of the hydro plants is imposed; see :mod:`hydro_water_values`.
+
 Units on a fixed schedule (``p_min_pu`` equal to ``p_max_pu`` at every hour,
 such as the REA export reservations) are never rescaled; their energy is
 subtracted from the observed energy before the dispatchable units are scaled.
@@ -45,6 +48,7 @@ import xarray as xr
 import yaml
 
 from bio_power_targets import read_bio_power_monthly_targets
+from hydro_water_values import HYDRO_BACKSTOPS, HYDRO_MODES
 from small_hydro_targets import read_small_hydro_monthly_targets
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,12 +83,22 @@ DEFAULT_POLICY: dict[str, Any] = {
     "cap_transfer": "allocation",
     # Produced by config/runs/annual_capped_monthly.yaml.
     "cap_source": "results/run_results/annual_2025-04-01_2026-03-31_LP/annual_capped_monthly",
+    # CEA hydro station generation: weekly targets, monthly targets or water values.
+    "hydro": "weekly",
+    "hydro_backstop": "allocation",
+    # Produced by config/runs/annual_hydro_monthly.yaml.
+    "hydro_value_source": "results/run_results/annual_2025-04-01_2026-03-31_LP/annual_hydro_monthly",
 }
+# Hydro keys left out of policy_tag at their defaults, so checkpoints of runs
+# made before they existed keep their fingerprint.
+_HYDRO_KEYS = ("hydro", "hydro_backstop", "hydro_value_source")
 _ALLOWED_VALUES = {
     "availability_period": tuple(AVAILABILITY_PERIODS),
     "availability_source": AVAILABILITY_SOURCES,
     "cap_period": tuple(CAP_PERIODS),
     "cap_transfer": CAP_TRANSFERS,
+    "hydro": HYDRO_MODES,
+    "hydro_backstop": HYDRO_BACKSTOPS,
     **CARRIER_MODES,
 }
 _FRACTION_KEYS = ("oil_gas_cap_availability", "bio_power_cap_availability")
@@ -101,7 +115,7 @@ def normalise_policy(policy: Mapping[str, Any] | None) -> dict[str, Any]:
             raise ValueError(
                 f"Unknown energy_targets key '{key}'. Known keys: {sorted(resolved)}"
             )
-        if key == "cap_source":
+        if key in ("cap_source", "hydro_value_source"):
             resolved[key] = "" if value is None else str(value).strip()
             continue
         if key in _FRACTION_KEYS:
@@ -152,7 +166,11 @@ def is_default(policy: Mapping[str, str], overrides: Mapping[str, float]) -> boo
 
 def policy_tag(policy: Mapping[str, str], overrides: Mapping[str, float]) -> str:
     """Short stable hash of a non-default policy, for checkpoint fingerprints."""
-    text = json.dumps({"policy": dict(policy), "costs": dict(overrides)}, sort_keys=True)
+    policy = {
+        key: value for key, value in policy.items()
+        if key not in _HYDRO_KEYS or value != DEFAULT_POLICY[key]
+    }
+    text = json.dumps({"policy": policy, "costs": dict(overrides)}, sort_keys=True)
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
 
