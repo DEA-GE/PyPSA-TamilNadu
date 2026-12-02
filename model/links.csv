@@ -88,6 +88,7 @@ moyar_pondage_bypass_release,water_moyar_pondage,water_pykara_downstream,water_s
 papanasam_servalar_transfer_tunnel,water_papanasam_reservoir,water_servalar_reservoir,water_transfer,20.0,0.0,,0.0,1.0,,,,,,,,,,,,
 papanasam_direct_release,water_papanasam_reservoir,water_papanasam_lower_pondage,water_transfer,100.0,0.0,,0.0,1.0,,,,,,,,,,,,
 papanasam_lower_pondage_bypass,water_papanasam_lower_pondage,water_papanasam_downstream_river,water_spill,100.0,0.0,,0.01,1.0,,,,,,,,,,,,
+papanasam_flood_release,water_papanasam_reservoir,water_papanasam_downstream_river,water_spill,200.0,0.0,,0.01,1.0,,,,,,,,,,,,
 servalar_turbine__servalar_small_hydro_project__unit_01,water_servalar_reservoir,Tirunelveli,hydro_turbine,20.0,0.0,,0.0,1.0,,,,,,,,,,,water_papanasam_lower_pondage,1.0
 papanasam_turbine__papanasam_hydroelectric_power_project__unit_01,water_papanasam_lower_pondage,Tirunelveli,hydro_turbine,8.0,0.0,,0.0,1.0,,,,,,,,,,,water_papanasam_downstream_river,1.0
 papanasam_turbine__papanasam_hydroelectric_power_project__unit_02,water_papanasam_lower_pondage,Tirunelveli,hydro_turbine,8.0,0.0,,0.0,1.0,,,,,,,,,,,water_papanasam_downstream_river,1.0

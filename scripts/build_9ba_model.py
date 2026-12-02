@@ -217,6 +217,14 @@ PAPANASAM_SERVALAR_TRANSFER_CAPACITY_MW = 20.0
 # provisional rating must accommodate observed reservoir drawdown that can
 # exceed the 32 MW powerhouse throughput.
 PAPANASAM_DIRECT_RELEASE_CAPACITY_MW = 100.0
+# Without a spill path the reservoir's only outlets are the Servalar tunnel
+# and the direct release (120 MW water-equivalent together). The largest
+# reported outflow, 1,078 M.cft over the day before the reading of
+# 25 November 2025, is about 312 MW water-equivalent; on that day the model
+# had to remove 1.7 GWh as balancing outflow. A non-generating flood release
+# to the downstream river brings the outlets to 320 MW. Provisional, pending a
+# surveyed spillway rating.
+PAPANASAM_FLOOD_RELEASE_CAPACITY_MW = 200.0
 PAPANASAM_LOWER_PONDAGE_BYPASS_CAPACITY_MW = 100.0
 PAPANASAM_LOWER_PONDAGE_HOURS = 6.0
 PAPANASAM_LOWER_PONDAGE_INITIAL_SOC_FRACTION = 0.5
@@ -1704,6 +1712,16 @@ def build_hydraulic_cascades(
                 "bus0": lower,
                 "bus1": downstream,
                 "p_nom": PAPANASAM_LOWER_PONDAGE_BYPASS_CAPACITY_MW,
+                "p_min_pu": 0.0,
+                "efficiency": 1.0,
+                "carrier": "water_spill",
+                "marginal_cost": WATER_SPILL_MARGINAL_COST,
+            },
+            {
+                "name": "papanasam_flood_release",
+                "bus0": pap,
+                "bus1": downstream,
+                "p_nom": PAPANASAM_FLOOD_RELEASE_CAPACITY_MW,
                 "p_min_pu": 0.0,
                 "efficiency": 1.0,
                 "carrier": "water_spill",

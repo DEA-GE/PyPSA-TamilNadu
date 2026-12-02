@@ -1325,7 +1325,7 @@ date,pypsa_component,soc_mwh,soc_fraction,soc_source,reservoir_observation,data_
 2025-11-15,Sholayar,32846.144478,0.937310080591888,observed_agriculture,Sholayar,high
 2025-11-16,Sholayar,32642.433101999995,0.9314968952305456,observed_agriculture,Sholayar,high
 2025-11-17,Sholayar,32438.721726,0.9256837098692033,observed_agriculture,Sholayar,high
-2025-11-18,Sholayar,30244.19463,0.8630598493856521,observed_agriculture,Sholayar,high
+2025-11-18,Sholayar,32119.9597206,0.9165873959571939,observed_agriculture,Sholayar,high
 2025-11-19,Sholayar,31667.85936,0.9036860879904876,observed_agriculture,Sholayar,high
 2025-11-20,Sholayar,31195.619351999998,0.890210067380103,observed_agriculture,Sholayar,high
 2025-11-21,Sholayar,30709.489931999997,0.8763376932223543,observed_agriculture,Sholayar,high
@@ -1406,7 +1406,7 @@ date,pypsa_component,soc_mwh,soc_fraction,soc_source,reservoir_observation,data_
 2026-02-04,Sholayar,10757.349594,0.30697582243361077,observed_agriculture,Sholayar,high
 2026-02-05,Sholayar,10201.773114,0.2911216805390408,observed_agriculture,Sholayar,high
 2026-02-06,Sholayar,9646.196633999998,0.27526753864447084,observed_agriculture,Sholayar,high
-2026-02-07,Sholayar,5722.437744,0.16329766151407055,observed_agriculture,Sholayar,high
+2026-02-07,Sholayar,9194.790744,0.2623860483551328,observed_agriculture,Sholayar,high
 2026-02-08,Sholayar,8639.214264,0.24653190646056283,observed_agriculture,Sholayar,high
 2026-02-09,Sholayar,8083.637784,0.23067776456599287,observed_agriculture,Sholayar,high
 2026-02-10,Sholayar,7528.061304,0.2148236226714229,observed_agriculture,Sholayar,high

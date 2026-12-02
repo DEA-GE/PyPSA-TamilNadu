@@ -69,6 +69,17 @@ TIME_VARYING_FIELDS = (
 )
 MIN_REPEATED_SNAPSHOT_DATES = 5
 MIN_REPEATED_SNAPSHOT_SPAN_DAYS = 14
+# Single-day storage values that disagree with the reported water level: the
+# level falls smoothly through the day, while storage dips by 270-500 M.cft
+# (5-10% of capacity) and is back on the level's trend the next day. Of 5,571
+# verified readings, these are the only ones in the five reservoirs the model
+# pins to observed storage that deviate from the stage-storage relation by
+# more than 2% of capacity (Kabini 28-30 May 2025 and Sathanur 6-14 April 2025
+# also do, but are not used). Storage is re-read from the reported level.
+STORAGE_LEVEL_MISMATCHES = (
+    ("Sholayar", "2025-11-18"),
+    ("Sholayar", "2026-02-07"),
+)
 
 class HistoricalPageFallbackError(RuntimeError):
     pass
@@ -315,19 +326,61 @@ def repair_known_storage_outliers(df: pd.DataFrame) -> pd.DataFrame:
     immediately adjacent daily observations are 12,603 and 12,429 MCft.  The
     source value is a misplaced-comma error; correct it by multiplying by ten
     and retain explicit provenance in the output.
+
+    The storage of each ``STORAGE_LEVEL_MISMATCHES`` reading is replaced by
+    the storage at its reported level, interpolated between the readings of
+    the day before and the day after (see :func:`storage_from_level`).
     """
     out = df.copy()
-    mask = out["reservoir"].eq("Parambikulam") & out["date"].eq("2026-02-19")
-    if not mask.any():
-        return out
+    dates = pd.to_datetime(out["date"]).dt.normalize()
+    mask = out["reservoir"].eq("Parambikulam") & dates.eq(pd.Timestamp("2026-02-19"))
+    if mask.any():
+        out.loc[mask, "current_storage_mcft"] = 12500.0
+        out.loc[mask, "quality_flag"] = "corrected_storage_decimal"
+        out.loc[mask, "date_validation"] = "verified_date_corrected_storage"
+        out.loc[mask, "interpolation_method"] = "multiply_by_10"
+        out.loc[mask, "interpolation_previous_date"] = ""
+        out.loc[mask, "interpolation_next_date"] = ""
+        out.loc[mask, "interpolated_fields"] = "current_storage_mcft"
+    for reservoir, date in STORAGE_LEVEL_MISMATCHES:
+        out = storage_from_level(out, reservoir, date)
+    return out
 
-    out.loc[mask, "current_storage_mcft"] = 12500.0
-    out.loc[mask, "quality_flag"] = "corrected_storage_decimal"
-    out.loc[mask, "date_validation"] = "verified_date_corrected_storage"
-    out.loc[mask, "interpolation_method"] = "multiply_by_10"
-    out.loc[mask, "interpolation_previous_date"] = ""
-    out.loc[mask, "interpolation_next_date"] = ""
-    out.loc[mask, "interpolated_fields"] = "current_storage_mcft"
+
+def storage_from_level(df: pd.DataFrame, reservoir: str, date: str) -> pd.DataFrame:
+    """Re-read one day's storage from its level, between the adjacent readings.
+
+    Storage is interpolated linearly in level between the readings of the day
+    before and the day after (the local stage-storage relation). The level
+    must lie between theirs. A reservoir or date absent from ``df`` is left
+    alone, so a partial scrape still runs.
+    """
+    out = df.copy()
+    dates = pd.to_datetime(out["date"]).dt.normalize()
+    day = pd.Timestamp(date)
+    rows = {
+        offset: out.index[out["reservoir"].eq(reservoir) & dates.eq(day + pd.Timedelta(days=offset))]
+        for offset in (-1, 0, 1)
+    }
+    if any(len(index) != 1 for index in rows.values()):
+        return out
+    level = {offset: float(out.at[index[0], "current_level_ft"]) for offset, index in rows.items()}
+    storage = {offset: float(out.at[index[0], "current_storage_mcft"]) for offset, index in rows.items()}
+    low, high = sorted((level[-1], level[1]))
+    if not low < level[0] < high:
+        raise ValueError(
+            f"{reservoir} {date}: level {level[0]} is not between the adjacent levels "
+            f"{level[-1]} and {level[1]}; cannot re-read storage from it"
+        )
+    share = (level[0] - level[-1]) / (level[1] - level[-1])
+    row = rows[0][0]
+    out.at[row, "current_storage_mcft"] = round(storage[-1] + share * (storage[1] - storage[-1]), 1)
+    out.at[row, "quality_flag"] = "corrected_storage_from_level"
+    out.at[row, "date_validation"] = "verified_date_corrected_storage"
+    out.at[row, "interpolation_method"] = "level_interpolation"
+    out.at[row, "interpolation_previous_date"] = (day - pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+    out.at[row, "interpolation_next_date"] = (day + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+    out.at[row, "interpolated_fields"] = "current_storage_mcft"
     return out
 
 
@@ -572,6 +625,12 @@ def main():
         help="Minimum first-to-last repeat span used by fallback detection.",
     )
     parser.add_argument("--insecure", action="store_true")
+    parser.add_argument(
+        "--repair-only",
+        action="store_true",
+        help="Do not scrape: apply the documented repairs to the existing daily "
+        "table in --output-dir and rederive its fields and the wide table.",
+    )
     args = parser.parse_args()
 
     logging.basicConfig(
@@ -585,6 +644,16 @@ def main():
 
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
+
+    if args.repair_only:
+        daily_file = output_dir / "tn_reservoir_daily_FY2025_26.csv"
+        clean = add_derived_fields(
+            repair_known_storage_outliers(pd.read_csv(daily_file, float_precision="round_trip"))
+        )
+        clean.to_csv(daily_file, index=False)
+        make_wide(clean).to_csv(output_dir / "tn_reservoir_daily_FY2025_26_wide.csv", index=False)
+        logging.info("Repaired %s without scraping.", daily_file)
+        return
 
     if args.insecure:
         import urllib3

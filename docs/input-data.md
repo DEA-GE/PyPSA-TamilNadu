@@ -129,8 +129,11 @@ identify rows, and daily date columns with generation in MU.
 `date`/`reservoir` row with storage and full capacity in M.cft, inflow and
 outflow in cusecs, converted daily volumes, calibrated live-storage fractions
 where available, source URL, and validation and quality fields: 365 dates and
-19 named reservoirs. The wide daily table and the suspicious-snapshot audit
-are next to it.
+19 named reservoirs. Repaired values are flagged in `quality_flag`
+(`interpolated_repeated_snapshot`, `corrected_storage_decimal`,
+`corrected_storage_from_level`); `python scripts/scrape_tn_reservoirs.py
+--repair-only` reapplies the documented corrections without scraping. The wide
+daily table and the suspicious-snapshot audit are next to it.
 
 **Hydro registry.** `data/model_inputs/hydro_asset_registry.csv` classifies
 the inventory's hydro units by `asset_id`, `match_regex`, representation,

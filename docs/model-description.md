@@ -961,8 +961,19 @@ live storage fractions where available, source URL, and validation and quality
 fields. It covers 365 dates and 19 named reservoirs. It is produced by
 `scripts/scrape_tn_reservoirs.py` from the Tamil Nadu Agriculture
 department's daily pages; the script checks printed page dates and repeated
-snapshots before accepting records. The wide daily table and the
-suspicious-snapshot audit are also in `data/reservoirs/`.
+snapshots before accepting records. Pages repeated across many dates are
+replaced by linear interpolation between the trusted readings around them
+(`quality_flag` `interpolated_repeated_snapshot`). Three isolated storage
+errors are corrected and flagged: Parambikulam on 19 February 2026 (a
+misplaced comma, 1,250 for 12,500 M.cft) and Sholayar on 18 November 2025 and
+7 February 2026, whose storage dipped by 270 and 500 M.cft while the reported
+level fell smoothly; their storage is re-read from the level between the
+readings of the day before and after (4,625 and 1,324 M.cft). These two are
+the only readings of the five measured reservoirs that stray more than 2% of
+capacity from the stage-storage relation. `python scripts/scrape_tn_reservoirs.py
+--repair-only` applies the corrections to the existing table without
+scraping. The wide daily table and the suspicious-snapshot audit are also in
+`data/reservoirs/`.
 
 Volumes use `1 cusec-day = 0.0864 M.cft` and are converted to
 electricity-equivalent energy by
@@ -1010,13 +1021,12 @@ with source and quality.
   prevents an inconsistent source record from silently changing storage or
   creating unlabelled water. With the same-day flows of earlier builds it
   added 69 GWh of water and removed 7 GWh over the year (82 days). With the
-  flows aligned as above, the readings imply about 14 GWh added and 3 GWh
-  removed (estimated from the readings, not yet from a run): the Mettur flood
-  of 10–12 October, whose readings were interpolated between repeated pages
-  (8 GWh); two single-day Sholayar storage values that disagree with the
-  reported level (18 November and 7 February, 4 GWh); and flood days whose
-  inflow exceeds the modelled release capacity of Mettur (29 July) and
-  Papanasam, which has no spill path (24 November). The other stores have no storage target: their
+  flows aligned as above, the corrected Sholayar readings and the Papanasam
+  flood release, the readings imply about 9 GWh added and 1.5 GWh removed
+  (estimated from the readings, not yet from a full-year run). Nearly all of
+  it is Mettur: the flood of 10–12 October, whose readings were interpolated
+  between repeated pages (8 GWh), and 29 July, when the inflow exceeded the
+  2,750 MW of turbines and provisional release. The other stores have no storage target: their
   levels follow from the weekly CEA generation targets and their water
   balance. Proxy levels set only their opening storage on the first day (or,
   if `model/hydro_monthly_stored_energy.csv` is present, its interpolated
@@ -1127,7 +1137,12 @@ it to the separate `Servalar_reservoir`. The official 20 MW Servalar turbine
 and a direct Papanasam release both feed `Papanasam_lower_pondage`. The
 official 32 MW Papanasam powerhouse then discharges to the downstream-river
 sink, not to Servalar. The lower pondage is weekly water-neutral and has no
-seasonal storage target.
+seasonal storage target. A non-generating flood release
+(`papanasam_flood_release`, 200 MW water-equivalent, provisional) takes
+surplus water from the reservoir straight to the downstream river: the
+largest reported outflow, about 312 MW water-equivalent on the day before the
+reading of 25 November 2025, exceeds the 120 MW of tunnel and direct
+release.
 
 ### Water values (optional)
 
