@@ -122,8 +122,19 @@ live storage fractions where available, source URL, and validation and quality
 fields. It covers 365 dates and 19 named reservoirs. It is produced by
 `scripts/scrape_tn_reservoirs.py` from the Tamil Nadu Agriculture
 department's daily pages; the script checks printed page dates and repeated
-snapshots before accepting records. The wide daily table and the
-suspicious-snapshot audit are also in `data/reservoirs/`.
+snapshots before accepting records. Pages repeated across many dates are
+replaced by linear interpolation between the trusted readings around them
+(`quality_flag` `interpolated_repeated_snapshot`). Three isolated storage
+errors are corrected and flagged: Parambikulam on 19 February 2026 (a
+misplaced comma, 1,250 for 12,500 M.cft) and Sholayar on 18 November 2025 and
+7 February 2026, whose storage dipped by 270 and 500 M.cft while the reported
+level fell smoothly; their storage is re-read from the level between the
+readings of the day before and after (4,625 and 1,324 M.cft). These two are
+the only readings of the five measured reservoirs that stray more than 2% of
+capacity from the stage-storage relation. `python scripts/scrape_tn_reservoirs.py
+--repair-only` applies the corrections to the existing table without
+scraping. The wide daily table and the suspicious-snapshot audit are also in
+`data/reservoirs/`.
 
 Volumes use `1 cusec-day = 0.0864 M.cft` and are converted to
 electricity-equivalent energy by
@@ -133,6 +144,19 @@ allocate observed statewide hydro generation as inflow. Where an agriculture
 series does not correspond directly to a plant, the model uses a labelled
 connected-reservoir proxy or neutral endogenous pondage; it does not copy
 absolute volume between reservoirs.
+
+A storage reading is the stock at the start of its model day, so model day d
+runs from the reading of d to that of d + 1. The inflow and outflow published
+with a reading describe the 24 hours before it: with the flows of d + 1,
+storage change equals inflow minus outflow far more closely in all 19
+reservoirs of the table (median daily residual for Mettur 27 against
+56 M.cft, Periyar 1.2 against 12.4, Parambikulam 1.1 against 11.6). The build
+therefore gives model day d the flows reported on d + 1 (the last day keeps
+its own): the natural inflows of the five measured reservoirs, the Pechiparai
+inflow behind the Upper Kodayar estimate, and the Mettur and Bhavanisagar
+releases that set the run-of-river availability
+(`flow_over_model_day` in `scripts/build_9ba_model.py`). Builds before
+2 December 2026 used the flows of d itself.
 
 `model/hydro_reservoir_inflow.csv` records the daily source-derived inflow
 and `model/storage_units-inflow.csv` the hourly inflow of the Suruliyar storage
@@ -156,11 +180,18 @@ with source and quality.
   cannot otherwise satisfy the water balance; it is reported in
   `measured_water_balance.csv`, not counted as measured natural inflow. This
   prevents an inconsistent source record from silently changing storage or
-  creating unlabelled water. Proxy and monthly storage targets remain soft,
-  with quality-based bands and penalties, and terminal-band violations are
-  recorded in `window_log.csv`. If `model/hydro_monthly_stored_energy.csv` is
-  present, its values are interpolated at rolling boundaries; without it no
-  monthly target is imposed.
+  creating unlabelled water. With the same-day flows of earlier builds it
+  added 69 GWh of water and removed 7 GWh over the year (82 days). With the
+  flows aligned as above, the corrected Sholayar readings and the Papanasam
+  flood release, the readings imply about 9 GWh added and 1.5 GWh removed
+  (estimated from the readings, not yet from a full-year run). Nearly all of
+  it is Mettur: the flood of 10–12 October, whose readings were interpolated
+  between repeated pages (8 GWh), and 29 July, when the inflow exceeded the
+  2,750 MW of turbines and provisional release. The other stores have no storage target: their
+  levels follow from the weekly CEA generation targets and their water
+  balance. Proxy levels set only their opening storage on the first day (or,
+  if `model/hydro_monthly_stored_energy.csv` is present, its interpolated
+  value).
 
 Reported reservoir outflow is not an equality constraint: the optimiser routes
 releases through turbines when power has system value and uses spill paths for
@@ -188,7 +219,8 @@ distributes those annual totals using the observed Tamil Nadu daily hydro
 profile and aggregates them into the rolling model's seven-day blocks. The
 weekly targets are written to `model/hydro_cascade_generation_targets.csv`.
 The rolling runner enforces one energy equality per plant and committed week,
-leaving hourly and daily dispatch within the week free. It introduces only
+leaving hourly and daily dispatch within the week free (or, optionally, one per
+month or none, see [Water values](#water-values-optional)). It introduces only
 the weekly inferred source-water allowance needed to serve those totals:
 Upper Bhavani for Kundah, Pykara reservoir for Pykara, Glenmorgan forebay for
 the Pykara-Ultimate residual, and Suruliyar's own reservoir inflow
@@ -274,14 +306,89 @@ it to the separate `Servalar_reservoir`. The official 20 MW Servalar turbine
 and a direct Papanasam release both feed `Papanasam_lower_pondage`. The
 official 32 MW Papanasam powerhouse then discharges to the downstream-river
 sink, not to Servalar. The lower pondage is weekly water-neutral and has no
-seasonal storage target.
+seasonal storage target. A non-generating flood release
+(`papanasam_flood_release`, 200 MW water-equivalent, provisional) takes
+surplus water from the reservoir straight to the downstream river: the
+largest reported outflow, about 312 MW water-equivalent on the day before the
+reading of 25 November 2025, exceeds the 120 MW of tunnel and direct
+release.
+
+### Water values (optional)
+
+By default (`energy_targets.hydro: weekly`) the fifteen assets with CEA
+station data get one energy constraint per committed week: the CEA month
+spread evenly over its days, as an equality for the six unobserved cascades
+and as a maximum for the plants fed by observed reservoirs. Turbines are free,
+so within the week the optimiser places hydro in the dearest hours, and the
+look-ahead day, which has no target, uses water as if it had no value: in a
+relaxed April test hydro rose from about 300 MW to about 1,150 MW in the
+look-ahead day.
+
+`energy_targets.hydro: water_value` replaces the weekly targets with water
+values taken from an annual LP, in two steps, as PLEXOS's "shadow price"
+decomposition and SDDP-type models hand reservoir hydro from a medium-term to
+a short-term model, and as `cap_transfer` does for gas and bio-power:
+
+1. **Annual LP with monthly targets** (`config/runs/annual_hydro_monthly.yaml`,
+   `hydro: monthly`). Each asset gets one constraint per calendar month: its
+   CEA station generation for that month
+   (`data/model_inputs/cea_hydro_monthly_generation_FY2025_26.csv`, summed over
+   the CEA systems the build assigned to the asset), with the same equality or
+   maximum. The LP chooses when within each month the water is used. The dual
+   of each constraint is the system cost saved by one more MWh of that asset's
+   energy in that month; its negative is the water value, written to
+   `hydro_water_values.csv` with the target, the generation and whether the
+   constraint binds. Each asset's daily generation goes to
+   `hydro_asset_daily_generation.csv`.
+2. **Rolling run with water values** (`config/runs/rolling_relaxed_hydro_water_value.yaml`,
+   `hydro: water_value`, `hydro_value_source` pointing at the annual run).
+   There is no CEA constraint. Every turbine, run-of-river unit and the
+   Suruliyar storage unit of an asset pays the asset's water value for the
+   month as marginal cost (`hydro_water_value_costs.csv`), in the committed
+   and the look-ahead days alike, so a window uses water only in hours whose
+   price exceeds what the annual LP found the water worth. With
+   `hydro_backstop: allocation` (the default) each window is also capped at
+   the asset's dispatch in the annual LP over the days it solves, the
+   committed days and the look-ahead day separately and split by month, as
+   `cap_transfer: allocation` caps gas; `none` leaves only the water value.
+
+Water values from the annual LP are used as they are, including negative
+values of equality targets that force more generation than the system wants.
+The six unobserved cascades receive exactly the inflow their CEA energy needs,
+as fixed inflows, and Upper Bhavani, Pykara and the Glenmorgan forebay have no
+spill path, so a window that generated less than the inflow would eventually
+fill them and become infeasible. In `water_value` mode these inflows may
+therefore be refused (spilled) once their store is full: they get `p_min_pu`
+0 and a reward of 0.01 INR/MWh, so they are taken whenever there is room.
+Suruliyar's native spill gets the same 0.01 INR/MWh cost, so that water a
+window does not use is kept rather than spilled.
+
+Limits of the method:
+
+- The water values come from a no-unit-commitment LP with perfect foresight.
+  Rolling prices differ, above all under unit commitment, and the
+  bio-power shadow-price transfer overshot its cap 3.6 times for that reason
+  ([Releasing the energy targets](../06-calibration.md#releasing-the-energy-targets)); the
+  allocation backstop limits overshoot, not undershoot.
+- With the backstop, a window that generates less than its allocation cannot
+  make it up later in the month; unused water stays in the store.
+- A store has no value of its own at the end of a window: only the turbines'
+  water value is transferred, not the annual LP's storage duals. The five
+  measured reservoirs are fixed at their observed level every day, so their
+  daily water is set by the data either way; Kadamparai and the stores
+  without a CEA target keep free turbines.
+- The water value is part of the objective, so the operating cost reported by
+  a `water_value` run includes it.
+- `cap_source`-style consistency is not checked: after changing the network,
+  rerun the annual LP under a new name and point `hydro_value_source` at it.
 
 ### Costs
 
 Turbine links have no marginal cost; the value of water comes from the
 storage constraints. The run-of-river units and the Suruliyar storage unit
 keep the build template's placeholder of 300 INR/MWh. Spill costs
-0.01 INR/MWh.
+0.01 INR/MWh. With `energy_targets.hydro: water_value` each asset's water
+value is added to these costs ([Water values](#water-values-optional)).
 
 ## Small hydro
 
