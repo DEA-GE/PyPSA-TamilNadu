@@ -1,6 +1,6 @@
 # Relaxed-UC rolling year in which hydro is dispatched on water values instead
-# of weekly CEA targets: each asset's turbines pay the monthly water value of
-# the annual LP annual_hydro_monthly (run config/runs/annual_hydro_monthly.yaml
+# of weekly CEA targets: each asset's turbines pay the weekly water value of
+# the annual LP annual_hydro_weekly (run config/runs/annual_hydro_weekly.yaml
 # first), and each window is capped at the asset's dispatch in that LP
 # (hydro_backstop: allocation). Compare with rolling_relaxed.
 #   python scripts/run_model.py config/runs/rolling_relaxed_hydro_water_value.yaml
@@ -19,4 +19,4 @@ rolling:
 energy_targets:
   hydro: water_value
   hydro_backstop: allocation
-  hydro_value_source: results/run_results/annual_2025-04-01_2026-03-31_LP/annual_hydro_monthly
+  hydro_value_source: results/run_results/annual_2025-04-01_2026-03-31_LP/annual_hydro_weekly

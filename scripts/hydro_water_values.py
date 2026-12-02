@@ -349,10 +349,27 @@ def _source_dir(policy: Mapping[str, Any]) -> Path:
     if not source:
         raise ValueError(
             "energy_targets.hydro: water_value needs energy_targets.hydro_value_source "
-            "(the results folder of an annual run with hydro: monthly)"
+            "(the results folder of an annual run with hydro: weekly or monthly)"
         )
     path = Path(source)
     return path if path.is_absolute() else ROOT / path
+
+
+def _period_values(rows: pd.DataFrame, snapshots: pd.DatetimeIndex) -> pd.Series:
+    """Hourly water value from per-period rows (``period_start`` inclusive,
+    ``period_end`` exclusive); NaN where no period covers a snapshot."""
+    starts = pd.DatetimeIndex(rows.period_start)
+    if starts.duplicated().any():
+        raise ValueError("More than one water value per period")
+    position = starts.searchsorted(snapshots, side="right") - 1
+    values = rows.water_value_inr_per_mwh.to_numpy(dtype=float)
+    ends = pd.DatetimeIndex(rows.period_end)
+    hourly = pd.Series(float("nan"), index=snapshots)
+    valid = position >= 0
+    inside = valid.copy()
+    inside[valid] = snapshots[valid] < ends[position[valid]]
+    hourly[inside] = values[position[inside]]
+    return hourly
 
 
 def _add_cost(network: pypsa.Network, kind: str, adders: pd.DataFrame) -> None:
@@ -445,12 +462,17 @@ def apply_hydro_energy_policy(network: pypsa.Network, policy: Mapping[str, Any])
         if not path.exists():
             raise ValueError(
                 f"hydro_value_source has no {path.name}: {source}. Run the annual LP with "
-                "energy_targets.hydro: monthly first (python scripts/run_model.py "
-                "config/runs/annual_hydro_monthly.yaml)."
+                "energy_targets.hydro: weekly or monthly first (python scripts/run_model.py "
+                "config/runs/annual_hydro_weekly.yaml)."
             )
     values = pd.read_csv(value_file, parse_dates=["period_start", "period_end"])
-    if not values.period.eq("month").all():
-        raise ValueError(f"{value_file} was not solved with hydro: monthly (its CEA periods are not months)")
+    periods = set(values.period)
+    if len(periods) != 1 or not periods <= {"week", "month"}:
+        raise ValueError(
+            f"{value_file} must hold weekly or monthly water values (hydro: weekly or monthly), "
+            f"not {sorted(periods)}"
+        )
+    meta["value_period"] = periods.pop()
     targets = monthly_targets()
     assets = targets.index.get_level_values("asset_id").unique()
     missing = sorted(set(assets) - set(values.asset_id))
@@ -458,23 +480,20 @@ def apply_hydro_energy_policy(network: pypsa.Network, policy: Mapping[str, Any])
         raise ValueError(f"{value_file} has no water values for {missing}")
     components = asset_components(network, assets)
     snapshots = pd.DatetimeIndex(network.snapshots)
-    months = snapshots.to_period("M")
     report_rows = []
     for asset in assets:
         kind, names = components[asset]
-        own = values.loc[values.asset_id.eq(asset)].copy()
-        own["month"] = pd.DatetimeIndex(own.period_start).to_period("M")
-        by_month = own.set_index("month").water_value_inr_per_mwh
-        if by_month.index.duplicated().any():
-            raise ValueError(f"{value_file} has more than one water value per month for {asset}")
-        absent = pd.Index(months.unique()).difference(by_month.index)
-        if len(absent):
-            raise ValueError(f"{value_file} has no water value for {asset} in {absent[0]}")
-        hourly = pd.Series(by_month.reindex(months).to_numpy(), index=snapshots)
+        own = values.loc[values.asset_id.eq(asset)].sort_values("period_start")
+        hourly = _period_values(own, snapshots)
+        if hourly.isna().any():
+            raise ValueError(
+                f"{value_file} has no water value for {asset} at {hourly.index[hourly.isna()][0]}"
+            )
         _add_cost(network, kind, pd.DataFrame({name: hourly for name in names}))
         for row in own.itertuples():
             report_rows.append({
-                "asset_id": asset, "month": str(row.month), "constraint_kind": row.constraint_kind,
+                "asset_id": asset, "period": row.period, "period_start": row.period_start,
+                "constraint_kind": row.constraint_kind,
                 "cea_mwh": row.target_mwh, "annual_lp_generation_mwh": row.generation_mwh,
                 "binding_in_annual_lp": bool(row.binding),
                 "water_value_inr_per_mwh": row.water_value_inr_per_mwh,

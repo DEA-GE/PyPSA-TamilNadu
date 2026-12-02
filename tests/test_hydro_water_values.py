@@ -192,12 +192,37 @@ def test_weekly_and_monthly_modes_only_record_the_mode():
     assert network.links_t.marginal_cost.empty
 
 
-def test_water_value_needs_a_monthly_annual_source(components, tmp_path, monkeypatch):
+def test_weekly_water_values_follow_their_weeks(components, tmp_path, monkeypatch):
+    monkeypatch.setattr(hydro, "monthly_targets", lambda: _targets())
+    source = _source(tmp_path, {("a", "2025-04"): 1.0, ("b", "2025-04"): 1.0}, daily_mwh=1.0)
+    # Weeks of 29 April and 1 May (the second starting inside the snapshots).
+    rows = []
+    for asset, values in {"a": (3000.0, 3500.0), "b": (10.0, 20.0)}.items():
+        for (start, end), value in zip([("2025-04-24", "2025-05-01"), ("2025-05-01", "2025-05-08")], values):
+            rows.append({"constraint": f"w-{asset}-{start}", "asset_id": asset, "period": "week",
+                         "period_start": start, "period_end": end, "constraint_kind": "maximum",
+                         "target_mwh": 1.0, "generation_mwh": 1.0, "dual": -value,
+                         "water_value_inr_per_mwh": value, "binding": True})
+    pd.DataFrame(rows).to_csv(source / hydro.WATER_VALUE_FILE, index=False)
+    network = _network()
+    hydro.apply_hydro_energy_policy(network, {
+        "hydro": "water_value", "hydro_backstop": "none", "hydro_value_source": str(source),
+    })
+    assert network.meta[hydro.META_KEY]["value_period"] == "week"
+    assert network.links_t.marginal_cost["turb_a1"].tolist() == [3000.0, 3000.0, 3500.0, 3500.0]
+
+
+def test_water_value_needs_a_weekly_or_monthly_annual_source(components, tmp_path, monkeypatch):
     monkeypatch.setattr(hydro, "monthly_targets", lambda: _targets())
     source = _source(tmp_path, {("a", "2025-04"): 1.0, ("b", "2025-04"): 1.0}, daily_mwh=1.0)
     table = pd.read_csv(source / hydro.WATER_VALUE_FILE)
-    table.assign(period="week").to_csv(source / hydro.WATER_VALUE_FILE, index=False)
-    with pytest.raises(ValueError, match="not solved with hydro: monthly"):
+    # April values only: the May snapshots have none.
+    with pytest.raises(ValueError, match="has no water value for a"):
+        hydro.apply_hydro_energy_policy(_network(), {
+            "hydro": "water_value", "hydro_value_source": str(source),
+        })
+    table.assign(period="day").to_csv(source / hydro.WATER_VALUE_FILE, index=False)
+    with pytest.raises(ValueError, match="must hold weekly or monthly water values"):
         hydro.apply_hydro_energy_policy(_network(), {
             "hydro": "water_value", "hydro_value_source": str(source),
         })

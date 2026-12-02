@@ -86,8 +86,8 @@ DEFAULT_POLICY: dict[str, Any] = {
     # CEA hydro station generation: weekly targets, monthly targets or water values.
     "hydro": "weekly",
     "hydro_backstop": "allocation",
-    # Produced by config/runs/annual_hydro_monthly.yaml.
-    "hydro_value_source": "results/run_results/annual_2025-04-01_2026-03-31_LP/annual_hydro_monthly",
+    # Produced by config/runs/annual_hydro_weekly.yaml.
+    "hydro_value_source": "results/run_results/annual_2025-04-01_2026-03-31_LP/annual_hydro_weekly",
 }
 # Hydro keys left out of policy_tag at their defaults, so checkpoints of runs
 # made before they existed keep their fingerprint.
