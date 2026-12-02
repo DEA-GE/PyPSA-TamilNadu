@@ -234,3 +234,18 @@ def test_unknown_constraint_kind_is_rejected(components):
 
     with pytest.raises(ValueError, match="Unknown CEA hydro target kind"):
         network.optimize(extra_functionality=extra, solver_name="highs")
+
+
+def test_cascade_inflows_match_the_monthly_targets_in_every_month():
+    """The fixed calibration inflows arrive at each day's CEA month rate, so a
+    month's inflow equals its CEA energy (monthly targets stay feasible in weeks
+    that cross a month end)."""
+    targets = hydro.monthly_targets()
+    generators = pd.read_csv(ROOT / "model" / "generators.csv", index_col="name")
+    profiles = pd.read_csv(ROOT / "model" / "generators-p_max_pu.csv", index_col=0)
+    profiles.index = pd.DatetimeIndex(pd.read_csv(ROOT / "model" / "snapshots.csv")["snapshot"])
+    for inflow, asset in [("kundah_upper_bhavani_calibration_inflow", "kundah"),
+                          ("pykara_calibration_inflow", "pykara")]:
+        monthly = (profiles[inflow] * generators.at[inflow, "p_nom"]).groupby(profiles.index.to_period("M")).sum()
+        expected = targets.xs(asset, level="asset_id").target_mwh
+        pd.testing.assert_series_equal(monthly.reindex(expected.index), expected, check_names=False, rtol=1e-6)

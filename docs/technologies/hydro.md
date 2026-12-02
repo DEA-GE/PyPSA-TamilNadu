@@ -224,8 +224,14 @@ month or none, see [Water values](#water-values-optional)). It introduces only
 the weekly inferred source-water allowance needed to serve those totals:
 Upper Bhavani for Kundah, Pykara reservoir for Pykara, Glenmorgan forebay for
 the Pykara-Ultimate residual, and Suruliyar's own reservoir inflow
-(`model/hydro_cascade_inferred_inflow.csv`). These are calibration
-requirements, not measured catchment inflows or plant-level weekly
+(`model/hydro_cascade_inferred_inflow.csv`, weekly totals). The water
+arrives at each day's CEA month rate (the month's energy spread evenly over
+its days), so a month's inflow equals its CEA energy. Until December 2026 it
+arrived uniformly within each rolling week; with monthly targets
+(`energy_targets.hydro: monthly`) a week crossing a month end then received
+water at a blend of the two months' rates while each month's generation was
+fixed, which made the first such window (29 April 2025) infeasible. These are
+calibration requirements, not measured catchment inflows or plant-level weekly
 observations.
 
 The Kundah/Parsons Valley and Pykara/Moyar cascades discharge into
@@ -258,8 +264,8 @@ water reaches only the lower Aliyar dam, through the Contour and Aliyar Feeder
 canals ([IAMWARM Aliyar sub-basin plan](https://iamwarm.gov.in/iamwarm/old/dpr-pdf/Aliyar.pdf)).
 Upper Aliyar has no flow or storage observation, so its natural inflow
 (`upper_aliyar_calibration_inflow`) is estimated from Aliyar's CEA monthly
-generation, 174.31 GWh in FY2025-26, delivered uniformly within each rolling
-week and recorded in `model/hydro_cascade_inferred_inflow.csv`. Pumping
+generation, 174.31 GWh in FY2025-26, delivered at each day's CEA month rate
+and recorded in `model/hydro_cascade_inferred_inflow.csv`. Pumping
 returns the water it takes, so this is the least inflow consistent with the
 observed generation; unobserved spill is not included. The inflow is
 mandatory, and a spill link (`upper_aliyar_spill`, sized to the combined peak
