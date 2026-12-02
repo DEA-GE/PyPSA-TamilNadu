@@ -4,7 +4,7 @@ This note describes how hourly solar availability (`p_max_pu` of the solar
 generators in `model/generators-p_max_pu.csv`) is built for FY2025-26 and why.
 It covers the installed-capacity trajectory, the seasonal correction, the
 annual calibration, the validation against observed generation, and the known
-limitations. The [model description](model-description.md#solar) summarises
+limitations. The [solar chapter](technologies/solar.md) of the model guide summarises
 the method alongside the rest of the solar assumptions, and the
 [input data guide](input-data.md) gives the file formats and preparation
 scripts.

@@ -15,9 +15,9 @@ to generated files in `model/` will be overwritten. To replace only the
 transmission network from the grid workbook, run
 `python scripts/import_grid_from_excel.py`.
 
-The [model description](../docs/model-description.md) explains what the
-network represents and why, the [input data guide](../docs/input-data.md) where
-each input comes from, and the [README](../README.md) how to run it.
+The [model guide](../docs/README.md) explains what the
+network represents and why and how to run it, and the
+[input data guide](../docs/input-data.md) where each input comes from.
 
 ## What is in this folder
 
@@ -44,7 +44,7 @@ each input comes from, and the [README](../README.md) how to run it.
 - **No energy targets in the network.** The folder has no
   `global_constraints.csv`, so any subset of snapshots can be optimised
   directly, but without calibration to observed generation. The runners
-  described in the [README](../README.md#how-to-run) apply the observed targets
+  described in [Running the model](../docs/07-running-the-model.md) apply the observed targets
   over the exact period solved (`scripts/period_energy_targets.py`):
   oil-and-gas and nuclear per day; bio-power and small hydro as
   month-prorated equalities.
@@ -52,7 +52,7 @@ each input comes from, and the [README](../README.md) how to run it.
   neighbour bus every hour: the verified SRPC REA transactions plus a
   correction that matches Tamil Nadu's metered net import (the default
   build). The links' hourly flows are not fixed, so the grid chooses the
-  routes. See [Imports and exports](../docs/model-description.md#interstate-exchange-a-fixed-schedule).
+  routes. See [Imports and exports](../docs/05-imports-and-exports.md#interstate-exchange-a-fixed-schedule).
 - **Off-grid capacity is excluded**: the 75.91 MW off-grid solar and the
   27.57 MW off-grid waste-to-energy categories are not in `generators.csv`,
   the availability columns, the component metadata or the district audit.

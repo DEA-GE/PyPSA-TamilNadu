@@ -1,0 +1,315 @@
+[Model guide](README.md) › **5 Imports and exports**
+
+# Imports and exports
+
+Tamil Nadu imports about a tenth of its demand. The model fixes the state's
+exchange with each neighbour in every hour, from the SRPC Regional Energy
+Accounts corrected to the metered net import, and the grid routes it over the
+12 interstate ties. Grid-India's monthly import limit applies to the total.
+With exchange trading on, part of the exchange is instead bought and sold at
+IEX prices.
+
+![Map of annual imports and exports by neighbour](figures/exchange_map.png)
+
+*Annual imports and exports of the fixed schedule at each neighbour bus, in
+TWh. The Western Region, over the Raigarh–Pugalur HVDC link, supplies most
+imports; Karnataka and Kerala take most exports.*
+
+## Interstate ties
+
+The workbook's 24 directional interstate links form 12 ties:
+
+| Neighbour | Tamil Nadu area | Type | Into Tamil Nadu (MW) | Out of Tamil Nadu (MW) |
+|---|---|---|---:|---:|
+| Andhra Pradesh | Vellore | AC | 17,353 | 17,353 |
+| Andhra Pradesh | Chennai South | AC | 3,079 | 3,079 |
+| Andhra Pradesh | Chennai North | AC | 249 | 249 |
+| Karnataka | Vellore | AC | 10,115 | 10,115 |
+| Karnataka | Chennai South | AC | 1,032 | 1,032 |
+| Kerala | Tirunelveli | AC | 6,558 | 6,558 |
+| Kerala | Coimbatore | AC | 2,324 | 2,324 |
+| Kerala | Coimbatore | HVDC Pugalur–Thrissur | 2,000 | 2,000 |
+| Kerala | Madurai | AC | 260 | 260 |
+| Puducherry | Villupuram | AC | 1,535 | 1,535 |
+| Puducherry | Chennai South | AC | 1,015 | 1,015 |
+| Western Region | Coimbatore | HVDC Raigarh–Pugalur (±800 kV) | 6,000 | 3,000 |
+| **Total** | | | **51,520** | **48,520** |
+
+- **Losses.** Each link delivers 97% of its sending-end power, the 3% loss on
+  power imported through the interstate grid that CEA's *20th Electric Power
+  Survey* (Volume I, section 1.4.6) assumes:
+  <https://cea.nic.in/wp-content/uploads/ps___lf/2023/02/Volume_I_Report_of_20th_Electric_Power_Survey.pdf>.
+- **Charge.** Each link carries TNERC's FY2025-26 short-term open-access
+  transmission charge for TANTRANSCO, Rs 241.81/MW/hour (numerically
+  Rs 241.81/MWh):
+  <https://tnerc.tn.gov.in/Orders/files/TO-Intra-Stat010720251711.pdf>. With
+  [exchange trading](#exchange-trading-at-iex-prices-optional) on, the charge
+  moves to the trades.
+- **Ratings.** The ties are rated per circuit and add up to about 51.5 GW
+  into Tamil Nadu, so on their own they never limit the import; Grid-India's
+  [import limit](#tamil-nadu-import-limit-grid-india) does. The Raigarh–Pugalur
+  export is restricted to about 3,000 MW in operation (SR Annual Compendium
+  2025-26), so its outward link has `p_max_pu` 0.5.
+- **Why links.** Each neighbour is a single bus, and the neighbours are not
+  connected to each other. As lines, the power flow would split a neighbour's
+  injection over all its ties by impedance, so the smallest tie (the 249 MW
+  Sullurpeta–Gummidipoondi 220 kV line) would cap the whole import. As links,
+  each tie is limited by its own rating.
+- **Puducherry** has its two ties but no scheduled exchange, so they carry no
+  flow.
+
+## Interstate exchange: a fixed schedule
+
+Tamil Nadu's exchange with the neighbours is fixed every hour by loads at the
+neighbour buses: imports are negative `p_set` and exports positive. The loads
+fix the total exchange at each neighbour bus, while the grid chooses the split
+among parallel links; individual ties are not fixed, and no
+`links-p_min_pu.csv` or `links-p_max_pu.csv` schedule is written. The former
+dispatchable import-entitlement generators are not included, avoiding double
+counting. The schedule has two layers: the transactions of the SRPC Regional
+Energy Accounts (REA), and a correction that makes the net import match the
+metered value.
+
+FY2025-26 exchange at the neighbour buses (GWh):
+
+| Measure | Imports | Exports |
+|---|---:|---:|
+| Resolved REA transactions | 27,766 | 15,505 |
+| Unresolved REA exports, distributed by gateway shares | – | 8,000 |
+| Metered correction (default) | 13,352 | 1,870 |
+| **Total** | **41,118** | **25,375** |
+
+| Neighbour bus | Imports | Exports |
+|---|---:|---:|
+| Andhra Pradesh | 7,469 | 5,518 |
+| Karnataka | 9,387 | 12,587 |
+| Kerala | – | 6,299 |
+| Western Region | 24,262 | 970 |
+
+After the 3% loss on the ties, the net import delivered into Tamil Nadu is
+13.72 TWh, the metered value. Unresolved REA imports (20.8 TWh) are excluded.
+`model/interstate_flow_audit.csv` has the hourly values, shares, capacity
+limits and redistribution flags, and `model/interstate_flow_reconciliation.csv`
+the annual totals by measure and gateway.
+
+![Monthly imports and exports by neighbour](figures/exchange_monthly.png)
+
+*The fixed schedule by month: imports above zero, exports below, and the net
+import. Net imports are highest in March and April and from November to
+December, and close to zero from June to September, the southwest-monsoon
+months of high wind.*
+
+### REA transactions
+
+The REA schedules are commercial accounts, not metered flows. The REA
+pipeline (`scripts/run_rea_fy2025_26.ps1`; report in
+[`outputs/rea_fy2025_26/`](../outputs/rea_fy2025_26/README.md)) reconstructs a
+deduplicated transaction ledger from the twelve SRPC REA archives, and
+`scripts/prepare_rea_interstate_flows.py --ledger <ledger.parquet>` turns it
+into the hourly input `data/model_inputs/rea_interstate_hourly_flows_FY2025_26.csv`.
+
+- **Resolved** imports use the generating plant's mapped state, and resolved
+  exports the beneficiary state. States are grouped into four gateways
+  (`STATE_TO_GATEWAY` in the script): Andhra Pradesh (with Telangana),
+  Karnataka (with Odisha, Bihar and West Bengal, a Talcher–Kolar proxy),
+  Kerala, and the Western Region (the western, northern and remaining states,
+  a Raigarh–Pugalur proxy). The resolved energy per gateway gives the shares
+  in `data/model_inputs/rea_interstate_gateway_shares_FY2025_26.csv`.
+- **Unresolved** records are kept as a separate hourly total, not relabelled
+  as verified. Unresolved imports are excluded from the loads; their energy
+  remains visible in the audit with zero modelled flow. Unresolved exports are
+  allocated in proportion to annual resolved export flow and kept under the
+  `unresolved_distributed` measure. If a provisional export allocation exceeds
+  a gateway's remaining capacity, the excess is redistributed across the other
+  positive-share gateways; the build fails if the total cannot be placed.
+- Imports and exports are never netted.
+
+### Metered interchange (default)
+
+Summing REA transactions leaves Tamil Nadu short of supply in April–May and
+in surplus in the wind season: 20.8 TWh of imports cannot be attributed to a
+plant (all from sellers outside Tamil Nadu, but partly trading and
+duplication), and 7.5 TWh of interstate-grid wind and solar inside Tamil Nadu
+is sold to other states without passing through Tamil Nadu's account. The
+build therefore matches the measured total instead
+(`INTERCHANGE_BASIS = "metered"` in `scripts/build_9ba_model.py`, the
+default; `python scripts/build_9ba_model.py --interchange transactions`
+restores the transaction-only exchange). `scripts/prepare_metered_interchange.py`
+reads from the twelve SRPC REA archives (`data/source/REA data`, not in Git):
+
+- the actual metered net drawal of Tamil Nadu's control area from the
+  interstate grid (`commercial_dev2022_tamilnadu.csv`, `act_total`): 67.85
+  TWh, 1.1% below schedule;
+- the output of the interstate-grid plants inside Tamil Nadu, which reaches
+  the state as drawal: central stations including Kudankulam and MAPS
+  (station-wide schedules, 39.66 TWh), Coastal Energen and ITPCL (schedules to
+  Tamil Nadu, 6.98 TWh) and the wind and solar at Tuticorin, Karur and
+  Pugalur (7.48 TWh).
+
+Their difference, 13.72 TWh, is the physical net import of the Tamil Nadu
+area (`data/model_inputs/tn_metered_interchange_FY2025_26.csv`, hourly). The
+transaction loads deliver 4.3 TWh, so each hour a correction load
+(`interstate_metered_correction_import_*` or `_export_*`, measure
+`metered_correction` in the audit) is added at the gateways, split by the
+same shares and within gateway capacity, so that the net import delivered
+into Tamil Nadu after the 3% loss equals the metered value. The correction
+adds 13.35 TWh of imports and 1.87 TWh of exports: 2.4 TWh in April, 1.6 TWh
+in May, near zero in June–September.
+
+Limitations: Coastal Energen and ITPCL sales to other states are not
+subtracted; the interstate-grid wind and solar inside Tamil Nadu follow the
+model's wind and solar profiles, not their scheduled output; the transaction
+loads keep their gateway routing, so the correction changes totals, not
+routes.
+
+### Exports from named Tamil Nadu plants
+
+Verified exports with a named Tamil Nadu generator are also prepared at plant
+level (`data/model_inputs/rea_plant_export_mapping.csv`,
+`rea_plant_export_hourly_FY2025_26.csv`). Fifteen REA plant labels map to
+modelled units and cover 15,496.913 GWh of the 15,504.698 GWh resolved export
+total. The remaining 7.785 GWh from Kamachi Steels and ARKAY Energy stays
+unmatched because those plants are not in the inventory. For every matched
+plant, the build creates a fixed-dispatch generator at the plant's own bus
+(`rea_export_reservation__*`, `p_min_pu` = `p_max_pu` = the hourly schedule),
+reserving capacity equal to its peak concurrent export schedule. The gateway
+export loads are unchanged, so the reservation does not double count
+interstate energy: the reserved energy flows from the plant's area to the
+gateway over the grid.
+
+| Plant | Area | Carrier | Reserved (MW) | Scheduled export (GWh) |
+|---|---|---|---:|---:|
+| Kudankulam I and II | Tirunelveli | nuclear | 766 | 5,224 |
+| MAPS | Chennai South | nuclear | 43 | 267 |
+| NTPL Tuticorin | Tirunelveli | coal | 812 | 2,441 |
+| NTECL Vallur | Chennai North | coal | 844 | 2,127 |
+| NLC NNTPS | Villupuram | coal | 367 | 1,147 |
+| NLC TPS-II Stage I and II | Villupuram | coal | 629 | 2,069 |
+| NLC TPS-I and TPS-II Expansion | Villupuram | coal | 475 | 1,587 |
+| OPG units 1, 2 and 4 | Chennai North | coal | 315 | 564 |
+| Tulsyan NEC | Chennai North | coal | 55 | 65 |
+| EID Parry, Pugalur | Trichy | bio-power | 8 | 5 |
+
+The units that serve Tamil Nadu keep the central stations' entitlement share
+([Coal](technologies/coal-and-lignite.md#central-stations-and-export-reservations)) and elsewhere the rating
+less the export peak, which conserves the physical nameplate and keeps unused
+reserved capacity from serving Tamil Nadu. Released energy targets never
+rescale the reservations; their energy is subtracted from the observed total
+first. `model/rea_plant_export_reservation_audit.csv` records each plant.
+
+`data/model_inputs/tn_export_capacity_allocations.csv` records four thermal
+stations physically in Tamil Nadu whose full capacity is not allocated to
+Tamil Nadu. It no longer derates the fleet: the plant-level REA schedules
+supersede that four-station proxy and also cover nuclear, further Neyveli
+stages, OPG, Tulsyan and EID Parry. Its copy
+`model/tn_export_capacity_allocations.csv` is for reference only.
+
+## Tamil Nadu import limit (Grid-India)
+
+Grid-India declares one simultaneous limit on Tamil Nadu's drawal from the
+interstate grid each month: the total transfer capability (TTC), and the TTC
+less a reliability margin as the available transfer capability (ATC) for
+schedules. The value is the same in all 96 blocks of a month: 14,050 MW (ATC
+13,700) in April–June, October and February, which are held as early
+revisions only, and 14,600 MW (ATC 14,180) in the other months. May, for
+which no declaration was found, takes April's value
+(`data/source/grid_india_ttc_fy2025_26`). Grid-India names N-1 of the
+400/230 kV transformers at Salem, Kalivandapattu, NLC TS-II/NNTPS and Pugalur
+as the limiting constraints.
+
+`interstate.drawal_limit` (`scripts/interstate_drawal_limit.py`, on by
+default) adds, in every solve and hour:
+
+```text
+net import delivered over the interstate ties
++ output of the interstate-connected stations inside Tamil Nadu
+<= declared limit - metered output of the interstate-connected wind and solar
+```
+
+The left side plus the wind and solar is Grid-India's drawal, the flow from
+the interstate grid into the state grid. It is the same decomposition that
+reproduces the metered drawal in the [metered interchange](#metered-interchange-default).
+
+- **Stations:** the central stations with the other states' export
+  reservations (Vallur, NTPL, NNTPS, NLC TS-II and the NLC expansions,
+  Kudankulam, MAPS) and the two IPPs on interstate pooling stations (Coastal
+  Energen, IL&FS).
+- **Wind and solar:** the interstate-connected wind and solar at Tuticorin,
+  Karur and Pugalur is not separate in the network, so its metered output
+  (`interstate_re_mw`) is taken as given.
+
+`ttc` (the default) limits the actual flow, which in real time may use the
+reliability margin: the metered drawal of FY2025-26 peaks at 14,240 MW (28
+April 2025, 18:00), above the ATC in 10 hours and above the TTC in 2. `atc`
+limits the flow to the schedulable value; `none` leaves only the per-tie
+ratings.
+
+The run writes `drawal_limit.csv`: the hourly limit, the interstate wind and
+solar, the drawal fixed by the inputs (the neighbours' fixed exchange and the
+pinned export reservations) and the headroom left for the stations. It stops
+if the fixed part alone exceeds the limit. With the metered interchange, at
+least 3.8 GW is always left. While the interstate schedule is fixed, the limit
+can only reduce the stations' output: with all of them at full output, the
+drawal would exceed the TTC in about 400 hours. Once imports are traded, the
+same constraint limits the trades.
+
+In the five-week test of the [grid chapter](04-transmission-grid.md#tests), the limit never binds. The model's drawal peaks
+at 13.8 GW in the 28 April week, against 14.24 GW metered and a TTC of
+14.05 GW. The weekly peaks are within 0.7 GW of the metered drawal (12.5 vs
+12.5 GW, 11.5 vs 11.4, 11.4 vs 12.0, 11.5 vs 12.2), which confirms that the
+constrained quantity is Grid-India's drawal.
+
+Grid-India's other corridor declarations are not imposed. S1→(S2&S3)
+(11,300 MW in December 2025) and Kerala's import (4,575 MW) would act on the
+model's per-neighbour exchange. That exchange is fixed by the REA routing, and
+its S1 share peaks at 3.1 GW.
+
+![Hourly drawal against Grid-India's import limit](figures/drawal_limit.png)
+
+*Tamil Nadu's drawal in every hour of the [reference run](08-results.md#the-reference-run)
+against the month's TTC. The drawal reaches the limit in 12 hours, all in
+April, where the limit holds back the interstate-connected stations.*
+
+## Exchange trading at IEX prices (optional)
+
+The fixed interstate schedule includes Tamil Nadu's power-exchange trades. In
+FY2025-26 the state bought 5.30 TWh on the exchanges (day-ahead 2.60, green
+day-ahead 0.85, real-time 1.85) and sold 7.24 TWh (day-ahead 2.98, real-time
+4.26), per the SRPC REA (`data/model_inputs/tn_exchange_trades_FY2025_26.csv`,
+from `scripts/prepare_exchange_trades.py`). `exchange_trading.enabled: true`
+(`scripts/exchange_trading.py`, off by default) makes these trades a decision
+of the model, taken against the exchange price:
+
+- **Observed trades out of the schedule.** Loads at the gateway buses equal
+  to the observed trades take them out of the fixed schedule (imports split
+  by the import gateway shares, exports by the export shares). Contracted
+  flows (long-term, GNA, T-GNA, REMC) stay fixed; with no trading, the state's
+  net import falls by exactly the observed trades.
+- **Market bus.** An `IEX` bus is connected to every gateway bus by one-way
+  buy and sell links, so traded power reaches Tamil Nadu over the existing
+  interstate ties, with their capacity and 3% loss.
+- **Price.** Import steps (generators at the market bus) sell to Tamil Nadu at
+  the hourly IEX day-ahead price of Tamil Nadu's bid area
+  (`data/source/iex_dam_fy2025_26/iex_dam_tamil_nadu_hourly_fy2025_26.csv`)
+  plus a step adder; export steps buy at the price minus the adder. The
+  default is one step without adder: Tamil Nadu trades as a price taker, and
+  the only frictions are the transmission charge and the interstate loss.
+  Further steps with non-decreasing adders (`import_steps`, `export_steps`)
+  form a convex merit order, so the problem stays linear.
+- **Transmission charge.** The short-term charge
+  (`access_charge_inr_per_mwh`, TNERC's 241.81 INR/MWh) is charged on the
+  market links, on purchases and on sales, and the interstate ties lose their
+  per-MWh charge: contracted flows pay transmission charges per MW of
+  capacity, so a MWh more or less of contracted flow costs nothing at the
+  margin. With the charge on every interstate MWh, reselling a contracted
+  import at the gateway would appear to save it.
+- **Volume.** `limit: headroom` (the default) leaves the volume to the steps
+  and to the interstate capacity left by the fixed flows; `observed` caps
+  each hour's imports and exports at the observed exchange trades.
+
+Trading needs the metered interchange basis, because the transaction-only
+schedule does not contain the exchange trades. The import limit applies to
+the traded flows too. The step adders are not fitted to the observed
+volumes: where trading is unconstrained, the model's prices follow the
+exchange price, so a trading run is validated on its traded volumes and coal
+output rather than on prices.
