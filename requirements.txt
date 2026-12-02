@@ -39,3 +39,7 @@ pytest>=8,<10
 
 # Scenario workflow (Snakefile).
 snakemake>=9,<10
+
+# Documentation figures (scripts/make_doc_figures.py): shaded relief under the
+# overview map; also installs rasterio.
+contextily>=1.6,<2
