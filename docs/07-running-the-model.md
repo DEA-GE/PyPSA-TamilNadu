@@ -135,9 +135,10 @@ save one solved network. Output goes under
 `results/run_results/<mode_label>/<run_name>/`. The mode label may include a
 date or period and ends with the unit-commitment category: `_UC` for `full`,
 `_relaxed` for `relaxed`, and `_LP` for `none`.
-`run_model.py` prints the exact path after each run. Coal unit outages
-(planned maintenance and forced outages) apply only with `outages.enabled:
-true`; no mode introduces other equipment faults.
+`run_model.py` prints the exact path after each run. Coal and nuclear unit
+outages (planned maintenance and forced outages) and, with `outages.grid`,
+transmission outages apply only with `outages.enabled: true`; no mode
+introduces other equipment faults.
 
 **Rolling runs.** Each optimization covers eight days: the first seven are
 accepted and exported, while the eighth supplies look-ahead and is
