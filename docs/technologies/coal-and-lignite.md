@@ -1,0 +1,487 @@
+[Model guide](../README.md) › Technologies › **Coal and lignite**
+
+# Coal and lignite
+
+Coal and lignite units (carrier `coal`) are the only units with unit
+commitment (`COMMITTABLE_CARRIERS` in `scripts/build_9ba_model.py`). The model
+has 49 committable units with 11,994 MW for Tamil Nadu, and 11 fixed
+generators that carry other states' shares of nine stations (3,497 MW). The
+physical rating of the fleet is 15,032.5 MW. Observed FY2025-26 generation was
+65,299 GWh, gross of auxiliary consumption.
+
+| Station | Area | Units × MW | Rating (MW) | Tamil Nadu units (MW) | Export reservation (MW) |
+|---|---|---|---:|---:|---:|
+| North Chennai TPS-I, II, III | Chennai North | 3 × 210, 2 × 600, 1 × 800 | 2,630 | 2,630 | – |
+| NTECL Vallur | Chennai North | 3 × 500 | 1,500 | 1,040 | 844 |
+| OPG Power Gummidipoondi | Chennai North | 4 units, 77–180 | 414 | 99 | 315 |
+| TCP Limited | Chennai North | 1 × 63.5 | 64 | 64 | – |
+| Tulsyan NEC | Chennai North | 2 × 35 | 70 | 15 | 55 |
+| Mettur TPS-I, II | Erode | 4 × 210, 1 × 600 | 1,440 | 1,440 | – |
+| Coastal Energen Mutiara | Tirunelveli | 2 × 600 | 1,200 | 1,200 | – |
+| Tuticorin TPS | Tirunelveli | 5 × 210 | 1,050 | 1,050 | – |
+| NTPL Tuticorin | Tirunelveli | 2 × 500 | 1,000 | 411 | 812 |
+| SEPC Tuticorin | Tirunelveli | 1 × 525 | 525 | 525 | – |
+| Tuticorin private TPP | Tirunelveli | 2 × 150 | 300 | 300 | – |
+| ITPCL Cuddalore | Villupuram | 2 × 600 | 1,200 | 1,200 | – |
+| NLC New Neyveli TPS (NNTPS) | Villupuram | 2 × 500 | 1,000 | 701 | 367 |
+| NLC TPS-II Stage I, Stage II | Villupuram | 3 × 210, 4 × 210 | 1,470 | 618 | 629 |
+| NLC TPS-II Expansion | Villupuram | 2 × 250 | 500 | 245 | 229 |
+| NLC TPS-I Expansion | Villupuram | 2 × 210 | 420 | 207 | 246 |
+| TAQA Neyveli (ST-CMS) | Villupuram | 1 × 250 | 250 | 250 | – |
+
+`model/coal_operating_cost_audit.csv` lists every coal component with its
+station, rating, cost and start-up series.
+
+## Central stations and export reservations
+
+The seven central stations (Vallur, NTPL, NNTPS, NLC TPS-II Stage I and II,
+TPS-I and TPS-II Expansion) are shared with other states. Their Tamil Nadu
+units are sized at Tamil Nadu's **entitlement share** of the rating: its
+entitlement in the SRPC accounts (`commercial_ent_tamilnadu.csv`) over the
+station's declared capacity, for the year
+(`data/model_inputs/central_station_tn_entitlement_FY2025_26.csv`, from
+`scripts/prepare_declared_capacity.py`). The shares follow the Ministry of
+Power's allocation and hardly change through the year: Vallur 69%, NTPL 41%,
+NNTPS 70%, NLC TPS-II Stage I 39% and Stage II 45%, TPS-I and TPS-II
+Expansion 49%. Tamil Nadu's peak hourly withdrawal from each station is close
+to the share times the rating (Vallur 1,036 MW drawn against 1,040 MW).
+Sizing the units at the rating less the other states' peak schedule, as
+before, left them 25% short of Tamil Nadu's actual share (NTPL: 188 MW
+against an average withdrawal of 242 MW).
+
+Other states' shares are fixed generators with their observed hourly
+schedules ([Exports from named Tamil Nadu plants](../05-imports-and-exports.md#exports-from-named-tamil-nadu-plants)).
+Other states also take Tamil Nadu's undrawn share (unrequisitioned surplus),
+so at Vallur, NTPL, NNTPS and TPS-I Expansion the export peak plus Tamil
+Nadu's share exceeds the rating (by 707 MW in total); at the NLC TPS-II
+stations it falls short (by 249 MW). `capacity_overlap_mw` in
+`model/rea_plant_export_reservation_audit.csv` records the difference, and the
+reported installed capacity removes it. OPG and Tulsyan keep the rating less
+the export peak.
+
+## Marginal costs
+
+`data/model_inputs/coal_operating_costs.csv` gives every coal component,
+including the export reservations, a station energy charge (fuel and secondary
+oil, no fixed charge) and, for committable units, the physical unit rating.
+Each row matches components by a regular expression (`component_regex`); the
+build fails if a coal component matches no row or more than one. Only sources
+dated 2024 or later are used.
+
+| Station | INR/MWh | Basis | Source |
+|---|---:|---|---|
+| NLC New Neyveli TPS (NNTPS) | 2,753–3,154 (mean 2,921) | FY2025-26 actual, monthly | APSPDCL |
+| NLC TPS-I Expansion | 2,905–3,344 (mean 3,067) | FY2025-26 actual, monthly | APSPDCL |
+| NLC TPS-II Expansion | 3,142–3,579 (mean 3,301) | FY2025-26 actual, monthly | APSPDCL |
+| NLC TPS-II Stage I / Stage II | 3,220–3,534 (mean 3,309) | FY2025-26 actual, monthly | APSPDCL |
+| NTECL Vallur | 4,079 (Apr) to 2,873 (Mar), mean 3,496 | FY2025-26 actual, monthly | APSPDCL |
+| North Chennai TPS-I | 3,590 | FY2023-24 actual | TNERC |
+| Tuticorin TPS | 3,800 | FY2023-24 actual | TNERC |
+| NTPL Tuticorin | 3,718–4,630 (mean 4,096) | FY2025-26 actual, monthly | APSPDCL |
+| North Chennai TPS-II | 4,110 | FY2023-24 actual | TNERC |
+| North Chennai TPS-III | 4,110 | proxy: Stage II | TNERC |
+| SEPC Tuticorin | 4,280 | FY2023-24 actual | TNERC |
+| ITPCL, Coastal Energen, Tuticorin private TPP, OPG, TCP, Tulsyan | 4,280 | proxy: SEPC | TNERC |
+| TAQA Neyveli (ST-CMS) | 4,590 | FY2023-24 actual | TNERC |
+| Mettur TPS-I | 5,400 | FY2023-24 actual | TNERC |
+| Mettur TPS-II | 6,190 | FY2023-24 actual | TNERC |
+
+The central stations (NLC, NTPL, Vallur) have one charge per month, from
+`data/model_inputs/central_coal_energy_charges_FY2025_26.csv`
+(`scripts/data_preparation/prepare_central_coal_energy_charges.py`; see
+`data/source/apspdcl_fppca_fy2025_26/README.md`). The build writes them to
+`model/generators-marginal_cost.csv`, and their static `marginal_cost` is the
+annual mean. The NLC stations' charges step up by about INR 300/MWh from
+January 2026, and Vallur's fall steadily through the year.
+
+Sources:
+
+- TNERC: *Approval of True Up of TNPDCL (formerly TANGEDCO) for FY 2023-24*,
+  order of 30 April 2025 (M.P. No. 18 of 2025). State stations from Table
+  2-42 (energy charge approved after true-up); SEPC and TAQA from the
+  power-purchase cost table (variable cost per unit).
+  https://www.tnerc.tn.gov.in/Orders/files/TO-MP%20No%201300420251931.pdf
+  (archived copy:
+  http://web.archive.org/web/20250505210653/http://www.tnerc.tn.gov.in/Orders/files/TO-MP%20No%201300420251931.pdf)
+- APSPDCL: *FPPCA application for FY 2025-26* (true-up of fuel and power
+  purchase cost adjustment), Annexure-1, monthly actual energy and variable
+  cost per station. Andhra Pradesh buys from the same central stations as
+  Tamil Nadu, and a station's energy charge rate is the same for every
+  beneficiary.
+  https://apspdcl.in/files/regulatory/True-up%20of%20FPPCA%20application%20for%20FY%202025-26.rar
+- JERC (Goa and UTs): Electricity Department of Puducherry tariff order of
+  24 September 2025 (Petition 139/2025), Table 5-14, "Variable rate
+  (FY 2025-26)". These approved rates were used for the central stations
+  before the FY2025-26 actuals were added; they were about 600 and
+  250 INR/MWh above the actual annual means for Vallur and NTPL.
+  https://electricity.py.gov.in/sites/default/files/Tariff%20Order%202025-25-to-FY-2029-30.pdf
+
+## Flexibility
+
+Committable coal units use the values of CEA's *Indian Technology Catalogue –
+Generation and Storage of Electricity* (January 2022), data sheets 01a
+(subcritical, 210–600 MW) and 01b (supercritical, 660–800 MW), which give the
+same values for both:
+
+| Parameter | Model | Catalogue (2020) | Other evidence |
+|---|---|---|---|
+| Minimum stable load | 55% of rating | 55% (range 50–75%); the normative central-station technical minimum of the grid code | Central-sector stations back down to about 55% of declared capacity in solar hours; NTPC considers operation below 55% not feasible today (CEA wear-and-tear report, Aug 2026). CEA's Flexible Operation Regulations 2023 set a 40% target under a phasing plan |
+| Ramp up / down | 0.6 of rating per hour | 1% of full load per minute | The 2023 regulations require 3%/min at 70–100% load and 2%/min at 55–70% |
+| Minimum up time | 6 h | 6 h | — |
+| Minimum down time | 4 h | 4 h | Tuticorin 5×210 MW and Mettur 4×210 MW two-shift over the solar hours: units stop between 07:20 and 11:45 and restart between 15:31 and 19:14 (CEA, Aug 2026) |
+| Start-up ramp | 0.55 (minimum load in the first hour) | Hot / warm / cold start 2–3 / 3–5 / 5–10 h | The model reaches minimum load faster than a real start |
+
+https://cdnbbsr.s3waas.gov.in/s3716e1b8c6cd17b771da77391355749f3/uploads/2023/10/202310121323054265.pdf
+(pp. 38–41). Until November 2026 the model used 8-hour minimum up and down
+times without a cited source. An 8-hour stop (for example 10:00–18:00) still
+covers the solar trough, but it ruled out the shorter stops seen at
+Tuticorin and Mettur, which last from about 4 to 12 hours.
+
+Sensitivity (relaxed unit commitment, `selected_weeks` mode with the weeks of
+7 Apr, 7 Jul, 13 Oct 2025 and 16 Feb 2026, outages on, November 2026):
+moving from 8 h / 8 h to 6 h / 4 h changed the mean Tamil Nadu price by at
+most 0.5% in any week (the April week was identical), weekly coal energy by
+less than 0.1%, and coal start-ups by less than 1 per week. With continuous
+(relaxed) commitment, a unit can be partly committed, which largely bypasses
+the minimum up/down constraints. The same weeks with full (binary) unit
+commitment (each week solved at the root node within the 1% gap, about
+1 minute per week) changed weekly coal energy by at most 0.2% and variable
+cost by at most 0.3%. Start-ups changed by −5 to +4 per week and midday
+coal output by −2% to +1%, with no consistent direction. Both settings
+already let units stop over the midday trough (24 unit-days in the February
+week with 8 h, 21 with 4 h). The minimum up/down times therefore do not
+explain the gap between the model's flat midday price and the exchange
+price, which comes from the fixed interstate schedule.
+
+## Start-up and shut-down costs
+
+The anchor is the Central Electricity Authority's *Report of the Committee
+on Wear & Tear, O&M and Plant Lifespan Implications due to flexible
+operation* (August 2026). CEA and BHEL analysed two-shift operation of the
+5×210 MW Tuticorin TPS and found shutdown and start-up costs of
+29.42 paise/kWh and increased O&M of 16.68 paise/kWh, charged on a two-shift
+day of 16 generating hours that contains one stop–start cycle. That is
+INR 7,376 per MW of unit capacity per cycle (`COAL_CYCLE_COST_PER_MW` in
+`scripts/build_unit_level_model.py`); retrofit capital cost is a fixed cost
+and is excluded.
+https://cea.nic.in/whats-new/file?path=/home/cea_website/reports/general/en/18082026_Wear_and_Tear_Report_Final_ry_merged___with_Appendix_2.pdf&mode=view
+
+Larger units need less start-up oil per MW, so the per-MW cost is scaled by
+unit size with CEA's *Recommendations on Operational norms of secondary fuel
+oil consumption* to CERC (13 January 2025), which give oil per hot start of
+20, 30, 45 and 60 kl for the 210 MW, 500 MW, 660 MW and 800 MW series.
+https://cercind.gov.in/2024/draft_reg/Recommendations-of-CEA-130125.pdf
+Each unit is assigned a series from its physical rating (below 300 MW: 210;
+300–650 MW: 500; 650–750 MW: 660; 750 MW and above: 800) and its cost per MW
+is INR 7,376 times the series' oil per start per MW divided by the 210 MW
+series' value:
+
+| Series | Units in the model | Cycle cost (INR/MW) |
+|---|---|---:|
+| 210 MW | all units below 300 MW, including 250 MW and the small captive units | 7,376 |
+| 500 MW | 500, 525 and 600 MW units | 4,647 |
+| 800 MW | North Chennai TPS-III | 5,809 |
+
+The physical rating is used, not the Tamil Nadu share in `p_nom`: for
+stations shared with other states it is the Tamil Nadu share plus the export
+reservation (for example Vallur, 656 + 844 MW = 3×500 MW). Each committable
+unit's start-up cost and shut-down cost are each half of `p_nom` × cycle
+cost, because equal start-up and shut-down costs activate PyPSA's tightening
+constraints for linearised unit commitment.
+
+Sensitivity (relaxed unit commitment, rolling week 1, November 2026): halving
+or doubling all start-up and shut-down costs changed weekly coal energy by
+less than 0.1% and the mean Tamil Nadu price by about 1%, but changed
+cycling strongly. Fractional coal start-ups after the first hour were 26.7,
+10.4 and 0.8 at 0.5×, 1× and 2×, almost all at Mettur TPS-I, the most
+expensive coal station. The cycling cost level therefore matters for how
+often the expensive stations two-shift, not for energy or prices.
+
+## Initial commitment state
+
+Committable coal units start the horizon online: `up_time_before` = 168 h,
+`down_time_before` = 0 and `p_init` empty, so there is no ramp reference for
+the first hour and the optimiser chooses the opening dispatch (and pays the
+shut-down cost for any unit it turns off). The build template instead marks
+every thermal unit offline for its minimum down time, which made the whole
+coal fleet cold-start at 00:00 on 1 April. Observed Tamil Nadu coal generation
+on 1 April 2025 was 196.6 MU, about 8.2 GW on average, so the fleet was
+running; unit-level status is not available, so all committable coal units
+start online. This applies to every run mode; in rolling runs, later windows
+take their state from the previous window. In the relaxed rolling week-1 test
+this removed 49 forced start-ups and all 1,134 MWh of unserved energy (caused
+by start-up ramp limits in the opening hours), and the week's peak Tamil Nadu
+price fell from the INR 100,000/MWh unserved-energy cost to INR 6,908/MWh.
+
+## Availability, maintenance and outages
+
+The same `outages` section covers the nuclear units (see
+[Nuclear availability and outages](nuclear-gas-diesel-bio.md#availability-and-outages)) and, with
+`outages.grid`, transmission (see [Transmission outages](../04-transmission-grid.md#transmission-outages-optional)).
+
+By default every coal unit has a static `p_max_pu` of 0.85: the "85%
+availability" of CEA's *Report on Resource Adequacy Plan (Generation) for
+Tamil Nadu* (April 2026), which equals CERC's normative annual plant
+availability factor. That factor is defined on declared capacity net of
+auxiliary consumption and already includes planned, forced and partial
+outages (CERC Tariff Regulations 2024, Reg. 3(59)), so it must not be
+combined with explicit outages.
+
+The `outages` section of a run config (`outages.enabled: true`, off by
+default; `scripts/generator_outages.py`) instead sets the hourly `p_max_pu` of
+the 49 committable units to
+
+    base availability × capability × (1 − share of the hour the unit is out)
+
+or, for the seven central stations, to their declared capacity. Days before
+commissioning, commercial unavailability (no fuel supply agreement, no PPA)
+and units out all year always apply; reserve shutdowns never do.
+
+**Base availability.** `base_availability: net_of_auxiliary` (the default)
+uses 1 − auxiliary consumption, so the model dispatches net (ex-bus) coal
+output. Tamil Nadu demand is on that basis: CEA's *Load Generation Balance
+Report 2025-26* (§4.2.4, §5.2.2) compares each state's energy requirement and
+peak demand with net availability, i.e. gross generation minus normative
+auxiliary consumption. The FY2025-26 energy balance agrees: demand
+(131.38 TWh) plus exports (23.51) minus imports (27.77) needs 127.12 TWh from
+in-state plants, 5.09 TWh less than their observed generation (132.21 TWh),
+about the auxiliary consumption of the coal and nuclear fleet. The observed
+generation is gross: CEA's daily generation report, the source of the NITI
+series, states "Actual generation is gross generation". `gross` uses 1.0 and
+`model` keeps the network's 0.85.
+
+Auxiliary consumption (% of gross generation) per unit is in
+`data/model_inputs/coal_auxiliary_consumption.csv`
+(`scripts/prepare_coal_outages.py`), capacity-weighted 7.9%:
+
+| Basis | Units | Values |
+|---|---:|---|
+| CEA actual 2017-18 (NITI export, `data/source/NITI dashboard/auxiliary consumption Tamil Nadu`) | 36 | Vallur 6.46, Mettur-II 6.79, Muthiara 7.07, ITPCL 7.51, NLC TPS-I Exp 7.70, NCTPS-I 7.97, Tuticorin TPS 8.28, NTPL 8.59, Mettur-I 8.64, NLC TPS-II 9.25, TAQA 9.78, Tuticorin (P) 12.36, NLC TPS-II Exp 12.61 |
+| TNERC approved FY2025-26 (Order 07 of 2022, Table 4-41) | 3 | NCTPS-II and III 7.00 |
+| CERC 2024 norm, Reg. 70(E) | 3 | NNTPS 6.75 (500 MW with steam-driven feed pumps 5.25 + 1.5 for lignite CFBC), SEPC 5.25 |
+| Assumption | 7 | OPG, TCP, Tulsyan 10.0 (no CERC norm below 200 MW) |
+
+The feed-pump drive of NNTPS and SEPC is assumed; with electric pumps the
+norms would be 9.5% and 8.0%. CEA's 2017-18 value for NCTPS-I (7.97%) is below
+TNERC's approved 8.5% and its 2016-21 actuals (9.05–10.40%).
+
+**Capability (partial deratings).** The outage record lists only whole units
+out; a running unit that cannot reach full load (mill problems, wet or poor
+coal, condenser vacuum, tube leaks) leaves no trace in it. With
+`partial_derating: demonstrated` (the default) each unit is capped at its best
+whole day of FY2025-26 on days without any recorded outage, as a share of its
+rating (daily gross energy from
+`data/model_inputs/niti_dashboard_tamil_nadu_generation_FY2025_26.csv` ÷
+(rating × 24 h)); `data/model_inputs/coal_unit_capability_FY2025_26.csv`
+lists it with the median and 95th-percentile day. The cap applies to 33 of
+the 49 units and removes 1,308 MW of their 15,032 MW rating. The lowest are
+Neyveli TPS-II Expansion unit 2 (0.745), North Chennai units 6 (0.754, from
+40 days after commissioning), 4 (0.760), 2 (0.810) and 5 (0.828), and Mettur
+unit 5 (0.847). Units with fewer than 20 days without outage (those out all
+year, Tulsyan) and units whose best day reaches the rating are not capped.
+Every capped unit can still run at its 55% minimum stable output. A daily
+average is a lower bound on what a unit can do in an hour, because units are
+backed down at night and in solar hours, so the cap errs on the low side and
+partly reflects dispatch rather than derating. SRPC's 15-minute declared
+capacity would separate the two for the central stations. `none` leaves units
+at their full rating.
+
+**Outage record.** `data/model_inputs/coal_unit_outages_FY2025_26.csv` holds one
+row per unit and day out in FY2025-26, with the share of the day, from the NITI
+Dashboard's unit outage exports (`data/source/NITI dashboard/unit outages Tamil
+Nadu`), which compile CEA's daily outage reports. Units are matched by plant name
+and unit number; all 47 reported coal units match a model unit with the same
+capacity (Tulsyan NEC is not reported). Kinds and FY2025-26 totals:
+
+| Kind | Reasons | Unit-days | Imposed |
+|---|---|---:|---|
+| `planned` | annual, boiler, capital and other planned maintenance | 1,244 | `planned: actual` |
+| `forced` | technical, raw water, grid, fuel shortage | 2,767 | `forced: actual` |
+| `commercial` | no fuel supply agreement, no PPA | 728 | always |
+| `commissioning` | days before the commissioning date (NCTPS-III 24 Jan 2026, Tulsyan 1 Mar 2026) | 966 | always |
+| `reserve_shutdown` | reserve shutdown, low schedule, no demand | 845 | never (unit commitment decides) |
+
+Units out on at least 99% of the days are out of service for the whole run:
+Tuticorin TPS units 1–2 (cable-gallery fire on 15 March 2025), Tuticorin (P)
+TPP units 1–2 (no fuel supply agreement since 2016) and TCP (planned
+maintenance since 2021), 783.5 MW. A day's share is placed in hours at the
+start of the day when the unit was out the day before, at the end when it is
+out the day after, otherwise in the middle. Units out in the first hour of the
+year start offline instead of being shut down in it.
+
+**Planned maintenance.** `planned: actual` replays the record.
+`planned: optimise` uses PyPSA's maintenance scheduling (generators with
+`maintainable=True`, `maintenance_duration`, `maintenance_events`): each unit
+takes its FY2025-26 maintenance duration (whole days, one event) at dates chosen
+by a MILP. A maintenance event must fit inside one optimisation horizon, so the
+schedule is solved once over the whole year at daily resolution without unit
+commitment, with the units' commissioning, commercial and out-of-service
+unavailability, and is then fixed as hourly availability in every run mode.
+Among dates of similar cost, a small cost (INR 100 per MW out per hour at the
+year's highest daily residual load, scaled by the day's residual load) prefers
+days of low demand net of wind and solar. On `model/` it schedules 891
+unit-days for 26 units in about 20 s. Average capacity on maintenance by month
+(MW, Tamil Nadu share):
+
+| Month | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec | Jan | Feb | Mar |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Actual FY2025-26 | 204 | 98 | 605 | 1,210 | 1,133 | 1,043 | 823 | 679 | 1,706 | 1,141 | 131 | 64 |
+| Optimised | 0 | 191 | 363 | 0 | 0 | 0 | 0 | 492 | 1,980 | 3,248 | 1,182 | 772 |
+
+The optimiser moves maintenance to December–March, the lowest-demand months,
+whereas the utilities took most of it during the south-west monsoon (June to
+October). `scripts/schedule_maintenance.py` writes a schedule for runs to share
+(`outages.maintenance_schedule`); the Snakemake workflow does this once per
+scenario on the base network without the scenario's technologies, so scenarios
+with the same outage settings get the same dates.
+
+**Forced outages.** `forced: actual` replays the record. `forced: sampled`
+draws outages at random with a fixed `seed`: each unit alternates between
+available spells, exponentially distributed with its size class's mean time
+between outages, and outages whose durations are resampled from the class's
+observed outages. Each unit has its own random stream, so scenarios with the
+same seed get the same outages. Parameters from the FY2025-26 record (exposure
+excludes planned, commercial and pre-commissioning time; out-of-service units
+excluded):
+
+| Unit size | Units | Forced-outage rate | Outages per unit-year | Mean duration (h) | Median duration (h) |
+|---|---:|---:|---:|---:|---:|
+| below 200 MW | 8 | 3.3% | 2.9 | 101 | 47 |
+| 200–400 MW | 22 | 18.4% | 12.6 | 128 | 40 |
+| 400 MW and above | 16 | 11.7% | 10.5 | 97 | 46 |
+
+Outages per unit-year are per year of exposure. CEA's last station review
+(*Review of Performance of Thermal Power Stations 2017-18*) counted 6,026
+forced outages on 626 units, 9.6 per unit and year, including reserve
+shutdowns. NERC GADS (Generating Unit Statistical Brochure 3, 2021–2025)
+reports weighted forced-outage rates of 6.4–15.0% by size class for US coal
+units, 8.0% overall.
+
+**Central stations: declared capacity.** For the seven central stations,
+`central_availability: declared` (the default) uses the capacity they
+declared to the Southern Regional Load Dispatch Centre for every 15-minute
+block, from the SRPC Regional Energy Accounts (`commercial_on_off_dc_isgs.csv`
+in each month's archive). Declared capacity is ex-bus and covers whole-unit
+outages, partial deratings and fuel; CERC pays the stations' capacity charge on
+it. On-bar (units running) and off-bar (available units shut down)
+declarations are added, so reserve shutdowns still count as available.
+`scripts/prepare_declared_capacity.py` reads the twelve archives
+(`data/source/REA data`, not in Git) and writes the hourly means to
+`data/model_inputs/central_station_declared_capacity_FY2025_26.csv` and the
+station units to `central_station_units.csv`:
+
+| Station (REA code) | Units | Rating (MW) | Mean declared (MW) | Share |
+|---|---:|---:|---:|---:|
+| NTECL Vallur (`vallur`) | 3 × 500 | 1,500 | 1,250 | 0.83 |
+| NTPL Tuticorin (`ntpl`) | 2 × 500 | 1,000 | 851 | 0.85 |
+| NLC NNTPS (`nntpp`) | 2 × 500 | 1,000 | 625 | 0.63 |
+| NLC TPS-I Expansion (`nlcexp`) | 2 × 210 | 420 | 244 | 0.58 |
+| NLC TPS-II Stage I (`nlc21`) | 3 × 210 | 630 | 269 | 0.43 |
+| NLC TPS-II Stage II (`nlc22`) | 4 × 210 | 840 | 343 | 0.41 |
+| NLC TPS-II Expansion (`nlc2exp`) | 2 × 250 | 500 | 201 | 0.40 |
+
+The Tamil Nadu units are then available at their entitlement share times the
+station's declared capacity, hour by hour, which is Tamil Nadu's entitlement.
+The outage record follows declared capacity closely in time (hourly
+correlation 0.85–0.97), but the record alone overstates the NLC stations and
+NNTPS by 21–58%, while the capability cap understates Vallur and NTPL by
+9–14%.
+
+With `planned: actual` and `forced: actual` declared capacity replaces the
+record and the capability cap of these 18 units hour by hour. Each hour a
+station's capacity is spread evenly over the number of its identical units
+that gives the most usable capacity, each at or below its rating and at or
+above its minimum load, preferring fewer units (942 MW at Vallur is two units
+at 471 MW); units the record shows available are used first. This keeps 98.7%
+of the declared capacity; the rest is hours when a station declared less than
+one unit's minimum load. In the other modes each station gets one factor in
+place of the capability cap, its declared capacity over the capacity the
+record leaves available (Vallur 1.00, NTPL 1.03, NNTPS 0.83, NLC TPS-I
+Expansion 0.78, TPS-II Expansion 0.77, TPS-II Stage I 0.65, Stage II 0.63), and
+maintenance and forced outages come from those modes. `central_availability:
+record` treats the stations like the other units.
+
+**Resolution.** `resolution: hourly` (the default) keeps the hourly
+availability. `monthly` and `annual` replace each unit's availability by its
+mean over the month or the year, for a less restricted run without outage
+timing. A unit available on average a share of its best hour then acts as a
+smaller unit: its minimum load (`p_min_pu`) is scaled by the same share, so it
+can still run. Means are taken over the hours after commissioning, and the
+commissioning dates stay exact. Means are preserved, so the available energy
+is the same as hourly.
+
+**Coal dispatch is net, observed generation gross.** With `net_of_auxiliary`,
+every coal generator carries an `auxiliary_consumption` share (the export
+reservations take their station's capacity-weighted value, from
+`model/coal_operating_cost_audit.csv`), and the comparisons with observed
+generation add the auxiliary consumption back: the runner's daily table has a
+`coal_own_use` column (GWh) that the runner's and the report's comparisons
+add to coal, and the report's generation tables show it as `own_use_gwh`. All
+other results (dispatch, energy balance, costs) stay net.
+
+Each run with outages writes `coal_unit_availability.csv` (per unit:
+availability source, auxiliary consumption, capability or station factor, base
+availability, hours out by kind, mean availability), and
+`forced_outage_parameters.csv` or `maintenance_schedule.csv` when used.
+
+![Coal and lignite by month: available capacity, model and observed generation](../figures/coal_monthly.png)
+
+*The coal fleet in the [reference run](../08-results.md#the-reference-run)
+(relaxed unit commitment, outages on): monthly mean of the capacity available
+after outages, of model generation and of observed generation. The model
+follows the observed output until October. From November it runs coal less:
+model wind is higher than observed in the winter months
+([Wind](wind.md#validation-against-metered-plant-output)), and March demand
+is about 2 TWh too low ([Demand](../02-areas-and-demand.md#demand)).*
+
+## Limitations
+
+- State and private stations use FY2023-24 energy charges; the only FY2025-26
+  projection for them is TNERC's 2022 tariff order, which is older than the
+  2024 cut-off. These values are probably too high for FY2025-26: imported
+  coal prices fell about 23% from FY2023-24 to FY2025-26 (World Bank
+  commodity prices), and Vallur's actual charge fell from 4,079 to
+  2,873 INR/MWh within FY2025-26. A search in November 2026 found no
+  station-wise FY2024-25 or FY2025-26 charges (no TNERC true-up for those
+  years, and the SLDC merit-order lists were not reachable).
+- Mettur is dispatched on cost and runs far less than observed. CEA's
+  generation reports give a FY2025-26 PLF of 65.5% for Mettur-I and 52.2%
+  for Mettur-II (51–68% in FY2024-25), about 85% of the units' modelled
+  availability, although their charges (5,400 and 6,190 INR/MWh) exceed the
+  IEX Tamil Nadu area price in 83% and 85% of FY2025-26 hours. No must-run
+  or grid-support order was found. Over four test weeks with fixed
+  interstate flows, Mettur is 96% below its observed generation and accounts
+  for about 90% of the model's coal shortfall.
+  (CEA monthly generation report, March 2026, sub-report 16:
+  https://npp.gov.in/public-reports/cea/monthly/generation/18_col_act/2026/MAR/18_col_act-16_2026-MAR.pdf)
+- No 2024+ energy charge was found for North Chennai TPS-III, ITPCL,
+  Coastal Energen, OPG, TCP, Tulsyan or the Tuticorin private TPP. These use
+  the proxies in the table (25% of committable coal capacity is on the SEPC
+  proxy, 7% on the Stage II proxy).
+- TNERC's FY2023-24 power-purchase costs for the NLC lignite stations are
+  INR 0.6–1.3/kWh higher than JERC's FY2024-25 figures, probably because they
+  include arrears. The APSPDCL monthly bills show the same effect: months
+  with arrears or credits are replaced by the next month's charge.
+- The start-up cost anchor is one plant (old state-owned 210 MW units) in hot
+  two-shift operation (units offline roughly 4–12 hours over the solar
+  period). Warm or cold starts use more oil (CEA 2025: 40 and 60 kl for a
+  210 MW unit, against 20 kl hot), so restarts after long outages are likely
+  under-costed. The catalogue's start-up costs (INR 25,000 / 30,000 /
+  52,000 per MW for hot / warm / cold starts, from CEA's 2019 flexibility
+  study; labelled "cr./MW" in the sheet) are three to seven times higher than
+  this cycle cost.
+- Lignite units (about 19% of committable coal capacity) and imported-coal
+  units are scaled like domestic-coal units; CEA's 2025 analysis reports
+  higher oil use per start at NLC. CEA does not break the Tuticorin figure
+  into oil, coal, auxiliary power and maintenance.
+- Partial deratings are measured for the central stations (declared
+  capacity) and approximated for the other units by each unit's best day
+  without outage, constant over the year; the record itself has only
+  whole-unit outages.
+- Outages are known in advance within each solve (perfect foresight), as for
+  all other inputs.
+- Auxiliary consumption is normative or from 2017-18, and constant over the
+  year; part-load running raises it in reality.
+- Daily, monthly, peak and selected-week runs start each solve with the
+  units online, as without outages; a unit out in a solve's first hour is shut
+  down in it.

@@ -35,6 +35,9 @@ OUTPUT_DIR = ROOT / "model"
 AREA_FILE = SOURCE_DIR / "Balancing_areas.txt"
 GRID_WORKBOOK = SOURCE_DIR / "TN_9BA_with_interconnectors_pypsa_FY2025-26.xlsx"
 DEMAND_WORKBOOK = SOURCE_DIR / "tamil_nadu_balancing_area_demand.xlsx"
+# Consumption per area from TNPDCL's FY2024-25 BEE energy audit
+# (scripts/data_preparation/prepare_tnpdcl_circle_consumption.py).
+AREA_CONSUMPTION_FILE = SOURCE_DIR / "tnpdcl_area_consumption_FY2024_25.csv"
 PROFILE_INPUT = SOURCE_DIR / "renewable_profiles.csv"
 # Solar availability is calibrated so that the potential of the capacity
 # installed through FY2025-26 (scripts/solar_capacity_trajectory.py) equals
@@ -58,7 +61,7 @@ CENTRAL_STATION_ENTITLEMENT_FILE = SOURCE_DIR / "central_station_tn_entitlement_
 CENTRAL_STATION_UNITS_FILE = SOURCE_DIR / "central_station_units.csv"
 TN_EXPORT_CAPACITY_FILE = SOURCE_DIR / "tn_export_capacity_allocations.csv"
 # Station energy charges and physical unit sizes for every coal component
-# (sources in docs/model-description.md).
+# (sources in docs/technologies/coal-and-lignite.md).
 COAL_OPERATING_COST_FILE = SOURCE_DIR / "coal_operating_costs.csv"
 PLANT_OPERATING_COST_FILE = SOURCE_DIR / "plant_operating_costs.csv"
 CENTRAL_COAL_MONTHLY_CHARGE_FILE = SOURCE_DIR / "central_coal_energy_charges_FY2025_26.csv"
@@ -368,6 +371,19 @@ def read_demand_shares() -> pd.DataFrame:
     peak.columns = ["balancing_area", "source_peak_gw", "peak_share", "scaled_peak_gw", "scaled_peak_mw"]
     result = energy.merge(peak, on="balancing_area", validate="one_to_one")
     result["balancing_area"] = result["balancing_area"].astype(str).str.strip()
+    # The projection's shares are kept for reference; the model uses each
+    # area's share of metered consumption in FY2024-25 for both energy and
+    # peak, so every area load is that share of the statewide series.
+    result = result.rename(
+        columns={"energy_share": "projection_energy_share", "peak_share": "projection_peak_share"}
+    )
+    consumption = pd.read_csv(AREA_CONSUMPTION_FILE)[["balancing_area", "consumption_mu", "consumption_share"]]
+    result = result.merge(consumption, on="balancing_area", how="outer", validate="one_to_one", indicator=True)
+    if not result["_merge"].eq("both").all():
+        raise ValueError("Area consumption and the demand workbook name different balancing areas")
+    result = result.drop(columns="_merge")
+    result["energy_share"] = result["consumption_share"]
+    result["peak_share"] = result["consumption_share"]
     if not np.isclose(result["energy_share"].sum(), 1.0):
         raise ValueError("Demand energy shares do not sum to one")
     if not np.isclose(result["peak_share"].sum(), 1.0):
