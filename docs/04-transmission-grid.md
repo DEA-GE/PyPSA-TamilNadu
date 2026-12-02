@@ -151,6 +151,181 @@ network is still one bus. For example, the load behind Kalivandapattu can use
 any of Chennai South's four substations. `interstate.drawal_limit` imposes the
 declared total.
 
+**Transformer loading against SRLDC's record.** SRLDC's quarterly reports
+(section "ICT constraints") give, for each substation whose transformers
+were loaded beyond N-1, the share of the time in each month that N-1 was
+violated (`data/source/srldc_quarterly_reports_fy2025_26`, from
+`scripts/data_preparation/prepare_srldc_ict_constraints.py`).
+`scripts/compare_ict_n_minus_1.py <run>` sets these against the model's share
+of hours at each area's N-1 limit. For the full-year unit-commitment run of
+26 November 2026 (`B_nuclear_grid_full_uc`):
+
+| % of time | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec | Jan | Feb | Mar |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| NNTPS ICTs, N-1 violated (SRLDC) | 77 | 35 | 31 | 50 | 4 | 18 | 6 | 12 | 14 | 16 | 29 | 52 |
+| NLC TS-II ICTs, N-1 violated (SRLDC) | 43 | 41 | 4 | 37 | 21 | 2 | 4 | 1 | 0 | 0 | 4 | 2 |
+| Villupuram transformers at the N-1 limit (model) | 99 | 86 | 77 | 93 | 79 | 79 | 61 | 65 | 46 | 44 | 69 | 35 |
+
+- **Villupuram** (NNTPS and NLC TS-II, 1,500 MVA) is the only area where the
+  model reaches the limit. The real grid runs both substations beyond N-1
+  for long periods, so the model's demand on these transformers is real. But
+  where the real grid loads them above the N-1 limit, the model cannot. It
+  then has to redispatch or shed load, the likely source of its unserved
+  energy at Villupuram (not yet tested with a run).
+- **Elsewhere** SRLDC records violations at Udumalpet (Coimbatore, up to 12%
+  in February–March), Salem (Erode, 23% in May), Kalivandapattu (Chennai
+  South, 13% in July), Arasur, Pugalur and a few 1% months. The model loads
+  these areas' transformers to 15–76% of their limit on average and never
+  reaches it: each area pools several substations, so one substation's
+  overload is spread over the area.
+
+`grid.transformer_n_minus_1_exempt` (default empty) lists substations whose
+units all count, for substations operated beyond N-1. `[NNTPP, NLC STG2]`
+raises Villupuram's limit from 750 to 1,500 MVA. The record shows the real
+loading above 750 MVA a large part of the time but does not give how far
+above, so the full rating is an upper bound.
+
+## Transmission outages (optional)
+
+`outages.grid` (with `outages.enabled: true`) takes transmission elements out
+of service hour by hour, in `scripts/grid_outages.py`. It is off by default
+(`none`).
+
+**Data:** two sources.
+- **SRLDC's monthly System Operation Reports** (*SR Monthly Grid Report*,
+  April 2025–March 2026, downloaded by the user on 27 November 2026). Their
+  tables "Major Transmission Element Outages (Lines & ICTs)", planned and
+  forced, list every outage of the month in the Southern Region, for every
+  owner (POWERGRID, TANTRANSCO, the other state utilities, generators), with
+  the outage and revival time and the reason.
+  - **Parsing:** `scripts/data_preparation/prepare_srldc_outages.py` (pypdf
+    layout mode) gives 10,830 outages: 6,533 planned, 3,039 forced and 1,258
+    switch-offs for voltage or power regulation (left out, as below).
+  - **Outages across a month end** are listed in the month they began
+    without a revival, and again in the month of their revival. The rows are
+    combined per element and start. Outages begun before April 2025 appear in
+    the month of their revival.
+  - **No revival reported:** 98 outages. One that is never listed again
+    ends at the end of the last month that lists it (it would otherwise be
+    listed again with its revival), or at the element's next outage if that
+    is earlier. Outages begun in March 2026 stay out to the end of the year.
+  - The April 2025 and March 2026 reports are shorter than the others (51
+    TANTRANSCO rows in March against 90–130 in other months).
+- **POWERGRID's monthly outage statements for Southern Region-II**, filed with
+  CERC (*Standard of Performance*, `apps.powergrid.in/cerc/docs/sop/`):
+  every outage of POWERGRID's elements in Tamil Nadu, Karnataka, Kerala and
+  Puducherry, April–September 2025 (October–March was not published on 26
+  November 2026), with the outage code.
+  `scripts/data_preparation/prepare_powergrid_outages.py` gives 2,385
+  outages: 325 planned, 176 forced and 1,884 regulation switch-offs.
+- **What counts as an outage:** planned shutdowns for works and trips.
+  Switch-offs ordered by SRLDC for voltage or power regulation are left out.
+  They are the dispatcher's choice at light load, mostly bus reactors and
+  lines opened overnight, not a loss of capability.
+
+**Mapping to the model** (`scripts/data_preparation/prepare_transmission_outages.py`
+→ `data/model_inputs/tn_transmission_outages_FY2025_26.csv`):
+- **Circuits:** matched by both ends and voltage to the grid workbook's
+  circuits, with a table of each source's substation names. Only circuits
+  between areas or to neighbouring states are in the workbook, so outages
+  inside an area (for example Vallur–Alamathy or Kudankulam–TTPS) are left out
+  and listed in `tn_transmission_outages_unmapped_FY2025_26.csv`.
+- **Transformers:** matched to the 400/230 and 400/110 kV units of the ICT
+  inventory by substation, unit number and ratio (POWERGRID's "Karur" is the
+  inventory's Pugalur-PG; SRLDC's "Sungavarachatram" is S V Chathram). A unit
+  number missing from the inventory for that ratio is left unmapped (for
+  example Kamudhi ICT-4 and ICT-5, Kanarpatti ICT-4 and ICT-5). The 765/400 kV
+  units are not modelled.
+- **HVDC poles** (POWERGRID only): a pole is a quarter of Raigarh–Pugalur and
+  half of Pugalur–Thrissur (kept in the record, not applied; see below).
+- **The two sources overlap** on POWERGRID's elements from April to
+  September 2025. There, an SRLDC outage that overlaps a POWERGRID outage of
+  the same model element is the same event and is dropped.
+- **Result:** 906 outages, 547 planned and 359 forced:
+  - 471 on 101 circuits (121 from POWERGRID, 350 from SRLDC);
+  - 411 on transformer units (24 from POWERGRID, 387 from SRLDC);
+  - 24 on the HVDC poles.
+
+TANTRANSCO's transformers make the main difference. With POWERGRID's record
+alone, about 0.1% of any area's transformer capacity was out on average over
+the year. With SRLDC's:
+
+| Area | 400/230 and 400/110 kV MVA | Capacity out, year average |
+|---|---:|---:|
+| Chennai North | 5,435 | 15.6% |
+| Chennai South | 4,835 | 6.3% |
+| Erode | 2,360 | 2.5% |
+| Tirunelveli | 8,550 | 1.9% |
+| Villupuram | 1,500 | 0.8% |
+| Other areas | | 0.2–0.4% |
+
+The long outages are Korattur ICT-1 to ICT-4 (opened at Korattur for a DC
+supply problem, 5 September 2025–3 March 2026), Kayathar ICT-3 (Buchholz
+trip, June–October), Sriperumbudur ICT-2 (replacement, December 2024–May
+2025), ICT-3 and ICT-4, S V Chathram ICT-2 (November–February), Manali ICT-4
+(fire, December–January) and Alamathy ICT-1, ICT-2 and ICT-4.
+
+**How an outage acts:**
+- **Corridors and interstate ties:** the group of circuits loses the
+  circuit's share of its capacity for the share of the hour it is out
+  (`s_max_pu` of a line, `p_max_pu` of both directions of a tie).
+- **Transformers** (two-level grid only): the unit is removed and the N-1 rule
+  (`grid.transformer_n_minus_1`) is applied to the units left. A substation
+  with 315, 315 and 500 MVA is secure for 630 MVA; with the 500 MVA unit out,
+  for 315 MVA. Grid-India also revises the transfer capability for planned
+  transformer outages, so the security rule is kept during them.
+- **Interstate ties and HVDC links are not derated.** Their flows are the
+  metered interchange, fixed hour by hour, which already contains the effect
+  of their outages. Derating them too would count the outages twice, and can
+  make an hour infeasible: Raigarh–Pugalur carried up to 5,258 MW in the week
+  of 7 April 2025, more than its capacity with one of four poles out.
+
+**Modes:**
+- `actual`: the record. Planned outages apply unless `outages.planned` is
+  `none`; forced outages when `outages.forced` is `actual`.
+- `optimise`: planned shutdowns for every modelled element, all year:
+  - how many and how long: the recorded planned outages per element and year
+    of the element's kind (`transmission_maintenance_norms_FY2025_26.csv`,
+    outages over 30 days left out as construction works), per modelled
+    element (165 circuits, 130 transformer units): circuits 1.5 a year of 35
+    hours on average, transformers 2.2 a year of 17 hours. With POWERGRID's
+    record alone, per POWERGRID element, they were 2.9 a year of 36 hours and
+    1.2 a year of 13 hours;
+  - when: from 09:00 on the days of lowest daily peak residual load (Tamil
+    Nadu load less wind and solar potential), never two elements of the same
+    corridor, tie, transformer branch or HVDC link on the same day;
+  - the recorded forced outages are added when `outages.forced` is `actual`.
+
+**Effect on the network** (FY2025-26, two-level grid, POWERGRID's record
+alone, before the SRLDC reports were added):
+- `actual`: 19 model components are affected (inter-area lines and
+  transformer branches). The largest cuts are Vallur–Kalivandapattu (both
+  circuits out for about two weeks in July), Tiruvalam–Kalivandapattu (both
+  out 10–24 June) and the Trichy transformers (−25% for 25 hours).
+- `optimise`: 569 outages on 39 components. Each loses about 1% of its
+  capacity on average over the year.
+
+**Full-year test with POWERGRID's record alone** (26 November 2026; full
+unit commitment, two-level grid with N-1 per substation, Grid-India limit,
+coal and nuclear maintenance, interstate plants on metered output with the
+seasonal wind factors): `outages.grid: actual` against `none` changes little.
+It has not yet been repeated with the SRLDC outages.
+
+| | Grid outages off | `actual` |
+|---|---|---|
+| Coal | 51,405 GWh | 51,400 GWh |
+| Diesel | 94 GWh | 103 GWh |
+| Unserved energy (all at Villupuram) | 7.5 GWh, 46 h | 7.4 GWh, 48 h |
+| Transformer branch-hours at the limit | 6,249 | 6,213 |
+| Corridor branch-hours at the limit | 3,185 | 3,176 |
+| Tamil Nadu price, load-weighted mean | 4,824 INR/MWh | 4,857 INR/MWh |
+
+The recorded outages fall on corridors that rarely bind, and the transformer
+outages mostly at substations with spare N-1 capacity. Prices also move
+slightly in October–March, where the record has no outages: rolling windows
+pass their end state on, so the earlier months' changes carry into the later
+ones.
+
 ## Tests
 
 **Dispatch test (25 November 2026).** Four selected weeks, relaxed unit
@@ -262,3 +437,7 @@ shows the flows between areas and the most loaded circuits.
 - The interstate exchange is fixed by default and routed by the REA gateway
   shares, so the corridor declarations other than the state's import limit
   are not imposed.
+- Transmission outages (`outages.grid: actual`) leave out outages inside an
+  area and do not derate the interstate ties and HVDC links. The full-year
+  test used POWERGRID's record alone (April–September 2025) and has not been
+  repeated with the SRLDC outages.

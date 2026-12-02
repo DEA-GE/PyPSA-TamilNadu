@@ -35,7 +35,9 @@ their hourly schedules. Custom solve workflows must use
 `scripts/nuclear_energy_targets.py` to apply the daily targets for their
 selected dates. The NITI plant data are 101 GWh higher in April 2025 and
 417 GWh higher in May 2025 than the daily workbook; the other ten months
-agree.
+agree. With the outages on (`outages.nuclear: record`), the
+daily target is replaced by the units' hourly availability; see
+[Availability and outages](#availability-and-outages).
 
 **Released runs.** With `energy_targets.nuclear: must_run`, each plant's
 availability is scaled to its observed monthly energy and it produces exactly
@@ -57,6 +59,152 @@ only:
 
 Source: JERC, Electricity Department of Puducherry tariff order of
 24 September 2025 (Petition 139/2025), see [Coal](coal-and-lignite.md#marginal-costs).
+
+### Availability and outages
+
+With `outages.enabled: true`, `outages.nuclear: record` (the default) gives
+Tamil Nadu's nuclear units an hourly availability, as the coal units get
+(see [Coal](coal-and-lignite.md#availability-maintenance-and-outages)). `none` keeps the daily
+energy target.
+
+**The availability** is the coal logic without the capability cap:
+
+    base availability x (1 - share of the hour out)
+
+- **Base availability** is 1 - auxiliary consumption (with
+  `base_availability: net_of_auxiliary`). No CEA or NPCIL unit figure was
+  found, and CERC's norms do not cover nuclear stations. The figure is the
+  gross capacity less the reference (net) unit power in the IAEA Power Reactor
+  Information System ([PRIS, India](https://pris.iaea.org/PRIS/CountryStatistics/CountryDetails.aspx?current=IN);
+  the World Nuclear Association reactor database gives the same):
+  - Kudankulam 1-2 (VVER-1000): 1,000 MW gross, 932 MW net, 6.8%;
+  - MAPS 1-2 (PHWR): 220 MW gross, 205 MW net, 6.8%. The units are rated
+    220 MW again since the EMCCR refurbishment.
+  - The values are in `data/model_inputs/nuclear_auxiliary_consumption.csv`.
+- **No security reserve.** The IEGC 2023 exempts nuclear stations from
+  mandatory primary response: "Nuclear generating stations ... shall be exempt
+  from mandatory primary response. They may provide the primary response to
+  the extent possible, considering the safety and security of machines and
+  humans" ([CERC IEGC 2023](https://www.cercind.gov.in/Regulations/180-Regulations.pdf),
+  Regulation 30(10)(h), Table 4, proviso 2).
+- **No capability cap.** The best whole day without outage, the coal
+  module's demonstrated capability, is above the rating for every unit
+  (Kudankulam 1.03, MAPS 2 1.02), so it would not derate them anyway.
+- **Outages** come from the NITI nuclear outage record
+  (`data/model_inputs/nuclear_unit_outages_FY2025_26.csv`, built by
+  `scripts/prepare_coal_outages.py` from the two NITI nuclear exports in
+  `data/source/NITI dashboard/unit outages Tamil Nadu/`). The `planned`,
+  `forced` and `resolution` settings apply as for coal; with `planned: none`
+  and `forced: none` nuclear runs at base availability all year. FY2025-26:
+  - Kudankulam 1: 61 days of maintenance (August-October), 3 days of reserve
+    shutdown (never imposed).
+  - Kudankulam 2: 79 days of maintenance (November-January).
+  - MAPS 2: 78 days of maintenance (September-November), 14 days forced.
+  - MAPS 1: out all year. It has been shut since January 2018, so it is out
+    of service whatever the settings.
+  - A few days carry two rows (maintenance and a forced outage); their
+    shares are added and the day keeps the kind of the larger one.
+- **Exports.** The units are sized at their rating less the largest export
+  scheduled to other states, and the REA export reservations keep their
+  observed hourly schedules. Each hour, Tamil Nadu's units are scaled down so
+  that they and the export schedule stay within the station's net output
+  (rating x base availability x (1 - share out)). This binds at MAPS, where
+  one unit runs and the export comes from it alone, and at Kudankulam when
+  the export schedule is above its rating share.
+
+**Nuclear runs at its availability.** The units' minimum output is set equal
+to their availability (nuclear is must-run), and the observed daily nuclear
+energy target is switched off for the run (`energy_targets.nuclear` becomes
+`free`, logged). Without this the daily target could clash with an hourly
+availability. Kudankulam's cost (4,690 INR/MWh) is above much of the coal, so
+without the must-run the model would back it down.
+
+**Validation.** The SRPC declared capacity of the three stations
+(`data/model_inputs/nuclear_declared_capacity_FY2025_26.csv`, ex-bus, from
+`scripts/prepare_declared_capacity.py`) and the NITI nuclear generation are
+kept for validation only (`scripts/validate_nuclear_availability.py`). With
+planned and forced outages actual:
+
+| Month | Kudankulam 1, model / declared | Kudankulam 2 | MAPS | Generation, model gross (GWh) | NITI monthly (GWh) |
+|---|---|---|---|---|---|
+| Apr 2025 | 0.97 | 0.99 | 1.14 | 1,590 | 1,609 |
+| May | 0.97 | 0.97 | 1.12 | 1,652 | 1,688 |
+| Jun | 0.97 | 0.98 | 1.17 | 1,554 | 1,578 |
+| Jul | 1.00 | 0.97 | 1.11 | 1,651 | 1,667 |
+| Aug | out | 0.97 | 1.12 | 939 | 931 |
+| Sep | out | 0.97 | out | 718 | 732 |
+| Oct | 1.00 | 0.99 | out | 1,302 | 1,289 |
+| Nov | 0.97 | out | 1.21 | 752 | 765 |
+| Dec | 0.97 | out | 1.19 | 908 | 918 |
+| Jan 2026 | 0.98 | 1.02 | 1.19 | 1,312 | 1,312 |
+| Feb | 0.97 | 0.97 | 1.18 | 1,492 | 1,519 |
+| Mar | 0.97 | 0.98 | 1.18 | 1,652 | 1,676 |
+
+- **The year:** 14,465 GWh net against 14,544 GWh declared (-0.5%), and
+  15,520 GWh gross against 15,684 GWh of NITI monthly generation (-1.0%). The
+  NITI daily series behind the energy target sums to 15,144 GWh.
+- **Kudankulam** is 2-3% below its declared capacity: it declares 955-965 MW
+  ex-bus, above the 932 MW net of PRIS.
+- **MAPS** is 11-21% above its declared capacity: it declares 172-184 MW
+  ex-bus for its one running unit, against 205 MW net. Either its auxiliary
+  consumption is higher than PRIS's 6.8% or the unit runs derated. MAPS is
+  1.3 TWh of the year, so this is about 0.2 TWh.
+- **Without planned and forced outages** the units would make 16,811 GWh net
+  (18,038 GWh gross), 15% more than observed.
+- **NITI's daily unit generation swaps MAPS 1 and 2 in late April and May
+  2025.** It shows MAPS 1 generating for 21 days while MAPS 2 is at zero.
+  The outage record and the declared capacity both have MAPS 2 running and
+  MAPS 1 out.
+
+**Five-week test** (relaxed selected weeks, coal outages on): nuclear and coal
+in GWh per week, model net, observed gross (NITI daily):
+
+| Week | Nuclear target (before) | Record, outages actual | Record, no planned/forced | Observed |
+|---|---|---|---|---|
+| 7 April | 380 | 348 | 348 | 380 |
+| 28 April | 209 | 348 | 348 | 209 |
+| 7 July | 379 | 348 | 348 | 325 |
+| 13 October | 342 | 313 | 344 | 342 |
+| 16 February | 380 | 348 | 348 | 380 |
+
+- **A full week of all three running units** is 348 GWh net (373 GWh
+  gross). The observed 209 GWh in the week of 28 April is the known gap in
+  the NITI daily nuclear series in April-June; the outage record, the
+  declared capacity (957 MW per Kudankulam unit) and NITI's monthly figures
+  all have the units running then.
+- **Coal** (gross) is 5,441 GWh against 5,437 GWh with the nuclear target
+  (observed 6,398 GWh). There is no unserved energy in any of the runs.
+- **The interstate headroom** left by the fixed flows under the Grid-India
+  limit falls from 3,772 MW to 2,497 MW, because the must-run nuclear output
+  counts as fixed drawal.
+
+Each run with nuclear outages also writes `nuclear_unit_availability.csv`
+(per unit: auxiliary consumption, base availability, hours out by kind, mean
+availability and available energy).
+
+**Full-year test** (full unit commitment, two-level grid with N-1 per
+substation, Grid-India limit, coal maintenance, interstate plants on metered
+output with the seasonal wind factors), nuclear `record` against the nuclear
+target:
+
+| | Nuclear target | Nuclear `record` |
+|---|---|---|
+| Nuclear (net) | 15,144 GWh | 14,465 GWh (15,520 gross equivalent; NITI 15,684) |
+| Coal | 50,507 GWh | 51,405 GWh |
+| Unserved energy (all at Villupuram) | 5.5 GWh, 35 h | 7.5 GWh, 46 h |
+| Coal start-ups | 1,024 | 1,240 |
+| Villupuram transformers at the limit | 5,919 h | 6,249 h |
+| Tamil Nadu price, load-weighted mean (IEX 3,849) | 4,827 INR/MWh | 4,824 INR/MWh |
+| Price span of the average day (IEX 5,612) | 1,141 INR/MWh | 1,656 INR/MWh |
+| Hours at the 10,000 INR/MWh cap | 209 | 105 |
+
+- **Monthly nuclear** follows the outage record: 1,539 GWh in May against
+  1,271 GWh with the target (NITI daily 507 GWh, the known gap in the daily
+  series), and 5–9% below the target from August to March, which the target
+  took from NITI's gross figures.
+- **Coal makes up the net-basis difference** (+0.9 TWh) and starts more
+  often: nuclear is now must-run at its availability instead of following a
+  daily energy, so coal does more of the balancing.
 
 ## Oil and gas
 

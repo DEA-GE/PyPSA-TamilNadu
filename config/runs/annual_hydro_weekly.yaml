@@ -1,0 +1,14 @@
+# Annual no-UC LP with the CEA hydro station generation as weekly targets
+# (the rolling run's). Writes hydro_water_values.csv (each target's dual:
+# the water value per asset and rolling week) and hydro_asset_daily_generation.csv,
+# the source for rolling runs with energy_targets.hydro: water_value.
+#   python scripts/run_model.py config/runs/annual_hydro_weekly.yaml
+run:
+  name: annual_hydro_weekly
+  mode: annual
+
+formulation:
+  unit_commitment: none
+
+energy_targets:
+  hydro: weekly

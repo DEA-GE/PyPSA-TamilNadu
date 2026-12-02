@@ -224,8 +224,14 @@ month or none, see [Water values](#water-values-optional)). It introduces only
 the weekly inferred source-water allowance needed to serve those totals:
 Upper Bhavani for Kundah, Pykara reservoir for Pykara, Glenmorgan forebay for
 the Pykara-Ultimate residual, and Suruliyar's own reservoir inflow
-(`model/hydro_cascade_inferred_inflow.csv`). These are calibration
-requirements, not measured catchment inflows or plant-level weekly
+(`model/hydro_cascade_inferred_inflow.csv`, weekly totals). The water
+arrives at each day's CEA month rate (the month's energy spread evenly over
+its days), so a month's inflow equals its CEA energy. Until December 2026 it
+arrived uniformly within each rolling week; with monthly targets
+(`energy_targets.hydro: monthly`) a week crossing a month end then received
+water at a blend of the two months' rates while each month's generation was
+fixed, which made the first such window (29 April 2025) infeasible. These are
+calibration requirements, not measured catchment inflows or plant-level weekly
 observations.
 
 The Kundah/Parsons Valley and Pykara/Moyar cascades discharge into
@@ -258,8 +264,8 @@ water reaches only the lower Aliyar dam, through the Contour and Aliyar Feeder
 canals ([IAMWARM Aliyar sub-basin plan](https://iamwarm.gov.in/iamwarm/old/dpr-pdf/Aliyar.pdf)).
 Upper Aliyar has no flow or storage observation, so its natural inflow
 (`upper_aliyar_calibration_inflow`) is estimated from Aliyar's CEA monthly
-generation, 174.31 GWh in FY2025-26, delivered uniformly within each rolling
-week and recorded in `model/hydro_cascade_inferred_inflow.csv`. Pumping
+generation, 174.31 GWh in FY2025-26, delivered at each day's CEA month rate
+and recorded in `model/hydro_cascade_inferred_inflow.csv`. Pumping
 returns the water it takes, so this is the least inflow consistent with the
 observed generation; unobserved spill is not included. The inflow is
 mandatory, and a spill link (`upper_aliyar_spill`, sized to the combined peak
@@ -329,14 +335,17 @@ values taken from an annual LP, in two steps, as PLEXOS's "shadow price"
 decomposition and SDDP-type models hand reservoir hydro from a medium-term to
 a short-term model, and as `cap_transfer` does for gas and bio-power:
 
-1. **Annual LP with monthly targets** (`config/runs/annual_hydro_monthly.yaml`,
-   `hydro: monthly`). Each asset gets one constraint per calendar month: its
+1. **Annual LP with weekly or monthly targets.** `config/runs/annual_hydro_weekly.yaml`
+   (`hydro: weekly`, the recommended source) keeps the rolling run's weekly
+   CEA constraints, so each asset gets one water value per rolling week.
+   `config/runs/annual_hydro_monthly.yaml` (`hydro: monthly`) gives each
+   asset one constraint per calendar month instead: its
    CEA station generation for that month
    (`data/model_inputs/cea_hydro_monthly_generation_FY2025_26.csv`, summed over
    the CEA systems the build assigned to the asset), with the same equality or
-   maximum. The LP chooses when within each month the water is used. The dual
-   of each constraint is the system cost saved by one more MWh of that asset's
-   energy in that month; its negative is the water value, written to
+   maximum. The LP chooses when within each week or month the water is used.
+   The dual of each constraint is the system cost saved by one more MWh of
+   that asset's energy in that period; its negative is the water value, written to
    `hydro_water_values.csv` with the target, the generation and whether the
    constraint binds. Each asset's daily generation goes to
    `hydro_asset_daily_generation.csv`.
@@ -344,7 +353,7 @@ a short-term model, and as `cap_transfer` does for gas and bio-power:
    `hydro: water_value`, `hydro_value_source` pointing at the annual run).
    There is no CEA constraint. Every turbine, run-of-river unit and the
    Suruliyar storage unit of an asset pays the asset's water value for the
-   month as marginal cost (`hydro_water_value_costs.csv`), in the committed
+   week or month as marginal cost (`hydro_water_value_costs.csv`), in the committed
    and the look-ahead days alike, so a window uses water only in hours whose
    price exceeds what the annual LP found the water worth. With
    `hydro_backstop: allocation` (the default) each window is also capped at

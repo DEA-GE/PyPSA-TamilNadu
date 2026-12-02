@@ -78,3 +78,26 @@ def test_committed_charges_match_the_filing():
     pd.testing.assert_series_equal(
         committed["energy_charge_inr_per_mwh"], rebuilt["energy_charge_inr_per_mwh"], check_dtype=False
     )
+
+
+def test_monthly_costs_combine_several_files(tmp_path):
+    ipp = tmp_path / "ipp.csv"
+    pd.DataFrame({"station": ["ITPCL Cuddalore"] * 2, "month": ["2025-04", "2025-05"],
+                  "energy_charge_inr_per_mwh": [4500.0, 3582.0], "basis": ["s11", "ppa"]}).to_csv(ipp, index=False)
+    audit = pd.DataFrame({"name": ["vallur_tpp__unit_01", "itpcl_or_cuddalore_tpp__unit_01"],
+                          "station": ["NTECL Vallur", "ITPCL Cuddalore"]})
+    snapshots = pd.Series(pd.to_datetime(["2025-04-30 23:00", "2025-05-01 00:00"]))
+
+    frame = build.coal_monthly_marginal_costs(audit, snapshots, [charges_file(tmp_path), ipp])
+
+    assert frame["itpcl_or_cuddalore_tpp__unit_01"].tolist() == [4500.0, 3582.0]
+    assert frame["vallur_tpp__unit_01"].tolist() == [4079.0, 3744.0]
+
+
+def test_ipp_static_charge_is_the_mean_of_its_months():
+    ipp = pd.read_csv(build.IPP_COAL_MONTHLY_CHARGE_FILE)
+    costs = pd.read_csv(build.COAL_OPERATING_COST_FILE).drop_duplicates("station").set_index("station")
+    for station, months in ipp.groupby("station"):
+        assert len(months) == 12
+        assert costs.loc[station, "energy_charge_inr_per_mwh"] == pytest.approx(
+            months["energy_charge_inr_per_mwh"].mean(), abs=1.0)

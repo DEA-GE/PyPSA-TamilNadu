@@ -39,8 +39,10 @@ are read only at run time, by the options of the run configuration.
 | July 2026 capacity additions | `data/model_inputs/additional_capacity_2026_07.csv` | `model/additional_capacity_2026_07.csv`, `model/capacity_reconciliation_2026_07.csv` | [Scope](03-generation-fleet.md#installed-capacity) |
 | Statewide hourly demand | `data/build_template/loads-p_set.csv` | Sum of the nine area columns of `model/loads-p_set.csv` | [Demand](02-areas-and-demand.md#demand) |
 | Balancing-area demand | `data/model_inputs/tnpdcl_area_consumption_FY2024_25.csv` (from `data/source/tnpdcl_energy_audit/tnpdcl_circles_FY2024_25.csv`); `tamil_nadu_balancing_area_demand.xlsx` for reference only | `model/loads-p_set.csv`, `model/demand_allocation.csv` | [Demand](02-areas-and-demand.md#demand) |
-| Coal costs and start-up costs | `data/model_inputs/coal_operating_costs.csv`, `central_coal_energy_charges_FY2025_26.csv` | `model/generators.csv`, `model/generators-marginal_cost.csv`, `model/coal_operating_cost_audit.csv` | [Coal](technologies/coal-and-lignite.md#marginal-costs) |
+| Coal costs and start-up costs | `data/source/NITI dashboard/power_purchase/` (state stations, SEPC, TAQA); `data/model_inputs/coal_operating_costs.csv`, `central_coal_energy_charges_FY2025_26.csv`, `ipp_coal_energy_charges_FY2025_26.csv` | `model/generators.csv`, `model/generators-marginal_cost.csv`, `model/coal_operating_cost_audit.csv` | [Coal](technologies/coal-and-lignite.md#marginal-costs) |
 | Coal outages, auxiliary consumption and capability | `data/source/NITI dashboard/unit outages Tamil Nadu`, `auxiliary consumption Tamil Nadu`; `data/model_inputs/coal_unit_outages_FY2025_26.csv`, `coal_auxiliary_consumption.csv`, `coal_unit_capability_FY2025_26.csv` | Run time, `outages.enabled` (`scripts/generator_outages.py`) | [Coal](technologies/coal-and-lignite.md#availability-maintenance-and-outages) |
+| Nuclear outages and auxiliary consumption | `data/source/NITI dashboard/unit outages Tamil Nadu` (nuclear exports); `data/model_inputs/nuclear_unit_outages_FY2025_26.csv`, `nuclear_auxiliary_consumption.csv` | Run time, `outages.nuclear` (`scripts/generator_outages.py`) | [Nuclear](technologies/nuclear-gas-diesel-bio.md#availability-and-outages) |
+| Nuclear declared capacity (validation only) | `data/source/REA data/*.zip` (not in Git); `data/model_inputs/nuclear_declared_capacity_FY2025_26.csv`, `nuclear_station_units.csv` | `scripts/validate_nuclear_availability.py` | [Nuclear](technologies/nuclear-gas-diesel-bio.md#availability-and-outages) |
 | Central coal stations: entitlement and declared capacity | `data/source/REA data/*.zip` (SRPC REA, not in Git); `data/model_inputs/central_station_tn_entitlement_FY2025_26.csv`, `central_station_declared_capacity_FY2025_26.csv`, `central_station_units.csv` | Entitlement shares size the Tamil Nadu units in the build; declared capacity at run time with `outages.central_availability: declared` | [Coal](technologies/coal-and-lignite.md#central-stations-and-export-reservations) |
 | Oil and gas, nuclear, bio-power and diesel costs | `data/model_inputs/plant_operating_costs.csv` | `model/generators.csv`, `model/plant_operating_cost_audit.csv` | [Oil and gas](technologies/nuclear-gas-diesel-bio.md#oil-and-gas) |
 | Observed generation and energy targets | Daily generation workbook; `data/model_inputs/niti_dashboard_annual_generation_FY2025_26.csv`, `niti_dashboard_tamil_nadu_generation_FY2025_26.csv`, `tamil_nadu_bio_power_monthly_generation_FY2025_26.csv`, `tamil_nadu_small_hydro_monthly_generation_FY2025_26.csv` | `model/oil_gas_daily_energy_budget.csv`, `model/nuclear_daily_energy_budget.csv`, `model/oil_gas_energy_budget_summary.csv`, `model/biomass_energy_target_summary.csv`, `model/small_hydro_energy_target_summary.csv` | [Calibration](06-calibration.md#energy-targets) |
@@ -58,6 +60,7 @@ are read only at run time, by the options of the run configuration.
 | Plant-specific export reservations | `data/model_inputs/rea_plant_export_mapping.csv`, `rea_plant_export_hourly_FY2025_26.csv`, `rea_plant_export_mapping_audit_FY2025_26.csv` | `model/generators.csv`, `model/generators-p_min_pu.csv`, `model/generators-p_max_pu.csv`, `model/rea_plant_export_reservation_audit.csv` | [Grid](05-imports-and-exports.md#exports-from-named-tamil-nadu-plants) |
 | Historical four-station capacity shares | `data/model_inputs/tn_export_capacity_allocations.csv` | `model/tn_export_capacity_allocations.csv` (reference only) | [Grid](05-imports-and-exports.md#exports-from-named-tamil-nadu-plants) |
 | Tamil Nadu import limit | `data/source/grid_india_ttc_fy2025_26/transfer_capability_fy2025_26.csv` | Run time, `interstate.drawal_limit` | [Grid](05-imports-and-exports.md#tamil-nadu-import-limit-grid-india) |
+| Transmission outages | `data/source/srldc_system_operation_reports_fy2025_26/` (SRLDC monthly System Operation Reports), `data/source/powergrid_sop_fy2025_26/` (POWERGRID Southern Region-II outage statements); `data/model_inputs/tn_transmission_outages_FY2025_26.csv`, `tn_transmission_outages_unmapped_FY2025_26.csv`, `transmission_maintenance_norms_FY2025_26.csv` | Run time, `outages.grid` (`scripts/grid_outages.py`) | [Grid](04-transmission-grid.md#transmission-outages-optional) |
 | Transformers and plant connection levels | `data/source/srldc_transmission_elements/tn_icts_2026-03.csv`, `tn_plant_connection_levels.csv`; `data/model_inputs/tn_ict_capacity_by_area_FY2025_26.csv` | Run time, `grid.two_level` | [Grid](04-transmission-grid.md#two-voltage-levels-per-balancing-area-optional) |
 | Exchange trades and prices | `data/model_inputs/tn_exchange_trades_FY2025_26.csv`; `data/source/iex_dam_fy2025_26/iex_dam_tamil_nadu_hourly_fy2025_26.csv` | Run time, `exchange_trading` | [Grid](05-imports-and-exports.md#exchange-trading-at-iex-prices-optional) |
 
@@ -162,15 +165,22 @@ then rebuild the model.
 | `tn_metered_interchange_FY2025_26.csv` | `scripts/prepare_metered_interchange.py` | `data/source/REA data/` (not in Git) |
 | `tn_exchange_trades_FY2025_26.csv` | `scripts/prepare_exchange_trades.py` | `data/source/REA data/` |
 | `central_station_*` | `scripts/prepare_declared_capacity.py` | `data/source/REA data/` |
+| `nuclear_declared_capacity_FY2025_26.csv`, `nuclear_station_units.csv` | `scripts/prepare_declared_capacity.py` | `data/source/REA data/` |
 | `tn_ists_re_plant_*`, `tn_ists_re_plants_FY2025_26.csv` | `scripts/prepare_ists_re_plant_output.py` | `data/source/REA data/` |
 | `wind_seasonal_factors_FY2025_26.csv` | `scripts/prepare_wind_seasonal_factors.py` | The plant series above |
 | `coal_unit_outages_FY2025_26.csv`, `coal_auxiliary_consumption.csv`, `coal_unit_capability_FY2025_26.csv` | `scripts/prepare_coal_outages.py` | `data/source/NITI dashboard/` |
+| `nuclear_unit_outages_FY2025_26.csv`, `nuclear_auxiliary_consumption.csv` | `scripts/prepare_coal_outages.py` | `data/source/NITI dashboard/` (nuclear outage exports; auxiliary consumption from IAEA PRIS, in the script) |
 | `central_coal_energy_charges_FY2025_26.csv` | `scripts/data_preparation/prepare_central_coal_energy_charges.py` | `data/source/apspdcl_fppca_fy2025_26/` |
+| `ipp_coal_energy_charges_FY2025_26.csv`, `coal_operating_costs.csv` | Entered by hand (no script); sources in the `source` and `notes` columns | CERC orders 161/MP/2022 and 162/MP/2022, ICRA; `data/source/NITI dashboard/power_purchase/` |
 | `niti_iced_tamil_nadu_monthly_generation.csv` | `scripts/data_preparation/prepare_niti_iced_monthly_generation.py` | `data/source/NITI dashboard/monthly plant generation Tamil Nadu/` |
 | `cea_hydro_monthly_generation_FY2025_26.csv` | `scripts/parse_cea_monthly_hydro_generation.py` | `data/source/cea_fy2025_26_monthly_generation/` |
 | `data/reservoirs/*` | `scripts/scrape_tn_reservoirs.py` | Tamil Nadu Agriculture daily reservoir pages |
 | `data/source/grid_india_ttc_fy2025_26/*.csv` | `scripts/data_preparation/prepare_grid_india_ttc.py` | Grid-India PDFs in that folder |
 | `data/source/srldc_transmission_elements/*`, `tn_ict_capacity_by_area_FY2025_26.csv` | `scripts/data_preparation/prepare_tn_ict_inventory.py` | SRLDC compendiums |
+| `data/source/powergrid_sop_fy2025_26/*.csv` | `scripts/data_preparation/prepare_powergrid_outages.py` (`--download` fetches the PDFs; needs `pypdf`) | POWERGRID's monthly outage statements filed with CERC |
+| `data/source/srldc_system_operation_reports_fy2025_26/*.csv` | `scripts/data_preparation/prepare_srldc_outages.py` (`--import-from <folder or zip>`; needs `pypdf`) | SRLDC's monthly System Operation Reports |
+| `data/source/srldc_quarterly_reports_fy2025_26/*.csv` | `scripts/data_preparation/prepare_srldc_ict_constraints.py` (`--import-from <folder or zip>`; needs `pypdf`) | SRLDC's quarterly reports |
+| `tn_transmission_outages_*`, `transmission_maintenance_norms_FY2025_26.csv` | `scripts/data_preparation/prepare_transmission_outages.py` | The parsed POWERGRID and SRLDC outages, the grid workbook's circuits and the ICT inventory |
 | `data/source/iex_dam_fy2025_26/*.csv` | `scripts/data_preparation/prepare_iex_dam_prices.py`, `prepare_iex_tn_area_prices.py` | IEX market-data exports |
 
 The REA hourly input uses the deduplicated transaction ledger: resolved
@@ -186,7 +196,7 @@ and checks:
 
 | Folder | Content |
 | --- | --- |
-| [`data/source/NITI dashboard/`](../data/source/NITI%20dashboard) | NITI Dashboard (ICED) exports: annual and monthly generation, monthly plant generation, monthly installed capacity, monthly solar generation, unit outages, auxiliary consumption |
+| [`data/source/NITI dashboard/`](../data/source/NITI%20dashboard) | NITI Dashboard (ICED) exports: annual and monthly generation, monthly plant generation, monthly installed capacity, monthly solar generation, unit outages, auxiliary consumption, power purchase cost per plant |
 | [`data/source/apspdcl_fppca_fy2025_26/`](../data/source/apspdcl_fppca_fy2025_26/README.md) | Monthly bills of the central coal stations |
 | [`data/source/cea_fy2025_26_monthly_generation/`](../data/source/cea_fy2025_26_monthly_generation/README.md) | CEA monthly station-generation reports (manifest) |
 | [`data/source/era5_open_meteo/`](../data/source/era5_open_meteo/README.md) | ERA5 daily weather at the area centroids |
@@ -194,6 +204,9 @@ and checks:
 | [`data/source/iex_dam_fy2025_26/`](../data/source/iex_dam_fy2025_26/README.md) | IEX day-ahead, green day-ahead and real-time prices |
 | [`data/source/lava_profiles_fy2025_26/`](../data/source/lava_profiles_fy2025_26/README.md) | LAVA/atlite wind and solar profile extracts |
 | [`data/source/re_capacity_releases_fy2025_26/`](../data/source/re_capacity_releases_fy2025_26/README.md) | MNRE state-wise renewable capacity releases |
+| [`data/source/powergrid_sop_fy2025_26/`](../data/source/powergrid_sop_fy2025_26/README.md) | POWERGRID Southern Region-II outage statements, April–September 2025 |
+| [`data/source/srldc_system_operation_reports_fy2025_26/`](../data/source/srldc_system_operation_reports_fy2025_26/README.md) | Transmission outages of all owners in the Southern Region, April 2025–March 2026 |
+| [`data/source/srldc_quarterly_reports_fy2025_26/`](../data/source/srldc_quarterly_reports_fy2025_26/README.md) | Share of time each substation's transformers were loaded beyond N-1 |
 | [`data/source/srldc_transmission_elements/`](../data/source/srldc_transmission_elements/README.md) | Tamil Nadu's 400 kV transformers and plant connection levels |
 
 The SRPC Regional Energy Account archives (`data/source/REA data/`) are not

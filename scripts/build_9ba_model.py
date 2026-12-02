@@ -10,6 +10,7 @@ import re
 import shutil
 import unicodedata
 from pathlib import Path
+from typing import Iterable
 
 import numpy as np
 import pandas as pd
@@ -65,6 +66,8 @@ TN_EXPORT_CAPACITY_FILE = SOURCE_DIR / "tn_export_capacity_allocations.csv"
 COAL_OPERATING_COST_FILE = SOURCE_DIR / "coal_operating_costs.csv"
 PLANT_OPERATING_COST_FILE = SOURCE_DIR / "plant_operating_costs.csv"
 CENTRAL_COAL_MONTHLY_CHARGE_FILE = SOURCE_DIR / "central_coal_energy_charges_FY2025_26.csv"
+# Imported-coal IPPs: Section 11 benchmark until June 2025, then their PPA energy charge.
+IPP_COAL_MONTHLY_CHARGE_FILE = SOURCE_DIR / "ipp_coal_energy_charges_FY2025_26.csv"
 # CEA, "Recommendations on Operational norms of secondary fuel oil
 # consumption" to CERC (13 Jan 2025): oil per hot start-up (kl) by unit
 # series. Used only to scale the Tuticorin (210 MW) cycling cost per MW to
@@ -463,10 +466,31 @@ def read_oil_gas_energy_budget(parameter="Oil & Gas") -> pd.DataFrame:
     return budget
 
 
+def cea_daily_generation_mwh(asset: str) -> pd.Series:
+    """An asset's CEA station-month generation spread uniformly over the days
+    of each month (MWh per day, indexed by date)."""
+    calendar = _cea_daily_calendar(asset)
+    return calendar.set_index("date")["daily_mwh"]
+
+
 def cea_weekly_generation_mwh(asset: str) -> pd.DataFrame:
     """Allocate an asset's CEA station-month generation uniformly by day, then
     aggregate to the model's rolling weeks (week_start, week_end, week_days,
     weekly_generation_mwh)."""
+    calendar = _cea_daily_calendar(asset)
+    weekly = calendar.rename(columns={"daily_mwh": "weekly_generation_mwh"}).groupby(
+        "week_start", as_index=False
+    ).agg(
+        week_end=("week_end", "first"), week_days=("week_days", "first"),
+        weekly_generation_mwh=("weekly_generation_mwh", "sum"),
+    )
+    weekly.attrs["annual_generation_gwh"] = calendar.attrs["annual_generation_gwh"]
+    return weekly
+
+
+def _cea_daily_calendar(asset: str) -> pd.DataFrame:
+    """Daily calendar (date, week_start, week_end, week_days, daily_mwh) of an
+    asset's CEA station-month generation."""
     cea = pd.read_csv(CEA_MONTHLY_HYDRO_GENERATION, parse_dates=["report_month"])
     required = {"report_month", "hydro_system", "monthly_generation_gwh", "source_file"}
     if required - set(cea):
@@ -483,15 +507,9 @@ def cea_weekly_generation_mwh(asset: str) -> pd.DataFrame:
     if monthly.isna().any():
         raise ValueError(f"Incomplete CEA month coverage for {asset}")
     days_in_month = calendar.groupby("report_month").date.transform("size")
-    daily_mwh = calendar.report_month.map(monthly * 1000) / days_in_month
-    weekly = calendar.assign(weekly_generation_mwh=daily_mwh.to_numpy()).groupby(
-        "week_start", as_index=False
-    ).agg(
-        week_end=("week_end", "first"), week_days=("week_days", "first"),
-        weekly_generation_mwh=("weekly_generation_mwh", "sum"),
-    )
-    weekly.attrs["annual_generation_gwh"] = float(monthly.sum())
-    return weekly
+    calendar["daily_mwh"] = (calendar.report_month.map(monthly * 1000) / days_in_month).to_numpy()
+    calendar.attrs["annual_generation_gwh"] = float(monthly.sum())
+    return calendar
 
 
 def build_cascade_generation_calibration(
@@ -1902,10 +1920,6 @@ def build_inferred_cascade_inflows(
         index="week_start", columns="asset_id", values="weekly_generation_target_mwh"
     )
     weekly.index = pd.DatetimeIndex(weekly.index)
-    week_hours = (
-        targets.drop_duplicates("week_start").set_index("week_start")["week_days"] * 24.0
-    )
-    week_hours.index = pd.DatetimeIndex(week_hours.index)
     snapshot_week = FY_START + pd.to_timedelta(
         ((index.normalize() - FY_START).days // 7) * 7, unit="D"
     )
@@ -1920,6 +1934,23 @@ def build_inferred_cascade_inflows(
     kadamparai_natural = kadamparai_cea.reindex(weekly.index) * (
         1.0 - KADAMPARAI_MODELED_PUMPED_GENERATION_GWH / kadamparai_annual_gwh
     )
+    # Water arrives at each day's CEA month rate (the month's energy spread
+    # evenly over its days), the same daily basis the weekly targets sum, so a
+    # month's inflow equals its CEA energy and monthly targets
+    # (energy_targets.hydro: monthly) can be met in weeks that cross a month end.
+    daily = pd.DataFrame({asset: cea_daily_generation_mwh(asset) for asset in
+                          ("kundah", "pykara", "pykara_ultimate", "aliyar", "kadmparai")})
+    daily_requirements = pd.DataFrame({
+        "kundah_upper_bhavani_calibration_inflow": daily["kundah"],
+        "pykara_calibration_inflow": daily["pykara"],
+        "glenmorgan_diversion_calibration_inflow": (daily["pykara_ultimate"] - daily["pykara"]).clip(lower=0.0),
+        UPPER_ALIYAR_INFLOW: daily["aliyar"],
+        KADAMPARAI_INFLOW: daily["kadmparai"] * (
+            1.0 - KADAMPARAI_MODELED_PUMPED_GENERATION_GWH / kadamparai_annual_gwh
+        ),
+    })
+    if not pd.Index(index.normalize()).isin(daily_requirements.index).all():
+        raise ValueError("CEA daily generation does not cover all snapshots")
     requirements = pd.DataFrame({
         "kundah_upper_bhavani_calibration_inflow": weekly["kundah"],
         "pykara_calibration_inflow": weekly["pykara"],
@@ -1942,10 +1973,11 @@ def build_inferred_cascade_inflows(
     profiles: dict[str, np.ndarray] = {}
     audit_rows: list[pd.DataFrame] = []
     for name, target in requirements.items():
-        hourly_mw = (
-            pd.Index(snapshot_week).map(target).to_numpy()
-            / pd.Index(snapshot_week).map(week_hours).to_numpy()
-        )
+        hourly_mw = daily_requirements[name].reindex(index.normalize()).to_numpy() / 24.0
+        # The weekly audit sums the same daily water.
+        target = daily_requirements[name].groupby(
+            FY_START + pd.to_timedelta(((daily_requirements.index - FY_START).days // 7) * 7, unit="D")
+        ).sum().reindex(weekly.index)
         p_nom = max(float(hourly_mw.max()), 1e-6)
         rows.append({"name": name, "bus": buses[name], "p_nom": p_nom,
                      "p_min_pu": 0.0, "p_max_pu": 1.0, "carrier": "water_inflow",
@@ -1958,7 +1990,7 @@ def build_inferred_cascade_inflows(
             ),
             "source_component": name, "water_bus": buses[name],
             "inferred_inflow_mwh": target.to_numpy(),
-            "method": "weekly calibration water allowance delivered uniformly within the rolling week",
+            "method": "calibration water allowance delivered at each day's CEA month rate (weekly total shown)",
         }))
     audit = pd.concat(audit_rows, ignore_index=True)
     water_mwh_per_mcft = MCFT_M_HEAD_TO_MWH * HYDRO_DEFAULT_HEAD_M * HYDRO_DEFAULT_EFFICIENCY
@@ -2086,14 +2118,19 @@ def apply_coal_operating_costs(
 
 
 def coal_monthly_marginal_costs(
-    audit: pd.DataFrame, snapshots: pd.Series, path: Path = CENTRAL_COAL_MONTHLY_CHARGE_FILE,
+    audit: pd.DataFrame, snapshots: pd.Series,
+    path: Path | Iterable[Path] = (CENTRAL_COAL_MONTHLY_CHARGE_FILE, IPP_COAL_MONTHLY_CHARGE_FILE),
 ) -> pd.DataFrame:
     """Hourly marginal cost of the coal units whose station has monthly energy charges.
 
     ``audit`` is the coal operating-cost audit (unit ``name`` and ``station``).
-    Every snapshot month must have a charge for each such station.
+    ``path`` is one charge file or several (``station``, ``month``,
+    ``energy_charge_inr_per_mwh``). Every snapshot month must have a charge
+    for each such station.
     """
-    charges = pd.read_csv(path)
+    paths = [path] if isinstance(path, (str, Path)) else list(path)
+    columns = ["station", "month", "energy_charge_inr_per_mwh"]
+    charges = pd.concat([pd.read_csv(item, usecols=columns) for item in paths], ignore_index=True)
     charges["month"] = pd.PeriodIndex(charges["month"], freq="M")
     table = charges.pivot(index="month", columns="station", values="energy_charge_inr_per_mwh")
     index = pd.DatetimeIndex(pd.to_datetime(snapshots, errors="raise"))
@@ -3222,11 +3259,6 @@ def main() -> None:
     suruliyar_weekly = cascade_generation_targets.loc[
         cascade_generation_targets.asset_id.eq("suruliyar")
     ].set_index("week_start")["weekly_generation_target_mwh"]
-    suruliyar_week_hours = (
-        cascade_generation_targets.loc[
-            cascade_generation_targets.asset_id.eq("suruliyar")
-        ].set_index("week_start")["week_days"] * 24.0
-    )
     snapshot_index = pd.DatetimeIndex(pd.to_datetime(snapshots))
     snapshot_week = FY_START + pd.to_timedelta(
         ((snapshot_index.normalize() - FY_START).days // 7) * 7, unit="D"
@@ -3235,10 +3267,9 @@ def main() -> None:
         storage.loc[storage.name.eq("hydro_suruliyar"), "efficiency_dispatch"].iloc[0]
     )
     # PyPSA's StorageUnit inflow series is absolute MW, not per-unit of p_nom.
+    suruliyar_daily = cea_daily_generation_mwh("suruliyar")
     reservoir_inflow["hydro_suruliyar"] = (
-        pd.Index(snapshot_week).map(suruliyar_weekly).to_numpy()
-        / suruliyar_efficiency
-        / pd.Index(snapshot_week).map(suruliyar_week_hours).to_numpy()
+        suruliyar_daily.reindex(snapshot_index.normalize()).to_numpy() / suruliyar_efficiency / 24.0
     )
     water_mwh_per_mcft = MCFT_M_HEAD_TO_MWH * HYDRO_DEFAULT_HEAD_M * HYDRO_DEFAULT_EFFICIENCY
     suruliyar_audit = pd.DataFrame({

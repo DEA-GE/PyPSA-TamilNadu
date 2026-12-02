@@ -155,6 +155,18 @@ REPORT_SECTIONS = (
         ),
     ),
 )
+# Shown in the report's single Outages section, with the runner's outage files,
+# rather than under Detailed analysis.
+OUTAGE_SECTION = ReportSection(
+    "Outages",
+    figures=(("outages", "Capacity out: coal and nuclear units, grid branches"),),
+    tables=(
+        ("generator_outages_monthly", "Coal and nuclear capacity out by month (MW, mean)"),
+        ("generator_outages_by_unit", "Coal and nuclear units"),
+        ("transmission_outages_monthly", "Grid branches: share of the limit lost by month (%)"),
+        ("transmission_outages_by_branch", "Grid branches"),
+    ),
+)
 MAX_INLINE_ROWS = 200
 
 
@@ -468,6 +480,79 @@ def _generation_summary(frame: pd.DataFrame | None) -> pd.DataFrame | None:
     )
 
 
+OUTAGE_KINDS = ("planned", "forced", "commercial", "commissioning", "out_of_service")
+OUTAGE_FILES = (
+    "coal_unit_availability.csv", "nuclear_unit_availability.csv", "maintenance_schedule.csv",
+    "transmission_outages.csv", "transmission_outage_derates.csv",
+)
+
+
+def _outage_section(result_dir: Path, details: list[DetailedAnalysis]) -> str:
+    """Everything on outages in one place, or '' without any.
+
+    The outages the runner imposed (its files in the run folder), then, from
+    each solved network, the capacity out hour by hour.
+    """
+    rows = []
+    for technology, name in (("Coal", "coal_unit_availability.csv"), ("Nuclear", "nuclear_unit_availability.csv")):
+        units = _read_csv(result_dir / name)
+        if units is None or units.empty:
+            continue
+        row = {"Technology": technology, "Units": len(units), "Capacity (MW)": units.p_nom_mw.sum()}
+        for kind in OUTAGE_KINDS:
+            column = f"{kind}_hours"
+            if column in units:
+                row[f"{kind.replace('_', ' ').capitalize()} (GWh)"] = (units[column] * units.p_nom_mw).sum() / 1e3
+        row["Mean availability (%)"] = 100.0 * (units.mean_availability * units.p_nom_mw).sum() / units.p_nom_mw.sum()
+        rows.append(row)
+    parts = []
+    if rows:
+        parts.append("<h3>Imposed on the coal and nuclear units</h3>")
+        parts.append('<p class="muted">Capacity times the hours out for each cause, as imposed on the units '
+                     "(GWh of capacity out). Availability is the mean hourly limit as a share of the rating, "
+                     "after auxiliary consumption, partial deratings and outages.</p>")
+        parts.append(_table_html(pd.DataFrame(rows).set_index("Technology").round(1)))
+    record = _read_csv(result_dir / "transmission_outages.csv")
+    if record is not None and not record.empty:
+        record = record.assign(applied=record.get("applied", True))
+        counts = (record.groupby(["source", "kind", "category"])
+                  .agg(outages=("element", "size"), applied=("applied", "sum")).reset_index())
+        counts.columns = ["Source", "Element", "Category", "Outages", "Applied to the model"]
+        parts.append("<h3>Imposed on the grid</h3>")
+        parts.append('<p class="muted">Outages of the record in the run period. Interstate ties and HVDC '
+                     "links carry the fixed metered interchange and are not derated.</p>")
+        parts.append(_table_html(counts.set_index("Source")))
+        derates = _read_csv(result_dir / "transmission_outage_derates.csv")
+        if derates is not None and not derates.empty:
+            derates = derates.sort_values("mean_derate", ascending=False).set_index("name")
+            derates[["mean_derate", "max_derate"]] = (100.0 * derates[["mean_derate", "max_derate"]]).round(1)
+            derates = derates.rename(columns={"component": "Component", "elements": "Elements out",
+                                              "hours_affected": "Hours affected",
+                                              "mean_derate": "Mean limit lost (%)", "max_derate": "Largest cut (%)"})
+            parts.append(_table_html(derates))
+    titles = dict(OUTAGE_SECTION.figures)
+    for detail in details:
+        figures = "".join(_figure_html(detail.figure_files[name], titles[name])
+                          for name in titles if name in detail.figure_files)
+        tables = [(name, title) for name, title in OUTAGE_SECTION.tables if name in detail.tables]
+        if not figures and not tables:
+            continue
+        heading = "Capacity out hour by hour" + (f": {detail.label}" if len(details) > 1 else "")
+        parts.append(f"<h3>{_esc(heading)}</h3>")
+        parts.append('<p class="muted">From the solved network: coal and nuclear capacity below each '
+                     "unit's base availability (maintenance, forced and commercial outages, units out of service, "
+                     "declared-capacity reductions), and the share of each grid branch's limit lost.</p>")
+        if figures:
+            parts.append(f'<div class="figures">{figures}</div>')
+        for name, title in tables:
+            parts.append(f"<details><summary>{_esc(title)}</summary>{_table_html(detail.tables[name])}</details>")
+    if not parts:
+        return ""
+    links = "".join(f"<li>{_link(result_dir / name, result_dir)}</li>"
+                    for name in OUTAGE_FILES if (result_dir / name).exists())
+    return "<h2>Outages</h2>" + "".join(parts) + (f"<ul>{links}</ul>" if links else "")
+
+
 def _capacity_summary(frame: pd.DataFrame | None) -> pd.DataFrame | None:
     if frame is None:
         return None
@@ -504,7 +589,7 @@ def _detail_section(detail: DetailedAnalysis, result_dir: Path, collapsed: bool)
     parts.append(
         f'<p class="muted">Run type <code>{_esc(detail.run_type)}</code> · {_esc(detail.period)}</p>'
     )
-    shown: set[str] = set()
+    shown: set[str] = {name for name, _ in OUTAGE_SECTION.figures}
     for section in REPORT_SECTIONS:
         titles = dict(section.figures)
         names = [name for name, _ in section.figures if name in detail.figure_files]
@@ -687,6 +772,8 @@ def render_report(
     if capacity is not None:
         sections.append("<h2>Installed capacity</h2>")
         sections.append(_table_html(capacity))
+
+    sections.append(_outage_section(result_dir, details))
 
     window_log = _read_csv(result_dir / "window_log.csv")
     if window_log is None:

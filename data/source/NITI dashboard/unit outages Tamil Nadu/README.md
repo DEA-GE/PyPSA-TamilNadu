@@ -1,4 +1,4 @@
-# NITI Dashboard unit outages, Tamil Nadu coal, 2019–2026
+# NITI Dashboard unit outages, Tamil Nadu coal and nuclear, 2019–2026
 
 Two India Climate & Energy Dashboard (https://iced.niti.gov.in) exports of
 Tamil Nadu thermal unit outages, supplied by the project team on 2026-11-20:
@@ -30,6 +30,16 @@ capital maintenance, 1 August 2025: share 0.93, i.e. from 01:40; CEA: 01:36).
 2 June 2025 is missing for Tuticorin (P) TPP. Partial deratings of running
 units are not included.
 
+Two more exports of the same layout cover the nuclear units (Kudankulam 1-2,
+MAPS 1-2), supplied on 2026-11-20:
+
+- `Electricity_Planned_Outage_1795169216511_Nuclear.xlsx`: planned outages
+  (annual maintenance, other planned maintenance works).
+- `Electricity_Forced_Outage1795168494288_nuclear.xlsx`: forced outages
+  (technical reason, reserve shutdown / low schedule). MAPS 1 is out on every
+  day of FY2025-26.
+
 `scripts/prepare_coal_outages.py` turns the FY2025-26 rows into
-`data/model_inputs/coal_unit_outages_FY2025_26.csv`, used by
+`data/model_inputs/coal_unit_outages_FY2025_26.csv` and
+`data/model_inputs/nuclear_unit_outages_FY2025_26.csv`, used by
 `scripts/generator_outages.py`.

@@ -46,8 +46,9 @@ solver:
   # ipm (HiGHS IPX) was far slower on the battery capacity-expansion LP.
   lp_method: Default
   # annual with ipm only: run crossover to a basic solution. false skips it
-  # (faster; capacities and dispatch are exact, duals of interior-point accuracy).
-  crossover: true
+  # (faster; energies close, prices of interior-point accuracy). auto = on only
+  # with energy_targets.cap_transfer: shadow_price, which reads the prices.
+  crossover: auto
 
 rolling:                          # used by mode: rolling only
   # Seconds per window attempt. "Default" = per mode (none 300, relaxed 700,
@@ -122,15 +123,16 @@ energy_targets:
   #                cascades, maximum for the reservoir-fed plants)
   #   monthly      one constraint per asset and calendar month; the annual LP
   #                writes each one's dual (water value) to hydro_water_values.csv
-  #   water_value  no CEA constraint; turbines pay the monthly water value of
-  #                the hydro_value_source annual LP (an annual run with
-  #                water_value solves monthly targets instead)
+  #   water_value  no CEA constraint; turbines pay the weekly (or monthly)
+  #                water value of the hydro_value_source annual LP (an annual
+  #                run with water_value solves monthly targets instead)
   hydro: weekly                   # weekly | monthly | water_value
   # water_value only: also cap each asset at its daily dispatch in the annual
   # LP, summed over the days a window solves (allocation), or not (none).
   hydro_backstop: allocation      # allocation | none
-  # Produce it with: python scripts/run_model.py config/runs/annual_hydro_monthly.yaml
-  hydro_value_source: results/run_results/annual_2025-04-01_2026-03-31_LP/annual_hydro_monthly
+  # Produce it with: python scripts/run_model.py config/runs/annual_hydro_weekly.yaml
+  # (weekly water values) or annual_hydro_monthly.yaml (monthly).
+  hydro_value_source: results/run_results/annual_2025-04-01_2026-03-31_LP/annual_hydro_weekly
 
 marginal_costs:
   # Marginal-cost overrides in INR/MWh, applied to every unit of the carrier,
@@ -181,6 +183,11 @@ grid:
   # the loss of its own largest transformer); area drops only the area's
   # largest unit; none uses all units.
   transformer_n_minus_1: substation
+  # Substations (names of the transformer inventory) whose units all count,
+  # with transformer_n_minus_1: substation. SRLDC's quarterly reports record
+  # NNTPP and NLC STG2 (Villupuram) as operated beyond N-1 for up to 77% of a
+  # month (data/source/srldc_quarterly_reports_fy2025_26).
+  transformer_n_minus_1_exempt: []
 
 
 interstate:
@@ -240,7 +247,7 @@ technologies:
   fixed_capacities: null
 
 outages:
-  # Coal unit availability (scripts/generator_outages.py): auxiliary
+  # Coal and nuclear unit availability (scripts/generator_outages.py): auxiliary
   # consumption, planned maintenance and forced outages of the committable coal
   # units. Off by default, so a run without this section solves the model as
   # it is (static coal p_max_pu 0.85). When on, days before commissioning,
@@ -287,6 +294,37 @@ outages:
   # run (maintenance_schedule.csv in its folder), used instead of scheduling
   # again. The Snakemake workflow schedules once and shares it.
   maintenance_schedule: null
+  # Nuclear units (Kudankulam 1-2, MAPS 1-2):
+  #   record  base availability x (1 - share of the hour out): 1 - auxiliary
+  #           consumption (IAEA PRIS gross and net capacity) under
+  #           base_availability net_of_auxiliary, no capability cap and no
+  #           security reserve, and the NITI nuclear outage record under the
+  #           planned, forced and resolution settings above. The units run at
+  #           this availability (must-run) and the observed daily nuclear
+  #           energy target is switched off for the run.
+  #   none    leave nuclear as before (observed daily energy target)
+  nuclear: record
+  # Nuclear outage record and auxiliary consumption, from
+  # scripts/prepare_coal_outages.py.
+  nuclear_record: data/model_inputs/nuclear_unit_outages_FY2025_26.csv
+  nuclear_auxiliary: data/model_inputs/nuclear_auxiliary_consumption.csv
+  # Transmission circuits, 400/230 kV transformers and HVDC poles
+  # (scripts/grid_outages.py):
+  #   none      no transmission outages
+  #   actual    the FY2025-26 outage record: planned outages unless planned is
+  #             none, forced outages when forced is actual. It covers
+  #             POWERGRID's elements for April-September 2025 only.
+  #   optimise  planned shutdowns scheduled on the days of lowest Tamil Nadu
+  #             residual load for every modelled element, at the recorded
+  #             hours per element and year, plus the recorded forced outages
+  #             when forced is actual
+  # Transformer outages need grid.two_level: true (the single-level grid has
+  # no transformers).
+  grid: none
+  # Mapped outage record and maintenance norms, from
+  # scripts/data_preparation/prepare_transmission_outages.py.
+  grid_record: data/model_inputs/tn_transmission_outages_FY2025_26.csv
+  grid_norms: data/model_inputs/transmission_maintenance_norms_FY2025_26.csv
 
 exchange_trading:
   # Price-responsive power-exchange trading (scripts/exchange_trading.py). Off

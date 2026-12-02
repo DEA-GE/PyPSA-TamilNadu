@@ -24,8 +24,9 @@ The main limitations across the model. Each chapter lists its own
   advance.
 - **Grid.** Linearised AC power flow without reactive power, approximate
   ratings and losses, and one bus (or two) per area. No fault, contingency or
-  short-circuit representation is included; coal outages are the only
-  equipment unavailability, and only with `outages.enabled`.
+  short-circuit representation is included; coal and nuclear outages and,
+  with `outages.grid`, transmission outages are the only equipment
+  unavailability, and only with `outages.enabled`.
 - **Problem size.** The full-year mixed-integer problem is large; use a
   shorter horizon or the rolling mode for unit-commitment runs unless a
   full-year solve is intentional.

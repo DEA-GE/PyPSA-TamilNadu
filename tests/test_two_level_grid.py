@@ -112,3 +112,20 @@ def test_settings_are_validated():
     with pytest.raises(grid.TwoLevelGridError, match="transformer_n_minus_1"):
         grid.validate_section({"transformer_n_minus_1": "feeder"})
     grid.validate_section({"transformer_n_minus_1": True})  # earlier configs: true meant per area
+
+
+def test_exempt_substations_keep_all_their_units():
+    units = pd.DataFrame({
+        "area": ["A"] * 5, "bus": ["S1", "S1", "S1", "S2", "S2"], "kv": ["400/230"] * 3 + ["400/110"] * 2,
+        "mva": [500.0, 315.0, 315.0, 200.0, 200.0],
+    })
+
+    branch = grid.transformer_branches(units, ["A"], 0.125, 0.95, "substation", exempt=["S1"]).loc["A"]
+
+    assert branch.s_max_pu == pytest.approx((1130 + 200) / 1530)
+    with pytest.raises(grid.TwoLevelGridError, match="unknown substations"):
+        grid.transformer_branches(units, ["A"], 0.125, 0.95, "substation", exempt=["S9"])
+    with pytest.raises(grid.TwoLevelGridError, match="needs transformer_n_minus_1: substation"):
+        grid.validate_section({"transformer_n_minus_1": "area", "transformer_n_minus_1_exempt": ["S1"]})
+    with pytest.raises(grid.TwoLevelGridError, match="list of substation names"):
+        grid.validate_section({"transformer_n_minus_1_exempt": "S1"})

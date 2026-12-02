@@ -3,8 +3,9 @@
 Input figures are drawn from the built network in ``model/``, the prepared
 inputs in ``data/`` and the area shapes in ``data/source/TamilNadu_9BAs.gpkg``
 (digitised from Figure 2 of NREL/TP-6A20-78266). Result figures are drawn from
-one solved full-year run (``--run``); they are skipped when that run folder is
-missing. The overview map's shaded relief is fetched from Esri's World Shaded
+one solved full-year run (``--run``: a rolling run's ``stitched_network.nc``
+or an annual run's ``solved_network.nc``); they are skipped when that run
+folder is missing. The overview map's shaded relief is fetched from Esri's World Shaded
 Relief tiles and left out when they cannot be reached.
 
     python scripts/make_doc_figures.py                     # every figure
@@ -194,13 +195,21 @@ class Context:
     def model(self) -> pypsa.Network:
         return load_network(self.network_dir)
 
+    @property
+    def run_network_file(self) -> Path | None:
+        """The run's full-year network: stitched (rolling) or solved (annual)."""
+        for name in ("stitched_network.nc", "solved_network.nc"):
+            if (self.run_dir / name).exists():
+                return self.run_dir / name
+        return None
+
     @cached_property
     def run(self) -> pypsa.Network:
-        return load_network(self.run_dir / "stitched_network.nc")
+        return load_network(self.run_network_file)
 
     @property
     def has_run(self) -> bool:
-        return (self.run_dir / "stitched_network.nc").exists()
+        return self.run_network_file is not None
 
     def run_table(self, relative: str) -> pd.DataFrame:
         return pd.read_csv(self.run_dir / relative)
@@ -1187,7 +1196,7 @@ def main() -> None:
     for name in args.names or FIGURES:
         spec = FIGURES[name]
         if spec.needs_run and not ctx.has_run:
-            print(f"skip {name}: no stitched_network.nc in {args.run}")
+            print(f"skip {name}: no stitched_network.nc or solved_network.nc in {args.run}")
             continue
         fig = spec.draw(ctx)
         path = args.output / f"{name}.png"

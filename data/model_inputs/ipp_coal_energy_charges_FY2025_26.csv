@@ -1,0 +1,25 @@
+station,month,energy_charge_inr_per_mwh,basis,source
+ITPCL Cuddalore,2025-04,4500,"Section 11 benchmark, estimate",ICRA 3 Jan 2025 (ITPCL energy cost 5.09/kWh H1 FY2025 less 0.4-0.8 under-recovery at the Section 11 benchmark); MoP Section 11 directions for imported-coal plants ended 30 Jun 2025
+ITPCL Cuddalore,2025-05,4500,"Section 11 benchmark, estimate",ICRA 3 Jan 2025 (ITPCL energy cost 5.09/kWh H1 FY2025 less 0.4-0.8 under-recovery at the Section 11 benchmark); MoP Section 11 directions for imported-coal plants ended 30 Jun 2025
+ITPCL Cuddalore,2025-06,4500,"Section 11 benchmark, estimate",ICRA 3 Jan 2025 (ITPCL energy cost 5.09/kWh H1 FY2025 less 0.4-0.8 under-recovery at the Section 11 benchmark); MoP Section 11 directions for imported-coal plants ended 30 Jun 2025
+ITPCL Cuddalore,2025-07,3582,PPA energy charge,"CERC 162/MP/2022, order 13 Oct 2025, p.5: energy charge 3.5817/kWh"
+ITPCL Cuddalore,2025-08,3582,PPA energy charge,"CERC 162/MP/2022, order 13 Oct 2025, p.5: energy charge 3.5817/kWh"
+ITPCL Cuddalore,2025-09,3582,PPA energy charge,"CERC 162/MP/2022, order 13 Oct 2025, p.5: energy charge 3.5817/kWh"
+ITPCL Cuddalore,2025-10,3582,PPA energy charge,"CERC 162/MP/2022, order 13 Oct 2025, p.5: energy charge 3.5817/kWh"
+ITPCL Cuddalore,2025-11,3582,PPA energy charge,"CERC 162/MP/2022, order 13 Oct 2025, p.5: energy charge 3.5817/kWh"
+ITPCL Cuddalore,2025-12,3582,PPA energy charge,"CERC 162/MP/2022, order 13 Oct 2025, p.5: energy charge 3.5817/kWh"
+ITPCL Cuddalore,2026-01,3582,PPA energy charge,"CERC 162/MP/2022, order 13 Oct 2025, p.5: energy charge 3.5817/kWh"
+ITPCL Cuddalore,2026-02,3582,PPA energy charge,"CERC 162/MP/2022, order 13 Oct 2025, p.5: energy charge 3.5817/kWh"
+ITPCL Cuddalore,2026-03,3582,PPA energy charge,"CERC 162/MP/2022, order 13 Oct 2025, p.5: energy charge 3.5817/kWh"
+Coastal Energen Mutiara,2025-04,4500,"Section 11 benchmark, estimate",ICRA 3 Jan 2025 (ITPCL energy cost 5.09/kWh H1 FY2025 less 0.4-0.8 under-recovery at the Section 11 benchmark); MoP Section 11 directions for imported-coal plants ended 30 Jun 2025
+Coastal Energen Mutiara,2025-05,4500,"Section 11 benchmark, estimate",ICRA 3 Jan 2025 (ITPCL energy cost 5.09/kWh H1 FY2025 less 0.4-0.8 under-recovery at the Section 11 benchmark); MoP Section 11 directions for imported-coal plants ended 30 Jun 2025
+Coastal Energen Mutiara,2025-06,4500,"Section 11 benchmark, estimate",ICRA 3 Jan 2025 (ITPCL energy cost 5.09/kWh H1 FY2025 less 0.4-0.8 under-recovery at the Section 11 benchmark); MoP Section 11 directions for imported-coal plants ended 30 Jun 2025
+Coastal Energen Mutiara,2025-07,4096,PPA energy charge,"CERC 161/MP/2022, order 22 May 2025, p.6: energy charge 4.0960/kWh"
+Coastal Energen Mutiara,2025-08,4096,PPA energy charge,"CERC 161/MP/2022, order 22 May 2025, p.6: energy charge 4.0960/kWh"
+Coastal Energen Mutiara,2025-09,4096,PPA energy charge,"CERC 161/MP/2022, order 22 May 2025, p.6: energy charge 4.0960/kWh"
+Coastal Energen Mutiara,2025-10,4096,PPA energy charge,"CERC 161/MP/2022, order 22 May 2025, p.6: energy charge 4.0960/kWh"
+Coastal Energen Mutiara,2025-11,4096,PPA energy charge,"CERC 161/MP/2022, order 22 May 2025, p.6: energy charge 4.0960/kWh"
+Coastal Energen Mutiara,2025-12,4096,PPA energy charge,"CERC 161/MP/2022, order 22 May 2025, p.6: energy charge 4.0960/kWh"
+Coastal Energen Mutiara,2026-01,4096,PPA energy charge,"CERC 161/MP/2022, order 22 May 2025, p.6: energy charge 4.0960/kWh"
+Coastal Energen Mutiara,2026-02,4096,PPA energy charge,"CERC 161/MP/2022, order 22 May 2025, p.6: energy charge 4.0960/kWh"
+Coastal Energen Mutiara,2026-03,4096,PPA energy charge,"CERC 161/MP/2022, order 22 May 2025, p.6: energy charge 4.0960/kWh"

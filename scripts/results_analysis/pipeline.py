@@ -20,6 +20,7 @@ from .coal import (
 from .emissions import co2_figure, co2_monthly
 from .grid import corridor_loading, corridor_map_figure, utilisation_histogram_figure
 from .loaders import AnalysisRun
+from .outages import generator_outages_monthly, outages, outages_figure, transmission_outages_monthly
 from .metrics import (
     average_price,
     balancing_area_metrics,
@@ -147,6 +148,13 @@ def analyze_run(
         figures["coal_loading_and_ramps"] = loading_and_ramps_figure(
             fleet, ramps.net_load_ramp_mw_per_h
         )
+    outage = outages(run)
+    if outage is not None:
+        tables["generator_outages_by_unit"] = outage.generator_units.round(3)
+        tables["generator_outages_monthly"] = generator_outages_monthly(outage)
+        tables["transmission_outages_by_branch"] = outage.line_table.round(2)
+        tables["transmission_outages_monthly"] = transmission_outages_monthly(outage)
+        figures["outages"] = outages_figure(outage)
     if not tables["vre_curtailment"].empty:
         figures["vre_curtailment"] = curtailment_figure(run, tables["vre_curtailment"])
     if not corridors.empty and _has_coordinates(run):

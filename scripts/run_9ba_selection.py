@@ -70,6 +70,7 @@ from generator_outages import (
 )
 from scenario_technologies import apply_technologies, network_fingerprint
 from two_level_grid import apply_two_level_grid
+from grid_outages import apply_grid_outages, write_outputs as write_grid_outage_outputs
 from ists_re_plants import apply_ists_re_plants
 from interstate_drawal_limit import add_drawal_limit, apply_drawal_limit, tag as drawal_limit_tag
 from results_analysis.loaders import load_observed_capacity
@@ -1754,6 +1755,19 @@ def _run_selection(
             f"{(summary.mean_availability * summary.p_nom_mw).sum():,.0f} of "
             f"{summary.p_nom_mw.sum():,.0f} MW. " + " ".join(outage_result.notes)
         )
+        if outage_result.nuclear_units is not None:
+            # Nuclear now runs at its hourly availability (must-run); the
+            # observed daily energy would clash with it.
+            previous = (energy_targets or {}).get("nuclear", "target")
+            energy_targets = {**(energy_targets or {}), "nuclear": "free"}
+            report(
+                f"Nuclear outages ({outages.get('nuclear', 'record')}): nuclear runs at its hourly availability; "
+                f"energy_targets.nuclear {previous} -> free for this run."
+            )
+    with profiler.phase("apply_grid_outages"):
+        grid_outage_result = apply_grid_outages(base_network, outages, grid)
+    if grid_outage_result is not None:
+        report("Transmission outages: " + " ".join(grid_outage_result.notes))
     with profiler.phase("apply_exchange_trading"):
         trading_result = apply_exchange_trading(base_network, exchange_trading)
     if trading_result is not None:
@@ -1899,6 +1913,8 @@ def _run_selection(
         seasonal_report.to_csv(output_dir / "wind_seasonal.csv", index=False)
     if outage_result is not None:
         write_outage_outputs(outage_result, output_dir)
+    if grid_outage_result is not None:
+        write_grid_outage_outputs(grid_outage_result, output_dir)
     solve_phase = profiler.phase(f"run_{mode}", unit_commitment=unit_commitment)
     with solve_phase:
         modeled, validation, solved_network = _solve_mode(

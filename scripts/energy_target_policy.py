@@ -45,6 +45,7 @@ import numpy as np
 import pandas as pd
 import pypsa
 import xarray as xr
+import yaml
 
 from bio_power_targets import read_bio_power_monthly_targets
 from hydro_water_values import HYDRO_BACKSTOPS, HYDRO_MODES
@@ -85,8 +86,8 @@ DEFAULT_POLICY: dict[str, Any] = {
     # CEA hydro station generation: weekly targets, monthly targets or water values.
     "hydro": "weekly",
     "hydro_backstop": "allocation",
-    # Produced by config/runs/annual_hydro_monthly.yaml.
-    "hydro_value_source": "results/run_results/annual_2025-04-01_2026-03-31_LP/annual_hydro_monthly",
+    # Produced by config/runs/annual_hydro_weekly.yaml.
+    "hydro_value_source": "results/run_results/annual_2025-04-01_2026-03-31_LP/annual_hydro_weekly",
 }
 # Hydro keys left out of policy_tag at their defaults, so checkpoints of runs
 # made before they existed keep their fingerprint.
@@ -599,7 +600,27 @@ def load_cap_source(policy: Mapping[str, Any]) -> pypsa.Network:
             "with the same energy caps first (python scripts/run_model.py "
             "config/runs/annual_capped_monthly.yaml), or set energy_targets.cap_transfer: prorate."
         )
+    if policy["cap_transfer"] == "shadow_price":
+        _check_basic_solution(network_file.parent / "run_config.yaml")
     return pypsa.Network(str(network_file))
+
+
+def _check_basic_solution(config_file: Path) -> None:
+    """Refuse an interior-point solution without crossover for shadow prices.
+
+    The shadow prices are read from which hours a capped plant runs
+    part-loaded; an interior-point solution leaves many plants part-loaded
+    that a basic solution would put at zero or full output.
+    """
+    if not config_file.exists():
+        return
+    solver = (yaml.safe_load(config_file.read_text(encoding="utf-8")) or {}).get("solver") or {}
+    if str(solver.get("lp_method", "")).lower() == "ipm" and solver.get("crossover") is False:
+        raise ValueError(
+            f"energy_targets.cap_transfer: shadow_price needs a basic solution, but cap_source was "
+            f"solved by the interior point without crossover ({config_file}). Rerun the annual LP "
+            "with solver.crossover: true (or auto with energy_targets.cap_transfer: shadow_price)."
+        )
 
 
 def _group_key(cap: Mapping[str, Any]) -> tuple[str, str]:

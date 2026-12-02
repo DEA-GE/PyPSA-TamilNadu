@@ -15,7 +15,7 @@ own; read them in order for the whole picture.
 | 2 | [Balancing areas and demand](02-areas-and-demand.md) | The nine areas, the demand series and how it is split between the areas |
 | 3 | [Generation fleet](03-generation-fleet.md) | Installed capacity by technology and area, the plant inventory, costs and penalties |
 | | Technologies | [Coal and lignite](technologies/coal-and-lignite.md) · [Nuclear, oil and gas, diesel and bio-power](technologies/nuclear-gas-diesel-bio.md) · [Hydro and small hydro](technologies/hydro.md) · [Solar](technologies/solar.md) · [Wind](technologies/wind.md) · [Battery storage](technologies/storage.md): assets, assumptions, sources, options and limitations of each technology |
-| 4 | [Transmission grid](04-transmission-grid.md) | The corridors between areas, the optional second voltage level and the grid tests |
+| 4 | [Transmission grid](04-transmission-grid.md) | The corridors between areas, the optional second voltage level, transmission outages and the grid tests |
 | 5 | [Imports and exports](05-imports-and-exports.md) | The interstate ties, the fixed interstate schedule, Grid-India's import limit and exchange trading |
 | 6 | [Calibration](06-calibration.md) | Observed generation, the energy targets and how to release them |
 | 7 | [Running the model](07-running-the-model.md) | Run configuration, run modes, logging and the other runners |

@@ -1,0 +1,978 @@
+source,element,category,code,start,end,reason,object_type,report_months
+powergrid,"1500MVA,765/400kV ICT-1 AT TIRUVALAM",planned,OSPT,2025-04-06 09:05:00,2025-04-06 15:08:00,ICT Shut down availed for LA IR measurement and relay testing works vide SRLDC code no. CR-04/703/475.,XMER,
+powergrid,"1500MVA,765/400kV ICT-2 AT TIRUVALAM",planned,OSPT,2025-04-13 09:29:00,2025-04-13 15:13:00,ICT Shut down availed for LA IR measurement <(>&<)> relay setting updation vide SRLDC code no. CR-04/1607.,XMER,
+powergrid,230 KV-BHAVNI-SIRUSERI-1,forced,OMSU,2025-05-04 17:05:00,2025-05-04 18:52:00,"Line tripped at Bhavini end only and it is in charged condition from Siruseri end.Siruseri end details: No indication. Bhavini end details (B -G fault): FLR: 65.63 KM, FC: 1.292 Kamps",CKT,
+powergrid,230 KV-BHAVNI-SIRUSERI-1,planned,OSPD,2025-05-27 10:01:00,2025-05-27 12:52:00,Shutdown availed by Bhavini SS for SCADA upgradation works vide code CR-05/3149,CKT,
+powergrid,230 KV-BHAVNI-SIRUSERI-1,planned,OSPD,2025-05-28 10:03:00,2025-05-28 18:56:00,"Shutdown availed by Bhavini for SCADA, BCU <(>&<)> RTU upgradation works",CKT,
+powergrid,230 KV-BHAVNI-SIRUSERI-1,planned,OSPD,2025-06-13 10:08:00,2025-06-13 18:33:00,Emergency Shutdown availed by Bhavini for replacement of disc insulators supporting,CKT,
+powergrid,230 KV-BHAVNI-SIRUSERI-2,planned,OSPD,2025-05-29 10:45:00,2025-05-29 17:34:00,Shut down availed by BHAVINI for SCADA upgradation works vide SRLDC code no. CR-05/3398.,CKT,
+powergrid,230 KV-BHAVNI-SIRUSERI-2,forced,LART,2025-07-07 15:36:00,2025-07-07 15:36:00,"Line auto reclosed on B -G fault. Bhavini end details: M1: FLR: 13.74 KM, FC: 1.609 kA KAmps, M2: NR. Siruseri end details:M1: FLR: 24.6 KM, FC: 4.6 Kamps, M2: NR.* Fault is in Kalivathapattu TLM Jurisdiction.",CKT,
+powergrid,230 KV-BHAVNI-SIRUSERI-2,planned,OSPD,2025-07-19 15:03:00,2025-07-19 16:25:00,Emergency shutdown availed by Bhavini SS for shifting the said circuit from 230KV Bus-II to Bus-I for SF6 gas replenishment works vide code CR-07/3912.,CKT,
+powergrid,230 KV-BHAVNI-SIRUSERI-2,planned,OSPD,2025-08-01 19:53:00,2025-08-01 19:55:00,Hand tripped as per SRLDC instruction for power regulation due to shutdown on of 230kV Kalivanthapattu-Siruseri line vide SRLDC code no. CR- 08/4965.,CKT,
+powergrid,230kV BHAVINI- KANCHIPURAM(TANTRANSCO)-1,planned,OSPT,2025-09-23 10:53:00,2025-09-23 19:10:00,Shutdown availed for AMP of terminal equipment at Bhavni end vide SRLDC code no. CR- 09/3797,CKT,
+powergrid,230kV BHAVINI- KANCHIPURAM(TANTRANSCO)-2,planned,OSPT,2025-09-25 10:02:00,2025-09-25 18:53:00,Shutdown availed for AMP of Terminal Equipments,CKT,
+powergrid,230kV BHAVINI-KANCHIPURAM(TANTRANSCO)- 1,planned,OSPD,2025-05-28 09:48:00,2025-05-28 11:32:00,"Shutdown availed by Bhavini for SCADA, BCU <(>&<)> RTU upgradation works",CKT,
+powergrid,230kV BHAVINI-KANCHIPURAM(TANTRANSCO)- 1,planned,OSPD,2025-07-19 15:16:00,2025-07-19 16:23:00,Emergency shutdown availed by Bhavini SS for shifting the said circuit from 230KV Bus-II to Bus-I for SF6 gas replenishment works vide code CR-07/3914.,CKT,
+powergrid,230kV BHAVINI-KANCHIPURAM(TANTRANSCO)- 1,planned,OSPD,2025-08-01 20:41:00,2025-08-01 20:44:00,Emergency Shut down availed for the line on Bus-2 shifting works vide SRLDC code no. CR-08/220,CKT,
+powergrid,230kV BHAVINI-KANCHIPURAM(TANTRANSCO)- 2,planned,OSPD,2025-05-28 15:13:00,2025-05-28 18:11:00,"Shutdown availed by Bhavini for SCADA, BCU <(>&<)> RTU upgradation works vide SRLDC CR.05/3286.",CKT,
+powergrid,230kV BHAVINI-KANCHIPURAM(TANTRANSCO)- 2,planned,OSPD,2025-07-19 15:21:00,2025-07-19 16:18:00,Emergency shutdown availed by Bhavini SS for shifting the said circuit from 230KV Bus-II to Bus-I for SF6 gas replenishment works vide code CR-07/3915.,CKT,
+powergrid,230kV BHAVINI-KANCHIPURAM(TANTRANSCO)- 2,planned,OSPD,2025-08-01 20:51:00,2025-08-01 20:53:00,Emergency Shut down availed for the line on Bus-2 shifting works vide SRLDC code no. CR-08/220,CKT,
+powergrid,230kV KARAIKAL(PED)-BAHOUR(PED),forced,OMSU,2025-05-21 07:26:00,2025-05-21 09:27:00,Line tripped due to supply failure at Bahoor end.,CKT,
+powergrid,230kV KARAIKAL(PED)-BAHOUR(PED),forced,OMSU,2025-07-13 18:27:00,2025-07-14 09:41:00,,CKT,
+powergrid,230kV KARAIKAL(PED)-BAHOUR(PED),planned,OSPD,2025-07-15 10:19:00,2025-07-15 18:48:00,Shutdown availed by PEB for replacement of 230KV main Bus PT and annual maintenance works,CKT,
+powergrid,230kV KARAIKAL(PED)-BAHOUR(PED),forced,LEFT,2025-07-23 19:48:00,2025-07-23 20:53:00,Line tripped on R -G fault. Line was in idle charged condition as per SRLDC instruction from Bahoor end. R ph insulator decapped and conductor snapped at gantry take off tower @ Bahoor end.,CKT,
+powergrid,230kV KARAIKAL(PED)-BAHOUR(PED),planned,GOMD,2025-07-23 20:53:00,2025-07-24 03:57:00,The outage is due to failure of gantry insulator at PED substation. The delay attribute to PED due to non-facilitating the NBFC due to heavy rain.,CKT,
+powergrid,230kV KARAIKAL(PED)-BAHOUR(PED),planned,OSPD,2025-08-08 10:43:00,2025-08-08 17:09:00,Line idle charged from Bahoor end on Power regulation as per SRLDC instruction vide code CR-07/4532.,CKT,
+powergrid,400KV TUTICORIN GIS -TUTICORIN PS- 1,planned,OSPT,2025-08-19 10:38:00,2025-08-19 18:39:00,Shut down availed for hot spot in line and attending shutdown nature defects vide SRLDC code no. CR-08/2949,CKT,
+powergrid,400kV ALMTHY(TANTRANSCO)- VALLUR(NTECL)-1,planned,LCSD,2025-06-27 09:11:00,2025-06-30 23:59:59,Shutdown availed for de-stringing of 400kV Alamathy-Vallur circuit I and II for TNRDC works from Loc. 55 to 59 vide code CR- 06/4257.,CKT,
+powergrid,400kV ALMTHY(TANTRANSCO)- VALLUR(NTECL)-1,planned,LCSD,2025-07-01 00:00:01,2025-07-02 19:15:00,Shutdown availed for de-stringing of 400kV Alamathy-Vallur circuit I and II for TNRDC works from Loc. 55 to 59 vide code CR- 06/4257.,CKT,
+powergrid,400kV ALMTHY(TANTRANSCO)- VALLUR(NTECL)-1,forced,OMSU,2025-07-18 04:34:00,2025-07-18 07:43:00,"Line tripped on Yph -G fault. Almathy end details: M1: 16 KM, FC: 11.65 KAmps, M2: N.R. Vallur end details:M1: 13km , FC: NR, M2: NR.* 18.07.2025 13:27:45 INDIA (60011256)* Line tripped on Bph -G fault. Almathy end details: M1: 16 KM, FC: 11.65 KAmps, M2: N.R. Vallur end details:M1: 13km , FC: NR, M2: NR.",CKT,
+powergrid,400kV ALMTHY(TANTRANSCO)- VALLUR(NTECL)-1,planned,LCSD,2025-07-18 07:43:00,2025-07-19 01:06:00,Shut down availed for de-stringing works of bottom circuits of MC line to facilitate TNRDC diversion works vide SRLDC code 07/3660.,CKT,
+powergrid,400kV ALMTHY(TANTRANSCO)- VALLUR(NTECL)-1,forced,OMSU,2025-07-19 14:03:00,2025-07-19 15:34:00,"Line tripped on R -G fault only at Alamathy end and Auto reclose successful at Vallur end. Alamathy end details: M1: FLR: 29.12 KM, FC: 11.08 KAmps, M2: FLR: 26.09 KM, FC: 5.57 KAmps. Vallur end details:M1: FLR: 13.0 KM, FC: 20.0 Kamps, M2: Not recorded* Fault is in Sriperumbudur TLM Jurisdiction.",CKT,
+powergrid,400kV ALMTHY(TANTRANSCO)- VALLUR(NTECL)-1,planned,LCSD,2025-07-27 11:39:00,2025-07-27 19:48:00,Emergancy Shut down availed for safety purpose to avoid heavy induction while ERS guy strenthening works in Line#2 at TNRDC ERS site vide SRLDC code no. CR-07/5150.,CKT,
+powergrid,400kV ALMTHY(TANTRANSCO)- VALLUR(NTECL)-1,planned,LCSD,2025-08-13 06:48:00,2025-08-13 23:17:00,"Shut down availed for disconnecting of Vallur – Alamathy Ckt-1 from ERS towers and normalization of M/C towers (i.e., 54 to 59) after completion of TNRDC ERS work vide SRLDC code no. CR-08/2170.",CKT,
+powergrid,400kV ALMTHY(TANTRANSCO)- VALLUR(NTECL)-2,planned,LCSD,2025-06-27 09:40:00,2025-06-30 23:59:59,Shutdown availed for de-stringing of 400kV Alamathy-Vallur circuit I and II for TNRDC works from Loc. 55 to 59 vide code CR- 06/4257.,CKT,
+powergrid,400kV ALMTHY(TANTRANSCO)- VALLUR(NTECL)-2,planned,LCSD,2025-07-01 00:00:01,2025-07-02 19:20:00,Shutdown availed for de-stringing of 400kV Alamathy-Vallur circuit I and II for TNRDC works from Loc. 55 to 59 vide code CR- 06/4257.,CKT,
+powergrid,400kV ALMTHY(TANTRANSCO)- VALLUR(NTECL)-2,planned,LCSD,2025-07-17 09:01:00,2025-07-17 19:32:00,For de-stringing works of bottom circuits of MC line to facilitate TNRDC diversion works vide SRLDC CR.07/3436,CKT,
+powergrid,400kV ALMTHY(TANTRANSCO)- VALLUR(NTECL)-2,forced,OMSU,2025-07-18 04:32:00,2025-07-18 07:43:00,"Line tripped on Yph -G fault. Almathy end details: M1: 15.9 KM, FC: 15.55 KAmps, M2: N.R. Vallur end details:M1: 13km , FC: 11.6 kA, M2: NR.",CKT,
+powergrid,400kV ALMTHY(TANTRANSCO)- VALLUR(NTECL)-2,planned,LCSD,2025-07-18 07:43:00,2025-07-19 01:09:00,Shut down availed for de-stringing works of bottom circuits of MC line to facilitate TNRDC diversion works vide SRLDC code 07/3661.,CKT,
+powergrid,400kV ALMTHY(TANTRANSCO)- VALLUR(NTECL)-2,planned,LCSD,2025-07-27 09:02:00,2025-07-27 19:50:00,Shut down availed for ERS guy strenthening works at TNRDC ERS site vide SRLDC code no. CR-07/5142.,CKT,
+powergrid,400kV ALMTHY(TANTRANSCO)- VALLUR(NTECL)-2,planned,LCSD,2025-08-13 06:49:00,2025-08-13 23:13:00,"Shut down availed for disconnecting of Vallur – Alamathy Ckt-2 from ERS towers and normalization of M/C towers (i.e., 54 to 59) after completion of TNRDC ERS work vide SRLDC code no. CR-08/2171.",CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPD,2025-05-08 10:54:00,2025-05-12 14:58:00,Emergency Shut down availed by KPTCL for rectificaion of conductor snapping works between loc no. 90-91 vide SRLDC code no. CR-05/916.,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPD,2025-06-28 10:37:00,2025-06-28 19:19:00,Emegency shutdown availed by NPCIL for attending hospot vide SRLDC code: 06/4433,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPD,2025-08-04 13:21:00,2025-08-04 20:17:00,"Emergency shutdown availed by KPTCL for facilitating works in 400KV Kaiga-Sirsi (Guttur) circuit-II, for replacing flashed over insulator at location number 277 R-Phase vide code CR-08/743.",CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPT,2025-08-14 11:12:00,2025-08-14 17:58:00,Emergency shutdown availed by Sirsi TLM for replacement of decapped insulator string at Loc. no. 107 vide code CR-08/2363.,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPD,2025-08-15 07:33:00,2025-08-15 21:27:00,"Emergency shutdown is availed by KPTCL Vide SRLDC Code: 08/2481 for Replacement of Damaged / Broken Polymer insulator string by new Silicon rubber composit insulators of 160KN capacity of 400KV Kaiga - Guttur line-I at location No: 37,63,130,158 comi",CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPD,2025-08-16 07:56:00,2025-08-16 19:51:00,Shutdown availed by KPTCL for replacement of C Isolator R Phase male arm vide SRLDC code: 08/2548,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPD,2025-08-17 07:13:00,2025-08-17 19:42:00,Shutdown availed by KPTCL for insulator replacement works vide code CR-08/2682.,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPD,2025-08-18 06:44:00,2025-08-18 20:05:00,Shutdown availed by KPTCL vide SRLDC Code: 08/2761 for replcement of Insulators at KPTCL TLM juridiction.,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPD,2025-08-19 06:36:00,2025-08-19 20:47:00,Shutdown availed by KPTCL vide SRLDC code: 08/2896 for replacement of Insulators in Line under KPTCL TLM juridiction.,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPD,2025-08-20 07:09:00,2025-08-20 20:02:00,Shutdown availed by KPTCL vide SRLDC code: 08/3067 for replacement of Insulators in Line under KPTCL TLM juridiction.,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPD,2025-09-03 06:20:00,2025-09-03 18:28:00,Shutdown availed by KPTCL Vide Code: 08/392 for replacemenmt of insulator in KPTCL TLM juridictions.,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPD,2025-09-04 07:10:00,2025-09-04 19:45:00,Shut down availed by KPTCL for insulator replacement works vide SRLDC code no. CR-09/584,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPD,2025-09-05 06:38:00,2025-09-05 19:40:00,Shut down availed by KPTCL for insulator replacement works in their portion of the line vide SRLDC code no. CR-09/747.,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPD,2025-09-06 06:32:00,2025-09-06 19:25:00,Shut down availed by KPTCL for insulator replacement works vide SRLDC code no. CR-09/912.,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPD,2025-09-07 08:43:00,2025-09-07 19:56:00,Shut down availed by KPTCL vide SRLDC code no. CR-09/1107,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPD,2025-09-08 06:22:00,2025-09-08 20:50:00,Shut down availed by KPTCL for insulator replacement works vide SRLDC code no. CR-09/1248,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPD,2025-09-09 06:01:00,2025-09-11 21:07:00,Shut down availed by KPTCL for insulator replacement works vide SRLDC code no. CR-09/1482,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPD,2025-09-12 06:38:00,2025-09-12 21:00:00,Shut down availed by KPTCL for insulator replacement works vide SRLDC code no. CR-09/2189,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPD,2025-09-13 06:24:00,2025-09-13 20:52:00,Shut Down taken by KPTCL for insulator replacement works vide SRLDC code no. CR-09/2353.,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPD,2025-09-14 06:30:00,2025-09-14 19:27:00,Shut down availed by KPTCL for Insulator replacement works vide SRLDC CR 09/2459.,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPD,2025-09-15 06:35:00,2025-09-15 20:16:00,Shut down availed by KPTCL for insulator replacement works vide code CR-09/2548.,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPD,2025-09-16 06:15:00,2025-09-16 20:27:00,Shut down availed by KPTCL for insulator replacement works vide code CR-09/2713.,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPD,2025-09-17 12:31:00,2025-09-17 23:57:00,Emergency shutdown availed by KPTCL for insulator replacement works vide SRLDC code: 09/2922,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,forced,GOVC,2025-09-19 02:57:00,2025-09-19 09:10:00,Line tripped on operation of over voltage protection at Kaiga end. Direct trip signal received at Guttur end.,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,forced,GOVC,2025-09-20 01:12:00,2025-09-21 20:54:00,Line tripped on operation of over voltage protection at Kaiga end. Direct trip signal received at Guttur end.,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-1,planned,OSPD,2025-09-22 22:20:00,2025-09-28 11:57:00,Emergency Shut down availed by NPCIL for attending Y phase CVT issue at Kaiga end vide SRLDC code no. CR-09/3729.,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-2,forced,OMSU,2025-04-08 13:32:00,2025-04-08 14:45:00,"Line tripped at kaiga end only, on receipt of DT from Sirsi end.",CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-2,forced,OMSU,2025-04-19 23:55:00,2025-04-30 23:59:59,"Line tripped on Y -G fault. Kaiga end details: M1: FLR: 126 KM, FC: 2.81 KAmps, M2: FLR: 125.9 KM, FC: 2.8KAmps. Guttur end details:M1: FLR: 29.98 KM, FC: 9.052 Kamps, M2: FLR: NR KM, FC: 9.4 Kamps.* Fault is in KPTCL Jurisdiction.",CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-2,forced,OMSU,2025-05-01 00:00:01,2025-05-12 15:05:00,"Line tripped on Y -G fault. Kaiga end details: M1: FLR: 126 KM, FC: 2.81 KAmps, M2: FLR: 125.9 KM, FC: 2.8KAmps. Guttur end details:M1: FLR: 29.98 KM, FC: 9.052 Kamps, M2: FLR: NR KM, FC: 9.4 Kamps.* Fault is in KPTCL Jurisdiction.",CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-2,planned,OSPD,2025-07-21 12:27:00,2025-07-23 19:42:00,Shutdown availed by KPTCL for insulator replacement works vide code CR-07/4177.,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-2,planned,OSPD,2025-07-24 08:25:00,2025-07-24 19:14:00,Shut down availed to replace insulators by KPTCL vide SRLDC CR.07/4550,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-2,planned,OSPD,2025-07-25 06:45:00,2025-07-25 18:34:00,Shutdown availed by KPTCL for replacement of Insulator in Line vide SRLDC Code: 07/4711,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-2,planned,OSPD,2025-07-31 08:54:00,2025-07-31 18:37:00,Shutdown availed by KPTCL for attending shutdown nature defects in the line vide SRLDC code: 07/6017,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-2,planned,OSPD,2025-08-01 07:32:00,2025-08-01 18:40:00,Hand tripped as per SRLDC instruction for voltage regulation in the system vide SRLDC code no. CR- 08/3924,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-2,planned,OSPD,2025-08-02 06:47:00,2025-08-04 20:22:00,Hand tripped as per SRLDC instruction for voltage regulation in the system vide SRLDC code no. CR- 08/4670.,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-2,planned,OSPD,2025-08-08 06:23:00,2025-08-08 20:39:00,Shut down availed by KPTCL for insulator replacement works vide SRLDC code no. CR-08/299,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-2,planned,OSPD,2025-08-09 06:32:00,2025-08-09 19:26:00,"Emergency shutdown is availed by KPTCL Vide SRLDC Code: 08/2482 for Replacement of Damaged / Broken Polymer insulator string by new Silicon rubber composit insulators of 160KN capacity of 400KV Kaiga - Guttur line-I <(>&<)> II at location No: 37,63,1",CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-2,planned,OSPD,2025-08-10 06:10:00,2025-08-10 20:01:00,Shut down availed by NPCIL for LA replacment works vide SRLDC code no. CR-08/1890.,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-2,planned,OSPD,2025-08-11 08:28:00,2025-08-13 08:37:00,Shutdown availed by KPTCL for insulator replacement works in the line vide code CR-08/1541.,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-2,planned,OSPD,2025-08-15 07:34:00,2025-08-15 21:34:00,Hand tripped as per SRLDC instruction for voltage regulation in the system vide SRLDC code no. CR- 08/4165,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-2,planned,OSPD,2025-08-16 07:56:00,2025-08-16 19:54:00,Shut down availed by KPTCL for insulator replacement works vide SRLDC code no. CR-08/65.,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-2,forced,OMSU,2025-09-15 13:08:00,2025-09-15 14:25:00,Line Tripped @ Kaiga end only due to DT send from Guttur end.,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-2,planned,OSPD,2025-09-17 12:52:00,2025-09-17 22:29:00,Emergency shutdown availed by KPTCL for insulator replacement works vide SRLDC code: 09/2920,CKT,
+powergrid,400kV KAIGA(NPCIL)-GUTTUR(KPTCL)-2,forced,OMSU,2025-09-27 09:29:00,2025-09-27 09:29:00,,CKT,
+powergrid,400kV KAIGA(NPCIL)-NARENDRA-1,forced,LART,2025-04-08 18:24:00,2025-04-08 18:24:00,"Line autoreclose successful on R phase to Ground fault. Narendra end details: M1: 38.4KMS, 5.68KA, M2: 39.79KMS, 5.659KA, Kaiga end details: M1: 62.9KMS, 4.15KA, M2: 63.48KMS, 4.75KA, Fault in Narendra TLM juridiction.",CKT,
+powergrid,400kV KAIGA(NPCIL)-NARENDRA-1,planned,OSPT,2025-06-01 14:32:00,2025-06-01 16:46:00,Emergency shutdown availed by Sirsi TLM for attending hot spot/sparking observed at loc no 37 bottom phase vide code CR-06/34.,CKT,
+powergrid,400kV KAIGA(NPCIL)-NARENDRA-1,planned,OSPD,2025-08-06 08:12:00,2025-08-07 20:13:00,Shutdown availed by NPCIL for LA replacement at their end vide code CR-08/1168.,CKT,
+powergrid,400kV KAIGA(NPCIL)-NARENDRA-2,planned,OSPD,2025-08-05 09:40:00,2025-08-06 00:44:00,Hand tripped as per SRLDC instruction for voltage regulation in the system vide SRLDC code no. CR- 08/3413(430 - 428Kv).,CKT,
+powergrid,400kV KARAIKUDI-MADURAI,planned,OSPT,2025-07-07 20:02:00,2025-07-07 21:04:00,Emergency shut down availed for removal of entangled kite thread at location number 369 in 400 kV Trichy- Karaikudi and 400 kV Madurai- Karaikudi line vide SRLDC code no. CR-07/1305.,CKT,
+powergrid,400kV KOLAR-THIRUVALAM-1,planned,OSPD,2025-04-08 08:54:00,2025-04-30 23:59:59,Shutdown availed by SR-1 for NHAI diversion works vide code CR-04/907.* 03.05.2025 00:49:29 INDIA (60011256)* Above said line taken into service as Kolar-Sriperumbadur vide SRLDC code CR-05/210,CKT,
+powergrid,400kV KOLAR-THIRUVALAM-1,planned,OSPD,2025-05-01 00:00:01,2025-05-03 00:16:00,Shutdown availed by SR-1 for NHAI diversion works vide code CR-04/907.* 03.05.2025 00:49:29 INDIA (60011256)* Above said line taken into service as Kolar-Sriperumbadur vide SRLDC code CR-05/210,CKT,
+powergrid,400kV KUDAMKULAM(NPCIL)-TIRUNELVELI-1,planned,OSPD,2025-05-25 07:27:00,2025-05-25 18:08:00,Shutdown availed by NPCIL for insulator cleaning and terminal equipment mainatance works vide SRLDC code no. CR- 05/2916.,CKT,
+powergrid,400kV KUDAMKULAM(NPCIL)-TIRUNELVELI-1,planned,OSPD,2025-09-03 07:19:00,2025-09-03 19:15:00,Shut down availed by NPCIL for maintenance works vide SRLDC code no. CR-09/394.,CKT,
+powergrid,400kV KUDAMKULAM(NPCIL)-TIRUNELVELI-2,planned,OSPD,2025-05-02 07:53:00,2025-05-02 18:22:00,Shutdown availed by NPCIL for maintenance works vide code CR-05/84.,CKT,
+powergrid,400kV KUDAMKULAM(NPCIL)-TIRUNELVELI-2,planned,OSPD,2025-09-06 07:05:00,2025-09-06 19:00:00,Shut down availed by NPCIL for maintenance works vide SRLDC code no. CR-09/911.,CKT,
+powergrid,400kV KUDAMKULAM(NPCIL)-TIRUNELVELI-3,planned,OSPD,2025-06-11 06:52:00,2025-06-11 18:04:00,"Shutdown availed by NPCIL. Under opportunity AMP of line terminal equipments and attending shutdown nature defects in line, carried out by Tirunelveli SS <(>&<)> TLM vide SRLDC code CR-06/1426",CKT,
+powergrid,400kV KUDAMKULAM(NPCIL)-TIRUNELVELI-3,forced,LEFT,2025-08-15 06:06:00,2025-08-15 06:29:00,"Line tripped on B -G fault at Tirunelveli end and Auto reclose successfull at Kudankulam end. TNVL end details: M1: FLR: 9.9 KM, FC: 18.4 KAmps, M2: FLR: 10.1 KM, FC: 17.53 KAmps. Kudankulam end details:M1: FLR: 75.1 KM, FC: 3.44 Kamps, M2: FL",CKT,
+powergrid,400kV KUDAMKULAM(NPCIL)-TIRUNELVELI-3,planned,OSPD,2025-09-18 09:04:00,2025-09-18 20:42:00,Shut down availed by NPCIL Kudankulam for maintenance works vide SRLDC code no. CR-09/3051.,CKT,
+powergrid,400kV NAGAPATTINAM-NEYVELI TS1(NLC) EXP,planned,OSPD,2025-09-09 08:19:00,2025-09-09 19:05:00,Shutdown availed by NLC for General maintenance and MRT Testing,CKT,
+powergrid,400kV NAGAPATTINAM-NEYVELI TS1(NLC) EXP,planned,OSPD,2025-09-10 07:56:00,2025-09-10 17:32:00,Shut down availed by NLC for AMP works vide SRLDC code no. CR-09/1733.,CKT,
+powergrid,400kV NAGAPATTINAM-NEYVELI TS2(NLC),forced,LART,2025-04-10 11:28:00,2025-04-10 11:28:00,"Line autoreclose successful on B phase to Ground fault. Nagapattinam end details: M1: 6.38KMS, 11.54KA, M2: N/R, 11.8KA, Neyveli end details: M1: 39.31KMS, 4.09KA, M2: 49.2KMS, 4.18KA, Fault come under Nagappatinam TLM",CKT,
+powergrid,400kV NAGAPATTINAM-NEYVELI TS2(NLC),forced,LART,2025-04-16 09:25:00,2025-04-16 09:25:00,,CKT,
+powergrid,400kV NAGAPATTINAM-NEYVELI TS2(NLC),planned,OSPD,2025-06-10 09:27:00,2025-06-10 17:43:00,Shutdown availed by NLC for preventive maintenance works vide code CR-06/1269.,CKT,
+powergrid,400kV NNTPS(NLC)-ARIYALUR(TNEB)-1,forced,LART,2025-05-16 18:00:00,2025-05-16 18:00:00,"Line autoreclosed successfully on R-G fault. NNTPS end details: M1: FLR: 19.68 KM, FC: 9.012 KAmps, M2: NR. Ariyalur end details:M1: FLR: 51.4 KM, FC: 5.936 Kamps, M2: NR. Fault is in Neyveli TLM Jurisdiction.",CKT,
+powergrid,400kV NNTPS(NLC)-ARIYALUR(TNEB)-1,forced,LART,2025-05-17 00:28:00,2025-05-17 00:28:00,"Line autoreclosed successfully on R-G fault. NNTPS end details: M1: FLR: 46.02 KM, FC: 5.162 KAmps, M2: NR. Ariyalur (TN) end details:M1: FLR: 25.21 KM, FC: 8.767 Kamps, M2: FLR: 26.60 KM, FC: 8.131 Kamps. Fault is in Puducherry TLM Jurisdiction.",CKT,
+powergrid,400kV NNTPS(NLC)-ARIYALUR(TNEB)-1,planned,OSPT,2025-05-18 09:33:00,2025-05-18 12:10:00,Emergency Shut down availed forInsulator replacement works @ loc. 140 vide SRLDC code no. CR-05/2195.,CKT,
+powergrid,400kV NNTPS(NLC)-ARIYALUR(TNEB)-1,forced,OSFD,2025-07-16 11:37:00,2025-07-16 12:13:00,Line hand tripped by Ariyalur SS operator. DT received at NNTPS end.,CKT,
+powergrid,400kV NNTPS(NLC)-ARIYALUR(TNEB)-1,planned,OSPT,2025-08-17 08:58:00,2025-08-17 18:16:00,Shutdown availed for replacement of suspected/ defected insulators in the line vide code CR-08/2695.,CKT,
+powergrid,400kV NNTPS(NLC)-ARIYALUR(TNEB)-1,planned,OSPT,2025-09-30 10:32:00,2025-09-30 14:02:00,Emergency shutdown availed by Neyveli TLM to replace defective insulator strings at Loc. No. 77 (due to hotspot) vide code CR- 09/4843.,CKT,
+powergrid,400kV NNTPS(NLC)-ARIYALUR(TNEB)-2,forced,LEFT,2025-08-07 12:32:00,2025-08-07 19:22:00,Shutdown availed for replacement of suspected/ defected insulators in the line,CKT,
+powergrid,400kV NNTPS(NLC)-ARIYALUR(TNEB)-2,planned,OSPT,2025-08-16 09:28:00,2025-08-16 17:10:00,"Line tripped on Y-G fault.* NNTPS end details: M1: FLR: 53.44 KM, FC: 5.47 KAmps, M2: FLR: 53.44 KM, FC: 5.25 Kamps.* Ariyalur end details: M1: FLR: 7.65 KM, FC: 14.28 Kamps, M2: FLR: 7.9 KM, FC: 12.93 Kamps* Fault is in Pondicherry TLM Jurisdic",CKT,
+powergrid,400kV NNTPS(NLC)-ARIYALUR(TNEB)-2,planned,OSPT,2025-09-24 10:57:00,2025-09-24 13:49:00,Emergency shutdown availed for replacement of defective insuator at Loc no: 52 vide SRLDCcode: 09/3664.,CKT,
+powergrid,400kV PUGALUR GIS- E.PALAYM(TANTRANSCO)-1,planned,OSPT,2025-07-29 09:18:00,2025-07-29 19:26:00,Shutdown availed for AMP works and for attending shutdown nature defects in the line vide code CR-07/5563,CKT,
+powergrid,400kV PUGALUR GIS- E.PALAYM(TANTRANSCO)-2,planned,OSPT,2025-07-30 09:20:00,2025-07-30 17:48:00,Shutdown availed for AMP works and to attend shutdown nature defects in the line vide SRLDC code: 07/5791,CKT,
+powergrid,400kV PUGALUR-ARASUR-1,forced,LEFT,2025-08-05 00:48:00,2025-08-05 06:55:00,Shutdown availed for AMP woks and for attending shutdown nature defects in the line vide code CR-08/2781,CKT,
+powergrid,400kV PUGALUR-ARASUR-1,planned,OSPT,2025-08-18 09:06:00,2025-08-18 19:00:00,"Line tripped on R -G fault. Pugalur HVDC end details: M1: FLR: 46.90 KM, FC: 5.6 KAmps, M2: FLR: 38.6 KM, FC: 5.35 KAmps. Arasur end details:M1: FLR: 15.7 KM, FC: 11.3 Kamps, M2: FLR: 17.8 KM, FC: 10.4 Kamps. Fault is in Udumalpet TLM Jurisdic",CKT,
+powergrid,400kV PUGALUR-ARASUR-2,planned,OSPT,2025-09-27 09:03:00,2025-09-27 18:39:00,Shut down availed for AMP by substations and shutdown nature defects rectification by TLMs vide SRLDC code no. CR-09/4390.,CKT,
+powergrid,400kV TIRUNELVELI-TUTICORIN PS,forced,LART,2025-09-08 16:12:00,2025-09-08 16:12:00,,CKT,
+powergrid,400kV TIRUVALAM-SRIPERUMDUR-1,planned,OSPD,2025-04-08 08:54:00,2025-04-08 10:20:00,Shutdown availed by SR-1 for facilitating NHAI diversion works on 400kV KOLAR - THIRUVALAM-1 circuit vide code CR-04/908.,CKT,
+powergrid,400kV TIRUVALAM-SRIPERUMDUR-1,planned,OSPD,2025-05-02 23:10:00,2025-05-03 00:16:00,Line hand tripped to facilitate charging of 400kV Kolar-Sriperumbadur line. Above said line taken into service as Kolar- Sriperumbadur CR-05/210,CKT,
+powergrid,400kV TUTICORIN GIS -TUTICORIN PS- 3,planned,OSPT,2025-08-20 09:45:00,2025-08-20 18:09:00,Shut down availed for AMP works vide SRLDC code no. CR-08/3102.,CKT,
+powergrid,400kV TUTICORIN PS-KUDAMKULAM(NPCIL)-2,planned,OSPD,2025-04-16 07:32:00,2025-04-16 19:12:00,Shutdown availed by Kudankulam PS for Insulator cleaning works and switchyard maintenance works vide code CR-04/1880.,CKT,
+powergrid,400kV TUTICORIN PS-KUDAMKULAM(NPCIL)-2,planned,OSPD,2025-09-18 09:01:00,2025-09-18 20:33:00,Shut down availed by NPCIL Kudankulam for maintenance works vide SRLDC code no. CR-09/3049.,CKT,
+powergrid,400kV TUTICORIN PS-KUDAMKULAM(NPCIL)-2,planned,OSPD,2025-09-19 10:04:00,2025-09-19 20:29:00,Shut down availed by NPCIL for maintenance works vide SRLDC code no. CR-09/3225.,CKT,
+powergrid,400kV TUTICORIN PS-TUTICORIN JV(NTPL)-2,planned,OSPD,2025-07-11 10:52:00,2025-07-11 20:22:00,Emergency Shut down availed by NTPL vide SRLDC code no. CR-07/2065.,CKT,
+powergrid,400kV UDMALPET-ARASUR-1,planned,OSPT,2025-09-18 09:18:00,2025-09-18 19:52:00,Shut down availed for terminal equipment AMP works vide SRLDC code no. CR-09/3050.,CKT,
+powergrid,400kV UDMALPET-ARASUR-2,planned,OSPT,2025-09-19 09:22:00,2025-09-19 19:34:00,Shut down availed for terminal euipment AMP works vide SRLDC code no. CR-09/3212.,CKT,
+powergrid,400kV UDUMAPALET- E.PALAYM(TANTRANSCO)-1,planned,OSPT,2025-07-29 09:18:00,2025-07-29 19:26:00,Shutdown availed for AMP works and for attending shutdown nature defects in the line vide code CR-07/5563,CKT,
+powergrid,400kV UDUMAPALET- E.PALAYM(TANTRANSCO)-2,planned,OSPT,2025-07-30 09:20:00,2025-07-30 17:48:00,Shutdown availed for AMP works and to attend shutdown nature defects in the line vide SRLDC code: 07/5791,CKT,
+powergrid,"500MVA,400/230kV ICT-4 AT HOSUR",planned,OSPT,2025-04-05 08:55:00,2025-04-05 20:51:00,Shut down availed for warranty test <(>&<)> AMP works vide SRLDC code no. CR-04/608,XMER,
+srldc,220KV-SULURPET-GUMMIDIPOONDI-1,forced,,2025-04-21 13:41:00,2025-04-21 18:22:00,Tripped,line,2025-04
+srldc,220KV-SULURPET-GUMMIDIPOONDI-1,forced,,2025-05-19 12:07:00,2025-05-19 18:40:00,Attending Trip ckt -2 faulty,line,2025-05
+srldc,220KV-SULURPET-GUMMIDIPOONDI-1,forced,,2025-06-09 13:45:00,2025-07-25 16:30:00,TRIPPED ON 3 PHASE FAULT,line,2025-06 2025-07
+srldc,220KV-SULURPET-GUMMIDIPOONDI-1,forced,,2025-07-28 10:33:00,2025-07-28 11:47:00,TRIPPED ON C-N FAULT,line,2025-07
+srldc,220KV-SULURPET-GUMMIDIPOONDI-1,forced,,2025-10-04 19:42:00,2025-10-04 20:32:00,Tripped only at TN endAPTRANSCO,line,2025-10
+srldc,220KV-SULURPET-GUMMIDIPOONDI-1,forced,,2025-10-04 21:02:00,2025-10-05 00:49:00,Tripped,line,2025-10
+srldc,220KV-SULURPET-GUMMIDIPOONDI-1,forced,,2025-10-06 12:24:00,2025-10-06 12:50:00,Tripped on B-N Fault,line,2025-10
+srldc,220KV-SULURPET-GUMMIDIPOONDI-1,forced,,2026-02-04 17:48:00,2026-02-23 21:18:00,Now import towards TN. To regulate flow on 230kV NCTPS-Tondiarpet D/C,line,2026-02
+srldc,220KV-SULURPET-GUMMIDIPOONDI-1,forced,,2026-02-27 11:39:00,2026-02-27 12:51:00,"TN: DP, Z-1, Y-N, 31.22 Kms, 1.178 kA;",line,2026-02
+srldc,220KV-TIRUNELVELI-EDAMON-1,planned,,2025-08-01 09:50:00,2025-08-01 15:04:00,AMP Works and attending shutdown nature defects in the line,line,2025-08
+srldc,220KV-TIRUNELVELI-EDAMON-2,planned,,2025-07-20 09:18:00,2025-07-20 18:01:00,AMP Works and attending shutdown nature defects in the line,line,2025-07
+srldc,220KV-TIRUNELVELI-EDAMON-2,planned,,2026-01-10 10:21:00,2026-01-10 14:47:00,For AMP of terminal equipments.,line,2026-01
+srldc,220KV-TUMKUR-ANTHARASHANHALLI-1,forced,,2025-08-19 14:28:00,2025-08-22 12:52:00,TRIPPED ON Y-N FAULTKPTCL,line,2025-08
+srldc,220KV-TUMKUR-ANTHARASHANHALLI-1,forced,,2025-09-13 09:31:00,2025-09-13 12:40:00,Tripped on Distance protection relay(carbon fiber rod got struck on line between tower no,line,2025-09
+srldc,220KV-TUMKUR-ANTHARASHANHALLI-1,forced,,2025-10-08 11:53:00,2025-10-08 22:47:00,TRIPPED ON Y-N FAULTKPTCL,line,2025-10
+srldc,220KV-TUMKUR-ANTHARASHANHALLI-1,forced,,2025-10-08 23:00:00,2025-10-09 17:54:00,"Tripped at Antharashanhalli end, Y-N Fault FC 8.34 KAmps and distance 9.53 Kms",line,2025-10
+srldc,220KV-TUMKUR-ANTHARASHANHALLI-1,forced,,2025-12-21 17:11:00,2025-12-21 19:57:00,"220KV LINE 21-12-25 17:11 21-12-25KPTCL 19:57circuit tower at Location tower no 42 near Muddhenahalli, kestur roadtumkur. In order to",line,2025-12
+srldc,220KV-TUMKUR-ANTHARASHANHALLI-1,forced,,2026-01-22 17:07:00,2026-01-22 20:42:00,for attending R phase jump snappinig connecting wavetrap on Line-2KPTCL,line,2026-01
+srldc,220KV-TUMKUR-ANTHARASHANHALLI-2,forced,,2025-07-02 07:30:00,2025-07-02 09:24:00,DC EARTH FAULT,line,2025-07
+srldc,220KV-TUMKUR-ANTHARASHANHALLI-2,planned,,2025-08-19 12:40:00,2025-08-19 15:45:00,AMP of Terminal Equipments,line,2025-08
+srldc,220KV-TUMKUR-ANTHARASHANHALLI-2,forced,,2025-09-13 09:31:00,2025-09-13 12:49:00,Tripped on Distance protection relay(carbon fiber rod got struck on line between tower no,line,2025-09
+srldc,220KV-TUMKUR-ANTHARASHANHALLI-2,forced,,2025-10-08 17:57:00,2025-10-08 22:45:00,To attend Line-1 fault KPTCL,line,2025-10
+srldc,220KV-TUMKUR-ANTHARASHANHALLI-2,forced,,2025-10-09 14:08:00,2025-10-09 17:55:00,To attend the fault of Line1KPTCL,line,2025-10
+srldc,220KV-TUMKUR-ANTHARASHANHALLI-2,forced,,2025-12-21 03:29:00,2025-12-21 19:57:00,220KV LINE 21-12-25 03:29KPTCL 19:57 21-12-25TRIPPED ON B-N FAULT,line,2025-12
+srldc,220KV-TUMKUR-ANTHARASHANHALLI-2,forced,,2026-01-22 09:23:00,2026-01-22 20:43:00,R phase jump snapped- connecting wavetrap at AntharasanahalliKPTCL,line,2026-01
+srldc,220KV-TUMKUR-MADHUGIRI-1,forced,,2025-05-31 09:11:00,2025-05-31 22:11:00,R-N fault,line,2025-05
+srldc,220KV-TUMKUR-MADHUGIRI-1,forced,,2025-10-20 03:00:00,2025-10-20 07:52:00,TRIPPED ON OVER VOLTAGE.,line,2025-10
+srldc,220KV-TUMKUR-MADHUGIRI-1,forced,,2025-12-11 16:27:00,2025-12-11 18:18:00,220KV LINE TO attend 220kV 'B' ph CT oil leakageKPTCL11-12-25 16:27 11-12-25 18:18,line,2025-12
+srldc,220KV-TUMKUR-MADHUGIRI-2,forced,,2025-06-01 11:31:00,2025-06-01 16:07:00,To attend Madhugiri - V.N pura KIADB Line fault,line,2025-06
+srldc,230KV-ARASUR_PG-ARASUR-1,planned,,2025-05-25 07:19:00,2025-05-26 12:23:00,Karamadai I & 110KV Arasur - Karuvallur II # for making LILO of the existing 110KV,line,2025-05
+srldc,230KV-ARASUR_PG-ARASUR-1,planned,,2025-10-10 11:32:00,2025-10-10 17:38:00,Preventive maintenance for bay equipments .,line,2025-10
+srldc,230KV-ARASUR_PG-ARASUR-1,planned,,2025-12-12 11:51:00,2025-12-12 16:47:00,Preventive maintenance for bay equipments .,line,2025-12
+srldc,230KV-ARASUR_PG-ARASUR-1,forced,,2026-03-04 22:45:00,2026-03-05 00:16:00,To attend Glow rectification work in Y Phase of Line isolatolrs,line,2026-03
+srldc,230KV-ARASUR_PG-ARASUR-2,planned,,2025-05-25 07:20:00,2025-05-26 12:24:00,Karamadai I & 110KV Arasur - Karuvallur II # for making LILO of the existing 110KV,line,2025-05
+srldc,230KV-ARASUR_PG-ARASUR-2,planned,,2025-12-08 12:55:00,2025-12-08 17:45:00,08.12.2025 instead of 15.12.2025 (OCC 232 approved vide RQ98656). 100 MW load,line,2025-12
+srldc,230KV-ARASUR_PG-ARASUR-2,forced,,2026-02-01 10:23:00,2026-02-01 16:25:00,To attend weak jumper and damaged clamp replacement works at tower Loc no.22 .,line,2026-02
+srldc,230KV-ARASUR_PG-GOBI-1,planned,,2025-05-05 09:36:00,2025-05-05 17:40:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-05
+srldc,230KV-ARASUR_PG-GOBI-1,forced,,2025-05-23 13:52:00,2025-05-23 17:08:00,blast,line,2025-05
+srldc,230KV-ARASUR_PG-GOBI-1,planned,,2025-06-08 09:45:00,2025-06-08 14:11:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-06
+srldc,230KV-ARASUR_PG-GOBI-1,forced,,2025-10-29 13:14:00,2025-10-29 20:02:00,tripped on sotf,line,2025-10
+srldc,230KV-ARASUR_PG-GOBI-1,planned,,2025-11-12 09:39:00,2025-11-12 16:46:00,AMP of Terminal Equipments,line,2025-11
+srldc,230KV-ARASUR_PG-GOBI-1,planned,,2025-12-17 12:52:00,2025-12-17 13:05:00,VSC Mock blackstart,line,2025-12
+srldc,230KV-ARASUR_PG-GOBI-1,planned,,2025-12-17 14:02:00,2025-12-17 14:43:00,VSC Mock blackstart,line,2025-12
+srldc,230KV-ARASUR_PG-GOBI-1,forced,,2025-12-23 14:20:00,2025-12-23 15:40:00,To remove hanging polythene paper at tower loc.174 in Y phase.TANTRANSCO,line,2025-12
+srldc,230KV-ARASUR_PG-GOBI-1,planned,,2026-02-07 09:45:00,2026-02-07 12:44:00,"( Breaker, CT, Isolator, LAS, Line maintenance and tree",line,2026-02
+srldc,230KV-ARASUR_PG-INGUR-1,planned,,2025-05-13 10:12:00,2025-05-13 16:50:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-05
+srldc,230KV-ARASUR_PG-INGUR-1,planned,,2025-06-17 10:13:00,2025-06-17 15:01:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-06
+srldc,230KV-ARASUR_PG-INGUR-1,planned,,2025-07-29 09:10:00,2025-07-30 20:10:00,loc 33-34 2. Stringing of 6 nos. new conductors from new loc 1 to new loc 2 (230kV,line,2025-07
+srldc,230KV-ARASUR_PG-INGUR-1,planned,,2025-09-16 09:35:00,2025-09-16 17:56:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-09
+srldc,230KV-ARASUR_PG-INGUR-1,planned,,2025-11-18 14:45:00,2025-11-18 17:28:00,Preventive maintenance for bay equipments .,line,2025-11
+srldc,230KV-ARASUR_PG-KARUVALUR,planned,,2025-07-13 12:40:00,2025-07-13 18:20:00,Already SD was Approved in OCC for 06.07.2025 but TNEB has deffered SD due to,line,2025-07
+srldc,230KV-ARASUR_PG-KARUVALUR,planned,,2025-09-06 10:25:00,2025-09-06 16:42:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-09
+srldc,230KV-ARASUR_PG-KARUVALUR,planned,,2025-10-03 10:25:00,2025-10-03 18:11:00,Preventive maintenance for bay equipments .,line,2025-10
+srldc,230KV-ARASUR_PG-KARUVALUR,planned,,2025-12-06 10:04:00,2025-12-06 17:01:00,Preventive maintenance for bay equipments .,line,2025-12
+srldc,230KV-ARASUR_PG-KARUVALUR,planned,,2026-01-02 10:42:00,2026-01-02 15:23:00,"( Breaker, CT, Isolator, LAS, Line maintenance and tree",line,2026-01
+srldc,230KV-ARASUR_PG-TIRUPPUR-1,planned,,2025-05-15 09:41:00,2025-05-15 15:40:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-05
+srldc,230KV-ARASUR_PG-TIRUPPUR-1,forced,,2025-05-20 16:08:00,2025-05-20 19:51:00,hot spot in Bphase at Loc 24 in order to avoid the,line,2025-05
+srldc,230KV-ARASUR_PG-TIRUPPUR-1,planned,,2025-06-19 11:07:00,2025-06-19 15:53:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-06
+srldc,230KV-ARASUR_PG-TIRUPPUR-1,planned,,2025-07-17 11:25:00,2025-07-17 16:52:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-07
+srldc,230KV-ARASUR_PG-TIRUPPUR-1,planned,,2025-08-14 09:25:00,2025-08-14 14:16:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-08
+srldc,230KV-ARASUR_PG-TIRUPPUR-1,forced,,2026-01-07 14:07:00,2026-01-07 21:02:00,Two nos critical hot spots in the range 188 Degree & 102 Degree have been observed in the Line isolator,line,2026-01
+srldc,230KV-BAHOOR-KARAIKAL-1,forced,,2025-05-21 07:36:00,2025-05-21 09:27:00,Due to tripping of 230 KV Bahoor and 230 KV Karaikal,line,2025-05
+srldc,230KV-BAHOOR-KARAIKAL-1,forced,,2025-12-15 10:25:00,2025-12-15 18:24:00,To facilitate shudown of 400kV NNTPP-pONDY,line,2025-12
+srldc,230KV-BAHOOR-KARAIKAL-1,forced,,2025-12-18 10:27:00,,15:18230 kV R-phase jumper at Bus–2 (switch end) of the 230 kV Karaikal–Bahour line got,line,2025-12
+srldc,230KV-BHAVANI-KANCHIPURAM-1,planned,,2025-05-28 09:48:00,,"OCC permits. Requested to considered the PNOCC permit, Due to unforeseen jobs minor",line,2025-05
+srldc,230KV-BHAVANI-SIRUSERI-1,forced,,2025-04-26 11:12:00,2025-04-26 18:50:00,Open at Siruseri to facilitate 400kV KVPT-SHLNGLR S/C SHUTDOWN,line,2025-04
+srldc,230KV-BHAVANI-SIRUSERI-1,forced,,2025-05-04 17:06:00,2025-05-04 18:52:00,"tripped only at Bhavini on DP, Z-1, B-N",line,2025-05
+srldc,230KV-BHAVANI-SIRUSERI-1,planned,,2025-05-27 10:01:00,2025-05-27 12:52:00,Replacement of CB Operating mechanism of all Phase,line,2025-05
+srldc,230KV-BHAVANI-SIRUSERI-1,planned,,2025-05-28 10:04:00,2025-05-28 18:56:00,Replacement of CB Operating mechanism of all Phase,line,2025-05
+srldc,230KV-BHAVANI-SIRUSERI-1,forced,,2025-06-13 10:08:00,2025-06-13 18:33:00,Insulator found broken condition and the line was found hanging inside Bhavini campus,line,2025-06
+srldc,230KV-BHAVANI-SIRUSERI-1,forced,,2025-08-30 21:40:00,2025-08-31 00:55:00,To control loading on 230 kV Srisueri - Sholinganallur for facilitating ESD of 230 KLVPT,line,2025-08
+srldc,230KV-BHAVANI-SIRUSERI-1,forced,,2025-10-18 06:17:00,2025-10-18 08:14:00,Zone1 protection operated from Y-PhasePOWERGRID,line,2025-10
+srldc,230KV-BHAVANI-SIRUSERI-1,forced,,2025-11-03 06:12:00,2025-11-03 07:03:00,Reason awaited,line,2025-11
+srldc,230KV-BHAVANI-SIRUSERI-1,planned,,2025-11-19 08:18:00,2025-11-19 20:29:00,POWERGRID 230KV LINE 19-11-25 08:18 19-11-25 MICOM P437 Relay replacement Work at BHAVINI Switchyard 20:29,line,2025-11
+srldc,230KV-BHAVANI-SIRUSERI-1,forced,,2025-11-28 10:19:00,2025-11-28 19:43:00,Opened to facilitate SD of 400kV KVPT-SLNR 2,line,2025-11
+srldc,230KV-BHAVANI-SIRUSERI-1,forced,,2025-12-03 04:25:00,2025-12-03 05:38:00,"Tripped only at Bhavini, DP, Z-1; Y-B",line,2025-12
+srldc,230KV-BHAVANI-SIRUSERI-1,planned,,2025-12-26 05:59:00,2025-12-26 10:48:00,To facilitate Sholinganallur ICT2 shutdown,line,2025-12
+srldc,230KV-BHAVANI-SIRUSERI-1,planned,,2025-12-30 14:02:00,2025-12-30 17:56:00,To facilitate Sholinganallur Bus2 shutdown,line,2025-12
+srldc,230KV-BHAVANI-SIRUSERI-1,planned,,2026-01-30 10:20:00,2026-01-30 20:39:00,Replacement of All 3 phase MB boxes at Siruseri end.,line,2026-01
+srldc,230KV-BHAVANI-SIRUSERI-1,forced,,2026-02-03 11:54:00,2026-02-03 12:58:00,LBB of AT-2 operated at Siruseri,line,2026-02
+srldc,230KV-BHAVANI-SIRUSERI-1,forced,,2026-03-07 04:33:00,2026-03-07 21:45:00,Tripped at Bhavini end only on B-N fault,line,2026-03
+srldc,230KV-BHAVANI-SIRUSERI-2,forced,,2025-04-26 11:12:00,2025-04-26 18:52:00,Open at Siruseri to facilitate 400kV KVPT-SHLNGLR S/C SHUTDOWN,line,2025-04
+srldc,230KV-BHAVANI-SIRUSERI-2,planned,,2025-05-29 10:45:00,2025-05-29 17:34:00,Replacement of CB Operating mechanism of all Phase and replacement of R-Ph CB pole,line,2025-05
+srldc,230KV-BHAVANI-SIRUSERI-2,forced,,2025-07-19 15:03:00,2025-07-19 16:25:00,recommendation by OEM. Hence SRLDC requested to consider the emergency permit,line,2025-07
+srldc,230KV-BHAVANI-SIRUSERI-2,forced,,2025-08-30 21:40:00,2025-08-31 00:55:00,To control loading on 230 kV Srisueri - Sholinganallur for facilitating ESD of 230 KLVPT,line,2025-08
+srldc,230KV-BHAVANI-SIRUSERI-2,forced,,2025-10-18 06:17:00,2025-10-18 18:33:00,R-ph insulator failure at Bhavani end,line,2025-10
+srldc,230KV-BHAVANI-SIRUSERI-2,forced,,2025-11-28 10:19:00,2025-11-28 19:43:00,230KV LINE 28-11-25 10:19 28-11-25 Opened to facilitate SD of 400kV KVPT-SLNR 2POWERGRID19:43,line,2025-11
+srldc,230KV-BHAVANI-SIRUSERI-2,forced,,2025-12-01 14:37:00,2025-12-02 17:52:00,B-phase insulator cut and hanging in BHAVINI switch yard,line,2025-12
+srldc,230KV-BHAVANI-SIRUSERI-2,planned,,2025-12-26 05:59:00,2025-12-26 10:48:00,To facilitate Sholinganallur ICT2 shutdown,line,2025-12
+srldc,230KV-BHAVANI-SIRUSERI-2,planned,,2025-12-29 09:24:00,2025-12-30 21:11:00,POWERGRID 230KV LINE 29-12-25 09:24 30-12-25 21:11 08.12.2025 09:00 to 09.12.2025 17:00. But the same could not be availed due to Cyclone,line,2025-12
+srldc,230KV-BHAVANI-SIRUSERI-2,forced,,2026-02-03 11:54:00,2026-02-03 12:59:00,LBB of AT-2 operated at Siruseri,line,2026-02
+srldc,230KV-HOSUR_PG-GURUBARAPALLI,forced,,2025-04-24 13:05:00,2025-04-24 17:14:00,"R-B FAULT, FAULT CURRENT 11.5kA at Hosur end",line,2025-04
+srldc,230KV-HOSUR_PG-GURUBARAPALLI,planned,,2025-05-13 10:43:00,2025-05-13 15:56:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-05
+srldc,230KV-HOSUR_PG-GURUBARAPALLI,forced,,2025-07-03 09:30:00,2025-07-03 14:59:00,Lorry crashed into tower between Shoolagiri and Gurubarapalli,line,2025-07
+srldc,230KV-HOSUR_PG-GURUBARAPALLI,planned,,2025-08-12 09:49:00,2025-08-12 15:22:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-08
+srldc,230KV-HOSUR_PG-GURUBARAPALLI,planned,,2025-09-09 10:59:00,2025-09-09 16:40:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-09
+srldc,230KV-HOSUR_PG-GURUBARAPALLI,planned,,2025-10-14 10:26:00,2025-10-14 14:28:00,Preventive maintenance for bay equipments .,line,2025-10
+srldc,230KV-HOSUR_PG-GURUBARAPALLI,planned,,2025-11-11 10:31:00,2025-11-11 19:18:00,Preventive maintenance for bay equipments .,line,2025-11
+srldc,230KV-HOSUR_PG-GURUBARAPALLI,forced,,2025-12-03 12:35:00,2025-12-03 14:55:00,Tripped on B-N fault 7.5 km 4.1kA SOTF acted,line,2025-12
+srldc,230KV-HOSUR_PG-GURUBARAPALLI,planned,,2025-12-09 10:15:00,2025-12-09 16:39:00,Preventive maintenance for bay equipments .,line,2025-12
+srldc,230KV-HOSUR_PG-HOSUR-1,planned,,2025-06-12 09:56:00,2025-06-12 21:41:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-06
+srldc,230KV-HOSUR_PG-HOSUR-1,planned,,2025-08-02 09:54:00,2025-08-02 17:31:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-08
+srldc,230KV-HOSUR_PG-HOSUR-1,planned,,2025-10-09 10:34:00,2025-10-09 17:15:00,"newly proposed 3rd 160MVA Auto Transformer. In Hosur 230KV SS, all down stream",line,2025-10
+srldc,230KV-HOSUR_PG-HOSUR-1,forced,,2025-10-09 17:18:00,2025-10-09 19:08:00,"230KV LINE 09-10-25 17:18 09-10-25 19:08TANTRANSCO After closing the line at 17:15 Hrs, heavy arc observed at 17:18 Hrs at TN end. Hence line",line,2025-10
+srldc,230KV-HOSUR_PG-HOSUR-1,planned,,2025-12-06 10:53:00,2025-12-06 14:16:00,Preventive maintenance for bay equipments .,line,2025-12
+srldc,230KV-HOSUR_PG-HOSUR-1,planned,,2026-01-03 10:48:00,2026-01-03 16:08:00,"( Breaker, CT, Isolator, LAS, Line maintenance and tree",line,2026-01
+srldc,230KV-HOSUR_PG-HOSUR-2,planned,,2025-06-24 09:16:00,2025-06-24 18:33:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-06
+srldc,230KV-HOSUR_PG-HOSUR-2,planned,,2025-10-09 10:31:00,2025-10-09 17:19:00,"newly proposed 3rd 160MVA Auto Transformer. In Hosur 230KV SS, all down stream",line,2025-10
+srldc,230KV-HOSUR_PG-HOSUR-2,planned,,2025-12-16 10:17:00,2025-12-16 18:52:00,Preventive maintenance for bay equipments .,line,2025-12
+srldc,230KV-HOSUR_PG-HOSUR-2,planned,,2026-01-20 11:01:00,2026-01-20 16:29:00,"( Breaker, CT, Isolator, LAS, Line maintenance and tree",line,2026-01
+srldc,230KV-HOSUR_PG-TIRUPATTUR-1,forced,,2025-04-23 12:45:00,2025-04-23 13:58:00,tripped on R-N Fault,line,2025-04
+srldc,230KV-HOSUR_PG-TIRUPATTUR-1,forced,,2025-04-23 14:13:00,2025-04-23 18:14:00,Tripped,line,2025-04
+srldc,230KV-HOSUR_PG-TIRUPATTUR-1,forced,,2025-04-24 07:40:00,2025-04-24 09:34:00,Tripped,line,2025-04
+srldc,230KV-HOSUR_PG-TIRUPATTUR-1,planned,,2025-06-21 10:00:00,2025-06-21 17:18:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-06
+srldc,230KV-HOSUR_PG-TIRUPATTUR-1,planned,,2025-07-24 15:22:00,2025-07-24 18:59:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-07
+srldc,230KV-HOSUR_PG-TIRUPATTUR-1,planned,,2025-11-15 09:38:00,2025-11-15 15:19:00,requested on 15.11.2025 based the following downstream 110KV SS total shutdown,line,2025-11
+srldc,230KV-HOSUR_PG-UDANAPALLI-1,planned,,2025-07-02 09:29:00,2025-07-02 18:48:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-07
+srldc,230KV-HOSUR_PG-UDANAPALLI-1,planned,,2025-08-05 11:29:00,2025-08-05 16:42:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-08
+srldc,230KV-HOSUR_PG-UDANAPALLI-1,planned,,2025-12-11 09:28:00,2025-12-11 15:40:00,Preventive maintenance for bay equipments .,line,2025-12
+srldc,230KV-HOSUR_PG-UDANAPALLI-1,planned,,2026-01-13 11:47:00,2026-01-13 15:28:00,"( Breaker, CT, Isolator, LAS, Line maintenance and tree",line,2026-01
+srldc,230KV-HOSUR_PG-UDANAPALLI-2,planned,,2025-05-20 10:00:00,2025-05-20 19:20:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-05
+srldc,230KV-HOSUR_PG-UDANAPALLI-2,planned,,2025-07-15 09:21:00,2025-07-15 18:37:00,"Breaker, CT, Isolator, LAS, Line maintenance and tree clearance) and P&C testing",line,2025-07
+srldc,230KV-HOSUR_PG-UDANAPALLI-2,planned,,2025-08-13 10:10:00,2025-08-13 14:45:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-08
+srldc,230KV-HOSUR_PG-UDANAPALLI-2,planned,,2025-09-16 10:30:00,2025-09-16 13:02:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-09
+srldc,230KV-HOSUR_PG-UDANAPALLI-2,planned,,2025-11-19 09:06:00,2025-11-19 17:17:00,TANTRANSCO 230KV LINE 19-11-25 09:06 19-11-25 Preventive maintenance for bay equipments .17:17,line,2025-11
+srldc,230KV-HOSUR_PG-UDANAPALLI-2,forced,,2025-12-05 14:52:00,2025-12-05 19:58:00,tripped on R-N FaultTANTRANSCO,line,2025-12
+srldc,230KV-HOSUR_PG-UDANAPALLI-2,planned,,2025-12-18 09:32:00,2025-12-18 17:07:00,Preventive maintenance for bay equipments .,line,2025-12
+srldc,230KV-HOSUR_PG-UDANAPALLI-2,planned,,2026-01-23 13:57:00,2026-01-23 17:54:00,"( Breaker, CT, Isolator, LAS, Line maintenance and tree",line,2026-01
+srldc,230KV-KALVENDAPATTU-KADAPERI,planned,,2025-04-06 09:26:00,2025-04-06 14:39:00,Equipment maintenance work,line,2025-04
+srldc,230KV-KALVENDAPATTU-KADAPERI,forced,,2025-05-04 16:14:00,2025-05-04 21:52:00,"due to heavy wind ,rain and lightning",line,2025-05
+srldc,230KV-KALVENDAPATTU-KADAPERI,forced,,2025-05-09 04:48:00,2025-05-09 10:22:00,wind on,line,2025-05
+srldc,230KV-KALVENDAPATTU-KADAPERI,planned,,2025-09-27 12:36:00,2025-09-27 18:11:00,Line Maintenance work,line,2025-09
+srldc,230KV-KALVENDAPATTU-KADAPERI,planned,,2025-10-25 10:26:00,2025-10-25 16:50:00,Monthly Maintenance Work and annual relay testing work,line,2025-10
+srldc,230KV-KALVENDAPATTU-KADAPERI,planned,,2025-11-05 09:44:00,2025-11-05 18:01:00,Equipment Maintenance Work,line,2025-11
+srldc,230KV-KALVENDAPATTU-KADAPERI,planned,,2026-01-11 08:58:00,2026-01-11 18:03:00,jumper tightness work from loc no 137 to 163 and equipment maintenace work,line,2026-01
+srldc,230KV-KALVENDAPATTU-KADAPERI,planned,,2026-02-08 09:26:00,2026-02-08 16:42:00,QUARTERLY MAINTENANCE WORKS,line,2026-02
+srldc,230KV-KALVENDAPATTU-KADAPERI,forced,,2026-02-12 02:39:00,2026-02-12 03:27:00,Tripped on Z3 protection,line,2026-02
+srldc,230KV-KALVENDAPATTU-OMEGA-1,planned,,2025-04-02 10:26:00,2025-04-02 16:33:00,Quartely maintenance works,line,2025-04
+srldc,230KV-KALVENDAPATTU-OMEGA-1,forced,,2025-06-04 05:55:00,2025-06-04 07:35:00,"For attending glow in R, Y ph of 206 89A and support insulator towards busTANTRANSCO",line,2025-06
+srldc,230KV-KALVENDAPATTU-OMEGA-1,forced,,2025-12-13 07:35:00,2025-12-13 13:12:00,Y-ph Conductor Jumper Cut in wave Trap @230KV Omega SSTANTRANSCO,line,2025-12
+srldc,230KV-KALVENDAPATTU-OMEGA-1,forced,,2025-12-24 13:14:00,2025-12-24 17:55:00,To attend hotspot of 111 deg C in Line isolator (20389C)-R phase isolator.,line,2025-12
+srldc,230KV-KALVENDAPATTU-OMEGA-1,forced,,2026-02-07 11:58:00,2026-02-07 14:07:00,A glow in 230 KV Omega Kalivanthapattu feeder 206 89 L1 R and B phase fixed contact towards bus side.,line,2026-02
+srldc,230KV-KALVENDAPATTU-OMEGA-1,forced,,2026-02-20 23:12:00,2026-02-21 00:52:00,The glow was noticed in230 KV Omega Kalivanthapattu feeder 206-89L1 Line isolator’s R phase fixed,line,2026-02
+srldc,230KV-KALVENDAPATTU-SIRUSERI,forced,,2025-08-30 21:43:00,2025-08-31 00:51:00,B phase jumer cut at location no 3 from 400 KV kalivanthapattu SSTANTRANSCO,line,2025-08
+srldc,230KV-KALVENDAPATTU-SIRUSERI,forced,,2025-11-05 15:42:00,2025-11-05 20:34:00,230KV LINE 05-11-25 15:42 TRIPPED ON R-N FAULTTANTRANSCO05-11-25 20:34,line,2025-11
+srldc,230KV-KALVENDAPATTU-SIRUSERI,planned,,2025-11-08 09:27:00,2025-11-08 17:38:00,QUARTERLY MAINTENANCE WORKS,line,2025-11
+srldc,230KV-KALVENDAPATTU-SIRUSERI,forced,,2026-02-03 11:54:00,2026-02-03 12:32:00,LBB of AT-2 operated at Siruseri,line,2026-02
+srldc,230KV-KALVENDAPATTU-VEERAPURAM,forced,,2025-04-03 07:28:00,2025-04-03 15:34:00,"z-1, yph, 2.72kA, 67km @ V",line,2025-04
+srldc,230KV-KALVENDAPATTU-VEERAPURAM,forced,,2025-04-11 23:38:00,2025-04-12 09:38:00,CONDUCTOR SNAPPED,line,2025-04
+srldc,230KV-KALVENDAPATTU-VEERAPURAM,planned,,2025-04-13 09:22:00,2025-04-13 17:16:00,Quartely maintenance works,line,2025-04
+srldc,230KV-KALVENDAPATTU-VEERAPURAM,planned,,2025-08-12 10:20:00,2025-08-12 18:51:00,Main1 protection relay replacement work,line,2025-08
+srldc,230KV-KALVENDAPATTU-VEERAPURAM,forced,,2025-08-16 11:33:00,2025-08-16 14:15:00,heavy glow in R phase Line Isolator (inside Isolator Jaw) of 230KV,line,2025-08
+srldc,230KV-KALVENDAPATTU-VEERAPURAM,planned,,2026-03-08 10:53:00,2026-03-08 17:49:00,For AMP Works,line,2026-03
+srldc,230KV-KARAIKUDI-KARAIKUDI(TN)-1,planned,,2025-04-11 14:14:00,2025-04-12 14:57:00,BKR Mtce & Isolator maintenance Work,line,2025-04
+srldc,230KV-KARAIKUDI-KARAIKUDI(TN)-1,planned,,2025-10-10 15:02:00,2025-10-10 19:26:00,Monthly Maintenance Work and annual relay testing work,line,2025-10
+srldc,230KV-KARAIKUDI-KARAIKUDI(TN)-1,planned,,2025-11-10 14:23:00,2025-11-10 19:40:00,Monthly Maintenance Work,line,2025-11
+srldc,230KV-KARAIKUDI-KARAIKUDI(TN)-1,forced,,2026-01-22 17:15:00,2026-01-22 21:33:00,Line 01 at Karaikudi SS (PGCIL,line,2026-01
+srldc,230KV-KARAIKUDI-KARAIKUDI(TN)-1,planned,,2026-03-10 16:09:00,2026-03-10 19:41:00,Monthly maintenance work.,line,2026-03
+srldc,230KV-KARAIKUDI-KARAIKUDI(TN)-2,forced,,2025-04-21 17:17:00,2025-04-21 20:03:00,Triiped on R-B Fault,line,2025-04
+srldc,230KV-KARAIKUDI-KARAIKUDI(TN)-2,forced,,2025-08-08 19:17:00,2025-08-08 21:13:00,To attend line isolator alignment issueTANTRANSCO,line,2025-08
+srldc,230KV-KARAIKUDI-KARAIKUDI(TN)-2,forced,,2025-10-24 17:48:00,2025-10-24 20:21:00,To attend Line Isolator alignment issue.,line,2025-10
+srldc,230KV-KARAIKUDI-KARAIKUDI(TN)-2,forced,,2025-11-07 14:55:00,2025-11-07 18:46:00,Emergency shutdown is required for replacement of Y-ph LA due to THRC violationTANTRANSCO,line,2025-11
+srldc,230KV-KARAIKUDI-KARAIKUDI(TN)-2,planned,,2025-11-20 15:56:00,2025-11-20 21:25:00,Monthly Maintenance Work,line,2025-11
+srldc,230KV-KARAIKUDI-KARAIKUDI(TN)-2,forced,,2026-03-03 11:15:00,2026-03-03 14:56:00,Emergency H/T due to Y ph Jumper cut noticed in the Bus side at Karaikudi 230KV SS .,line,2026-03
+srldc,230KV-KARAIKUDI-KARAIKUDI(TN)-2,planned,,2026-03-20 17:05:00,2026-03-20 21:13:00,Monthly maintenance work.,line,2026-03
+srldc,230KV-KARAIKUDI-SEMBATTI,forced,,2025-05-03 11:18:00,2025-05-03 19:09:00,"y-b fault, 99km@k, m1, 2.6kA",line,2025-05
+srldc,230KV-KARAIKUDI-SEMBATTI,forced,,2025-05-06 18:20:00,2025-05-07 00:29:00,Triiped on R-B Fault,line,2025-05
+srldc,230KV-KARAIKUDI-SEMBATTI,planned,,2025-08-06 10:34:00,2025-08-06 18:33:00,AMP of Terminal Equipments,line,2025-08
+srldc,230KV-KARAIKUDI-SEMBATTI,forced,,2025-08-08 19:41:00,2025-08-08 20:30:00,TRIPPED ON B-N FAULTTANTRANSCO,line,2025-08
+srldc,230KV-KARAIKUDI-SEMBATTI,planned,,2025-09-09 09:15:00,2025-09-09 19:12:00,Monthly Maintenance Work,line,2025-09
+srldc,230KV-KARAIKUDI-SEMBATTI,forced,,2025-10-25 05:57:00,2025-10-25 06:41:00,TRIPPED ON B-N FAULT,line,2025-10
+srldc,230KV-KARAIKUDI-SEMBATTI,planned,,2025-10-27 10:06:00,2025-11-01 23:09:00,NHAI Work - Vertical clearance improvement work,line,2025-10 2025-11
+srldc,230KV-KARAIKUDI-SEMBATTI,forced,,2025-12-16 15:02:00,2025-12-16 21:51:00,TRIPPED DUE TO R-N FAULT,line,2025-12
+srldc,230KV-KARAIKUDI-SEMBATTI,planned,,2026-01-09 10:48:00,2026-01-09 18:14:00,Monthly Maintenance,line,2026-01
+srldc,230KV-KARUR_JSW_Dharapuram_2-KARUR_PS-1,forced,,2025-04-15 11:52:00,2025-04-15 14:52:00,"JSW end 204 line bay Y-PH CT Unwanted current flow in the neutral, So we have to check",line,2025-04
+srldc,230KV-KARUR_JSW_Dharapuram_2-KARUR_PS-1,forced,,2025-10-08 09:00:00,2025-10-08 18:22:00,"Bay 206 (JSW end) , 230KV line isolator incoming ""B"" phase side hot spot observed , So",line,2025-10
+srldc,230KV-KARUR_JSW_Dharapuram_2-KARUR_PS-1,forced,,2025-10-09 08:40:00,2025-10-09 18:16:00,"""B"" phase side hot spot observed on tower",line,2025-10
+srldc,230KV-KARUR_PS-KARUR_JSW_Dharapuram_1-2,forced,,2025-04-05 01:31:00,2025-04-05 03:32:00,"204-line bay isolator B-Phase hotspot identified ,So we need emergency outage for Jsw end",line,2025-04
+srldc,230KV-KARUR_PS-KARUR_JSW_Dharapuram_1-2,forced,,2025-06-25 16:18:00,2025-06-25 17:28:00,LA R-Phase terminal pad hardware found loosened,line,2025-06
+srldc,230KV-KARUR_PS-KARUR_JSW_Dharapuram_1-2,forced,,2025-10-08 12:12:00,2025-10-08 13:45:00,230KV LINE 08-10-25 12:12 08-10-25JSW 13:45Bus bar protection operated,line,2025-10
+srldc,230KV-KAYATHAR(TN)-TIRUNELVELI-1,planned,,2025-04-24 10:17:00,2025-04-24 18:44:00,BKR Mtce & Isolator maintenance Work,line,2025-04
+srldc,230KV-KAYATHAR(TN)-TIRUNELVELI-1,forced,,2025-05-31 06:24:00,2025-05-31 08:33:00,230 KV Kayathar SS Bus Bar acted at 06.24hrs due to fault in 230 KV Kayathar -,line,2025-05
+srldc,230KV-KAYATHAR(TN)-TIRUNELVELI-1,forced,,2025-09-25 09:49:00,2025-09-25 16:46:00,Tripped on emergency basis to control overloading of lineTANTRANSCO,line,2025-09
+srldc,230KV-KAYATHAR(TN)-TIRUNELVELI-1,planned,,2025-10-23 09:55:00,2025-10-23 17:41:00,Monthly Maintenance Work and annual relay testing work,line,2025-10
+srldc,230KV-KAYATHAR(TN)-TIRUNELVELI-1,forced,,2026-01-10 20:56:00,2026-01-11 00:22:00,Due to bus bar operation at Kayathar 220 kV,line,2026-01
+srldc,230KV-KAYATHAR(TN)-TIRUNELVELI-1,planned,,2026-01-22 09:45:00,2026-01-22 20:47:00,Monthly Maintenance Work,line,2026-01
+srldc,230KV-KAYATHAR(TN)-TIRUNELVELI-1,forced,,2026-02-22 12:48:00,2026-02-22 15:28:00,Bus bar protection operated,line,2026-02
+srldc,230KV-KAYATHAR(TN)-TIRUNELVELI-1,forced,,2026-02-22 22:09:00,2026-02-23 13:33:00,safty this line clear is applied,line,2026-02
+srldc,230KV-KAYATHAR(TN)-TIRUNELVELI-1,planned,,2026-02-26 10:28:00,2026-02-26 17:40:00,Monthly Maintenance Work,line,2026-02
+srldc,230KV-KUDANKULAM-KUDANKULAM 3&4-1,forced,,2025-07-17 11:48:00,2025-07-17 12:34:00,for checking the bus bar protection relay data is not getting updated due to disturbance in,line,2025-07
+srldc,230KV-KUDANKULAM-KUDANKULAM 3&4-1,forced,,2025-08-12 21:02:00,2025-08-20 18:34:00,Heavy corona discharge in line insulator,line,2025-08
+srldc,230KV-KUDANKULAM-KUDANKULAM 3&4-1,planned,,2025-10-06 12:47:00,2025-10-17 16:12:00,Line insulator cleaning of 6 towers inside KKNPP-3&4 premises,line,2025-10
+srldc,230KV-KUDANKULAM-S R PUDUR,planned,,2025-05-05 09:38:00,2025-05-05 17:01:00,Monthly Maintenance Work,line,2025-05
+srldc,230KV-KUDANKULAM-S R PUDUR,planned,,2025-06-02 09:16:00,2025-06-02 17:09:00,Monthly maintenance work.,line,2025-06
+srldc,230KV-KUDANKULAM-S R PUDUR,forced,,2025-08-28 00:58:00,2025-08-28 15:39:00,tripped on R-N FaultTANTRANSCO,line,2025-08
+srldc,230KV-KUDANKULAM-S R PUDUR,planned,,2025-10-06 09:33:00,2025-10-06 16:21:00,Monthly Maintenance Work and annual relay testing work,line,2025-10
+srldc,230KV-KUDANKULAM-S R PUDUR,forced,,2025-10-06 20:28:00,2025-10-07 16:51:00,PT Fuse failureTANTRANSCO,line,2025-10
+srldc,230KV-KUDANKULAM-S R PUDUR,planned,,2025-11-03 09:30:00,2025-11-03 20:31:00,Monthly Maintenance Work,line,2025-11
+srldc,230KV-KUDANKULAM-S R PUDUR,forced,,2026-01-01 20:03:00,2026-01-02 17:33:00,TRIPPED ON Y-N FAULT,line,2026-01
+srldc,230KV-KUDANKULAM-S R PUDUR,planned,,2026-02-02 06:19:00,2026-02-02 18:47:00,Monthly Maintenance,line,2026-02
+srldc,230KV-KUDANKULAM-S R PUDUR,planned,,2026-02-03 06:22:00,2026-02-03 18:58:00,Relay terminations as per the revised scheme,line,2026-02
+srldc,230KV-KUDANKULAM-S R PUDUR,forced,,2026-02-22 04:58:00,2026-02-22 14:53:00,TRIPPED ON R-N FAULT,line,2026-02
+srldc,230KV-KUDANKULAM-TTPS,forced,,2025-04-03 18:08:00,2025-04-04 13:09:00,"TTPS - R-ph Zone-1, 69.1km, 2.37kA",line,2025-04
+srldc,230KV-KUDANKULAM-TTPS,forced,,2025-04-12 14:54:00,2025-04-12 15:52:00,TRIPPED ON B-N FAULT,line,2025-04
+srldc,230KV-KUDANKULAM-TTPS,forced,,2025-04-22 17:26:00,2025-04-22 18:34:00,"4.6km, 3.3kA, bPH, @ttps",line,2025-04
+srldc,230KV-KUDANKULAM-TTPS,planned,,2025-05-22 09:44:00,2025-05-23 16:24:00,Line insulator cleaning work. Wave trap top side connectors CRM measurements.,line,2025-05
+srldc,230KV-KUDANKULAM-TTPS,planned,,2025-06-25 10:18:00,2025-06-25 16:27:00,Monthly Maintenance Work,line,2025-06
+srldc,230KV-KUDANKULAM-TTPS,forced,,2025-06-27 15:11:00,2025-06-28 17:34:00,"Y-B Falut, KKNPP Z1, 11KA in both phasesTANTRANSCO",line,2025-06
+srldc,230KV-KUDANKULAM-TTPS,forced,,2025-07-29 03:24:00,2025-07-29 13:09:00,TRIPPED ON R-N FAULT,line,2025-07
+srldc,230KV-KUDANKULAM-TTPS,forced,,2025-09-06 18:03:00,2025-09-07 15:25:00,"RN, Z-1, 1.8km, 20.8kA",line,2025-09
+srldc,230KV-KUDANKULAM-TTPS,forced,,2025-09-07 19:15:00,2025-09-12 13:05:00,INSULATOR FLASH OVERTANTRANSCO,line,2025-09
+srldc,230KV-KUDANKULAM-TTPS,forced,,2025-09-16 06:25:00,2025-09-16 17:40:00,TRIPPED ON B-N FAULTTANTRANSCO,line,2025-09
+srldc,230KV-KUDANKULAM-TTPS,planned,,2025-09-20 09:38:00,2025-09-20 16:40:00,Monthly Maintenance Work,line,2025-09
+srldc,230KV-KUDANKULAM-TTPS,forced,,2025-10-09 05:48:00,2025-10-09 16:38:00,"TTPS: Z-1, R-N, 9.41 kA, 12.3 KmsTANTRANSCO",line,2025-10
+srldc,230KV-KUDANKULAM-TTPS,forced,,2025-10-14 02:27:00,2025-10-14 16:28:00,TRIPPED DUE TO R-N FAULT,line,2025-10
+srldc,230KV-KUDANKULAM-TTPS,forced,,2025-10-16 05:51:00,2025-10-16 16:27:00,230KV LINETANTRANSCO TRIPPED ON R-N FAULT16-10-25 05:51 16-10-25 16:27,line,2025-10
+srldc,230KV-KUDANKULAM-TTPS,forced,,2025-10-16 21:29:00,2025-10-16 22:16:00,TRIPPED ON Y-N FAULTTANTRANSCO,line,2025-10
+srldc,230KV-KUDANKULAM-TTPS,forced,,2025-10-25 06:03:00,2025-10-25 12:12:00,TRIPPED DUE TO R-N FAULT,line,2025-10
+srldc,230KV-KUDANKULAM-TTPS,forced,,2025-11-23 19:35:00,2025-11-23 21:28:00,"230KV LINE 23-11-25 19:35 Tripped on Rph-N fault , 73.5kms If:2.4kaTANTRANSCO23-11-25 21:28",line,2025-11
+srldc,230KV-KUDANKULAM-TTPS,forced,,2025-11-29 07:25:00,2025-11-29 09:07:00,TRIPPED ON R-N FAULT,line,2025-11
+srldc,230KV-KUDANKULAM-TTPS,planned,,2025-12-25 08:52:00,2025-12-28 17:55:00,"TANTRANSCO 230KV LINE 25-12-25 08:52 28-12-25 17:55 encroachment, PSB.etc...) 2. Relay terminations as per the revised scheme drawings. 3.",line,2025-12
+srldc,230KV-KUDANKULAM-TTPS,forced,,2026-01-01 19:58:00,2026-01-01 22:11:00,TRIPPED ON Y-N FAULTTANTRANSCO,line,2026-01
+srldc,230KV-KUDANKULAM-TTPS,forced,,2026-01-16 06:45:00,2026-01-16 07:42:00,tripped on R-N Fault,line,2026-01
+srldc,230KV-KUDANKULAM-TTPS,planned,,2026-01-19 09:38:00,2026-01-19 18:45:00,Monthly Maintenance,line,2026-01
+srldc,230KV-KUDANKULAM-TTPS,forced,,2026-02-09 06:22:00,2026-02-09 17:08:00,"rph,z-1,2.9km, 17kA @ TTPS",line,2026-02
+srldc,230KV-KUDANKULAM-TTPS,forced,,2026-02-14 06:07:00,2026-02-14 16:17:00,"TTPS: DP, Z-1, 1.9 Kms, 23.3 kA",line,2026-02
+srldc,230KV-KUDANKULAM-TTPS,forced,,2026-02-21 22:56:00,2026-02-22 15:11:00,tripped on R-N Fault,line,2026-02
+srldc,230KV-KUDANKULAM-TTPS,forced,,2026-02-22 19:45:00,2026-02-23 15:26:00,tripped due to earth fault,line,2026-02
+srldc,230KV-KUDANKULAM-TTPS,forced,,2026-02-23 18:56:00,2026-02-24 17:09:00,OPGW earth wire snapped between loc : 8-9 and 11-12,line,2026-02
+srldc,230KV-MAPS-ACHARAPAKAM-1,forced,,2025-04-04 00:51:00,2025-04-04 18:06:00,"m-1, 0.8kA, Rph, 0.9km",line,2025-04
+srldc,230KV-MAPS-ACHARAPAKAM-1,forced,,2025-04-24 18:59:00,2025-04-25 10:29:00,TRIPPED DUE TO R-N FAULT,line,2025-04
+srldc,230KV-MAPS-ACHARAPAKAM-1,forced,,2025-05-17 11:12:00,2025-05-17 11:45:00,TRIPPED ON B-N FAULT,line,2025-05
+srldc,230KV-MAPS-ACHARAPAKAM-1,forced,,2025-07-04 12:32:00,2025-07-04 15:11:00,TRIPPED ON R-N FAULT,line,2025-07
+srldc,230KV-MAPS-ACHARAPAKAM-1,forced,,2025-07-10 15:07:00,2025-07-10 15:47:00,due to overload because of tripping of 230KV Neyveli - SankarapuramTANTRANSCO,line,2025-07
+srldc,230KV-MAPS-ACHARAPAKAM-1,forced,,2025-07-15 09:52:00,2025-07-15 19:06:00,Tripped at Acharapakkam only. M2 relay shows ABC trip. Fault current less,line,2025-07
+srldc,230KV-MAPS-ACHARAPAKAM-1,planned,,2025-08-16 05:06:00,2025-08-18 11:47:00,"Line breaker PM,Main-1 Relay replacement.Testing of wall bushing and CVT.",line,2025-08
+srldc,230KV-MAPS-ACHARAPAKAM-1,forced,,2025-10-05 14:45:00,2025-10-05 17:10:00,230KV LINE 05-10-25 14:45 tripped on zone 2TANTRANSCO05-10-25 17:10,line,2025-10
+srldc,230KV-MAPS-ACHARAPAKAM-1,forced,,2025-10-06 14:18:00,2025-10-06 18:44:00,Tree clearance work in Loc No 6 to 7,line,2025-10
+srldc,230KV-MAPS-ACHARAPAKAM-1,forced,,2025-10-11 08:40:00,2025-10-11 15:10:00,TRIPPED ON DISTANCE PROTECTION ZONE 1,line,2025-10
+srldc,230KV-MAPS-ACHARAPAKAM-1,forced,,2025-10-15 06:52:00,2025-10-15 07:45:00,tripped on R-N Fault,line,2025-10
+srldc,230KV-MAPS-ACHARAPAKAM-1,forced,,2025-12-03 04:26:00,2025-12-03 05:35:00,TRIPPED DUE TO R-N FAULT,line,2025-12
+srldc,230KV-MAPS-ACHARAPAKAM-1,forced,,2025-12-04 03:23:00,2025-12-04 10:58:00,TRIPPED ON B-N FAULTTANTRANSCO,line,2025-12
+srldc,230KV-MAPS-ACHARAPAKAM-1,forced,,2025-12-29 04:56:00,2025-12-29 06:02:00,TRIPPED ON B PHASE FAULT,line,2025-12
+srldc,230KV-MAPS-ACHARAPAKAM-1,forced,,2025-12-31 08:34:00,2025-12-31 17:54:00,C-N fault,line,2025-12
+srldc,230KV-MAPS-ECHUR-1,forced,,2025-05-17 13:50:00,2025-05-17 16:32:00,TRIPPED DUE TO JUMPER CUT,line,2025-05
+srldc,230KV-MAPS-ECHUR-1,planned,,2025-07-26 09:29:00,2025-07-28 20:13:00,replacement of damaged tower loc 36 tower erection and restringing of exisitng kundah,line,2025-07
+srldc,230KV-MAPS-ECHUR-1,forced,,2025-08-17 08:22:00,2025-08-17 19:24:00,TRIPPED ON Y-N FAULT,line,2025-08
+srldc,230KV-MAPS-ECHUR-1,planned,,2025-09-22 09:02:00,2025-09-22 21:30:00,"Diagonostic testing of CVT, CT and LA. Breaker PM checks and relay testing.",line,2025-09
+srldc,230KV-MAPS-ECHUR-1,planned,,2025-09-23 06:02:00,2025-09-23 19:04:00,and LA. Breaker PM . LC may be approved for two,line,2025-09
+srldc,230KV-MAPS-ECHUR-1,forced,,2025-10-28 16:20:00,2025-10-30 01:50:00,Tripped on Y-B Fault,line,2025-10
+srldc,230KV-MAPS-ECHUR-1,planned,,2025-12-30 11:20:00,2025-12-30 16:40:00,Quarterly Maintenance Works.,line,2025-12
+srldc,230KV-MAPS-S P KOIL-1,forced,,2025-04-05 11:25:00,2025-04-05 15:11:00,to attend the glow in R phase bus isolator switch end clamp,line,2025-04
+srldc,230KV-MAPS-S P KOIL-1,planned,,2025-08-25 09:28:00,2025-08-26 18:04:00,"TANTRANSCO 230KV LINE 25-08-25 09:28 26-08-25 Diagonostic testing of CT,CVT,LA. Breaker PM checks and relay testing..18:04",line,2025-08
+srldc,230KV-MAPS-S P KOIL-1,planned,,2025-10-14 10:30:00,2025-10-14 19:45:00,To carry out periodic relay calibration.,line,2025-10
+srldc,230KV-MAPS-S P KOIL-1,planned,,2025-10-15 09:20:00,2025-10-15 18:05:00,To carry out periodic relay calibration.,line,2025-10
+srldc,230KV-MAPS-S P KOIL-1,planned,,2026-01-06 08:47:00,2026-01-06 17:18:00,Line maintenance work,line,2026-01
+srldc,230KV-MAPS-S P KOIL-1,forced,,2026-02-13 23:52:00,2026-02-14 12:01:00,due to glow and spark at bus side switch,line,2026-02
+srldc,230KV-MAPS-S P KOIL-1,planned,,2026-03-09 09:02:00,2026-03-09 17:43:00,Monthly Maintenance and Line Maintenance work.,line,2026-03
+srldc,230KV-MAPS-S P KOIL-2,forced,,2025-07-18 11:50:00,2025-07-18 14:12:00,To top up SF6 gas n Y phase due to SF6 lockout alarm came and got reset in few minutes,line,2025-07
+srldc,230KV-MAPS-S P KOIL-2,planned,,2025-07-29 08:30:00,2025-07-29 13:28:00,Line,line,2025-07
+srldc,230KV-MAPS-S P KOIL-2,forced,,2025-08-03 13:14:00,2025-08-03 13:46:00,tripped but no indication. EM relay actedTANTRANSCO,line,2025-08
+srldc,230KV-MAPS-S P KOIL-2,planned,,2025-08-29 08:22:00,2025-08-30 19:07:00,"Breaker PM checks, testing of CVT and CT.",line,2025-08
+srldc,230KV-MAPS-S P KOIL-2,planned,,2025-10-16 06:27:00,2025-10-16 19:06:00,To carryout relay calibration.,line,2025-10
+srldc,230KV-MAPS-S P KOIL-2,planned,,2025-10-17 08:14:00,2025-10-17 20:52:00,To carryout relay calibration.,line,2025-10
+srldc,230KV-MAPS-S P KOIL-2,planned,,2025-11-12 10:01:00,2025-11-12 15:44:00,Breaker & Line maintenance work,line,2025-11
+srldc,230KV-MAPS-S P KOIL-2,planned,,2026-02-18 09:53:00,2026-02-18 17:20:00,Monthly Maintenance work,line,2026-02
+srldc,230KV-NEYVELI_TS_II-NLC MINES-3,forced,,2026-01-28 09:30:00,2026-01-28 15:50:00,"For attending Jumper Hot Spot in Loc.No.13,14 & 18",line,2026-01
+srldc,230KV-NEYVELI_TS_II-NLC MINES-4,forced,,2025-11-14 07:50:00,2025-11-14 16:27:00,For attending B phase Jumper Hot spot in Tower Loc No.1 from Neyveli TS-2 NLC,line,2025-11
+srldc,230KV-NEYVELI_TS_II-NLC MINES-4,forced,,2025-12-23 09:12:00,2025-12-23 11:41:00,For attending Hotspot in Y phase Jumper in Loc.No.20,line,2025-12
+srldc,230KV-NEYVELI_TS_II-STCMS,planned,,2025-08-10 09:02:00,2025-08-10 17:40:00,"to attend Breaker maintence and protection relay testing , Bus bar tightness and Bushing",line,2025-08
+srldc,230KV-NEYVELI_TS_II-STCMS,planned,,2026-01-13 09:23:00,2026-01-14 12:00:00,"FOR CB TESTING,CT TANDELTA TESTING,PREVENTIVE MAINTENANCE WORKS OF",line,2026-01
+srldc,230KV-NEYVELI_TS_II-ULUNDURPET-1,forced,,2025-04-17 15:14:00,2025-04-17 17:47:00,For replacing he damaged conductor between Line Isolator and R phase CT,line,2025-04
+srldc,230KV-NEYVELI_TS_II-ULUNDURPET-1,forced,,2025-06-01 15:20:00,2025-06-01 16:43:00,"Cph, 103km, 1.3kATANTRANSCO",line,2025-06
+srldc,230KV-NEYVELI_TS_II-ULUNDURPET-1,planned,,2025-09-05 09:57:00,2025-09-05 16:43:00,FOR CHECKING AR CIRCUIT & IMPLEMENTATION,line,2025-09
+srldc,230KV-NEYVELI_TS_II-ULUNDURPET-1,planned,,2025-12-09 09:26:00,2025-12-09 16:15:00,Monthly Maintenance Work,line,2025-12
+srldc,230KV-NLC-TNEB-NEYVELI_TS_II- 1,forced,,2025-06-12 15:45:00,2025-06-12 20:15:00,Emergency Rectification of Glow in the R phase Jumper at loc no 16TANTRANSCO,line,2025-06
+srldc,230KV-NLC-TNEB-NEYVELI_TS_II- 1,forced,,2025-09-20 01:28:00,2025-09-20 03:33:00,TRIPPED ON Y-N FAULTTANTRANSCO,line,2025-09
+srldc,230KV-NLC-TNEB-NEYVELI_TS_II- 1,planned,,2026-02-14 08:36:00,2026-02-15 15:04:00,FOR CIRCUIT BREAKER OPERATING BOX RETROFITTING,line,2026-02
+srldc,230KV-NLC-TNEB-NEYVELI_TS_II- 2,forced,,2025-07-22 12:09:00,2025-07-22 17:02:00,"For Attending the Hot spot in 89B,Bph Isolator (230kv Side)",line,2025-07
+srldc,230KV-NLC-TNEB-NEYVELI_TS_II- 2,forced,,2025-09-20 01:28:00,2025-09-20 03:31:00,TRIPPED ON Y-N FAULTTANTRANSCO,line,2025-09
+srldc,230KV-NLC-TNEB-NEYVELI_TS_II- 2,planned,,2025-10-07 09:51:00,2025-10-07 15:48:00,FOR PREVENTIVE MAINTENANCE WORKS OF BAY EQUIPMENTS,line,2025-10
+srldc,230KV-NLC-TNEB-NEYVELI_TS_II- 2,forced,,2025-10-30 08:31:00,2025-10-30 09:05:00,"NLC: B-N, 17.7 Kms, 3.057 kA; TN: B-N, 1.7 kA, 9.4 Kms, AR successful",line,2025-10
+srldc,230KV-NLC-TNEB-NEYVELI_TS_II- 2,planned,,2026-02-19 08:55:00,2026-02-20 18:00:00,FOR CIRCUIT BREAKER OPERATING BOX RETROFITTING,line,2026-02
+srldc,230KV-NNTPP-NLC-TNEB- 1,forced,,2025-06-12 11:31:00,2025-06-12 15:00:00,To check and attend SF6 gas leak in G5 compartment of TANTRANSCO-1TANTRANSCO,line,2025-06
+srldc,230KV-NNTPP-NLC-TNEB- 1,planned,,2025-08-30 09:55:00,2025-08-30 15:56:00,& TIME Drift Adjustment on sem,line,2025-08
+srldc,230KV-NNTPP-NLC-TNEB- 2,planned,,2025-08-06 09:15:00,2025-08-06 16:24:00,MONTHLY MAINTENANCE WORK,line,2025-08
+srldc,230KV-PARAMATHY-VALAYAPATTY-1,forced,,2025-04-29 12:46:00,2025-04-29 16:59:00,Too attend hot spot (145 Deg) in Line Isolator at Karur SS,line,2025-04
+srldc,230KV-PARAMATHY-VALAYAPATTY-1,planned,,2025-05-14 09:18:00,2025-05-14 17:09:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-05
+srldc,230KV-PARAMATHY-VALAYAPATTY-1,planned,,2025-09-10 10:36:00,2025-09-10 18:06:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-09
+srldc,230KV-PARAMATHY-VALAYAPATTY-1,forced,,2025-09-16 15:22:00,2025-09-18 14:31:00,Precautiondue to less ground clearance in the proposed meet gathering area at the tower,line,2025-09
+srldc,230KV-PARAMATHY-VALAYAPATTY-1,planned,,2025-10-08 10:15:00,2025-10-08 17:46:00,Preventive maintenance for bay equipments .,line,2025-10
+srldc,230KV-PARAMATHY-VALAYAPATTY-1,planned,,2025-11-12 10:15:00,2025-11-12 18:04:00,Preventive maintenance for bay equipments .,line,2025-11
+srldc,230KV-PARAMATHY-VALAYAPATTY-1,planned,,2025-12-10 09:51:00,2025-12-10 16:17:00,Preventive maintenance for bay equipments .,line,2025-12
+srldc,230KV-PARAMATHY-VALAYAPATTY-1,planned,,2026-01-28 10:42:00,2026-01-28 14:27:00,"( Breaker, CT, Isolator, LAS, Line maintenance and tree",line,2026-01
+srldc,230KV-PARAMATHY-VALAYAPATTY-1,forced,,2026-02-08 12:49:00,2026-02-09 13:20:00,"between Ground and Line, Meeting Location : Karur- trichy",line,2026-02
+srldc,230KV-PARAMATHY-VALAYAPATTY-1,planned,,2026-02-11 09:13:00,2026-02-11 17:34:00,"( Breaker, CT, Isolator, LAS, Line maintenance and tree",line,2026-02
+srldc,230KV-PUDUCHERRY-BAHOOR-1,forced,,2025-05-21 07:36:00,2025-05-21 08:11:00,tripped on R-N Fault,line,2025-05
+srldc,230KV-PUDUCHERRY-BAHOOR-1,forced,,2025-05-21 09:01:00,2025-05-21 14:26:00,Hand tripped as R-PH voltage not received at Bahoor side,line,2025-05
+srldc,230KV-PUDUCHERRY-BAHOOR-1,planned,,2025-07-15 10:31:00,2025-07-15 18:32:00,Replacement of 230 KV Main Bus PT and Annual maintenance works,line,2025-07
+srldc,230KV-PUDUCHERRY-BAHOOR-1,forced,,2025-12-05 10:16:00,2025-12-05 16:39:00,230KV Pondy-,line,2025-12
+srldc,230KV-PUDUCHERRY-BAHOOR-1,forced,,2025-12-18 10:27:00,2025-12-18 16:01:00,Tripped,line,2025-12
+srldc,230KV-PUDUCHERRY-THONDAMANDALAM-1,forced,,2025-07-07 14:01:00,2025-07-07 19:04:00,For differential relay signal integration and validation at RTAMC and local SCADA of,line,2025-07
+srldc,230KV-PUDUCHERRY-THONDAMANDALAM-1,forced,,2025-09-05 13:14:00,2025-09-05 19:20:00,R PHASE LA JUMPER CUTPONDICHERRY,line,2025-09
+srldc,230KV-PUDUCHERRY-THONDAMANDALAM-1,forced,,2025-09-17 10:29:00,2025-09-17 13:21:00,To attend glow in the R-Phase line in Pondy-Thondamanatham RTL1 at tower location no-,line,2025-09
+srldc,230KV-PUDUCHERRY-THONDAMANDALAM-1,planned,,2026-02-05 10:18:00,2026-02-05 17:15:00,AMP of Terminal Equipments,line,2026-02
+srldc,230KV-PUDUCHERRY-THONDAMANDALAM-2,forced,,2025-05-16 22:57:00,2025-05-17 00:10:00,POLE DISCREPANCY OPERATED AT THONDAMANDALAM,line,2025-05
+srldc,230KV-PUDUCHERRY-THONDAMANDALAM-2,planned,,2025-07-08 14:13:00,2025-07-08 18:37:00,PONDICHERRY 230KV LINE 08-07-25 14:13 08-07-25 18:37 For Differential relay signal integration & Validation at Local & RTAMC SCADA of,line,2025-07
+srldc,230KV-PUDUCHERRY-THONDAMANDALAM-2,planned,,2026-02-01 09:28:00,2026-02-01 17:36:00,AMP of Terminal Equipments,line,2026-02
+srldc,230KV-PUDUCHERRY-VILLIANUR-1,planned,,2025-11-27 09:46:00,2025-11-27 18:07:00,AMP of Terminal Equipments,line,2025-11
+srldc,230KV-PUGALUR-KURUKATHI-1,forced,,2025-05-05 12:17:00,2025-05-05 16:00:00,Emergency Shutdown for HOTSPOT attending works,line,2025-05
+srldc,230KV-PUGALUR-KURUKATHI-1,planned,,2025-10-24 09:47:00,2025-10-24 17:27:00,Preventive maintenance for bay equipments .,line,2025-10
+srldc,230KV-PUGALUR-KURUKATHI-1,planned,,2025-11-28 10:02:00,2025-11-28 14:45:00,Preventive maintenance for bay equipments .,line,2025-11
+srldc,230KV-PUGALUR-KURUKATHI-1,forced,,2026-03-03 11:50:00,2026-03-03 12:32:00,TRIPPED ON Y-N FAULT,line,2026-03
+srldc,230KV-PUGALUR-PUGALUR(TN)-1,planned,,2025-06-11 10:41:00,2025-06-11 13:16:00,Monthly maintenance work.,line,2025-06
+srldc,230KV-PUGALUR-SPRING_PUGALUR-1,planned,,2025-04-23 10:14:00,2025-04-23 12:40:00,Installation of additional Billing Energy Meters & 230KV Jumpering work for New 205 Bay,line,2025-04
+srldc,230KV-PUGALUR-SPRING_PUGALUR-1,forced,,2025-04-26 07:19:00,2025-04-26 08:02:00,tripped on LBB protection,line,2025-04
+srldc,230KV-PUGALUR-SPRING_PUGALUR-1,planned,,2025-05-03 09:20:00,2025-05-03 12:23:00,"230KV Line Protection, metering CT, Bus Coupler CT Ratio Upgradation by",line,2025-05
+srldc,230KV-PUGALUR-SPRING_PUGALUR-1,planned,,2025-05-17 08:15:00,2025-05-18 13:46:00,B-CT replacement work under Add Cap,line,2025-05
+srldc,230KV-PUGALUR-SPRING_PUGALUR-1,planned,,2025-10-09 08:06:00,2025-10-10 00:49:00,Implementation of End fault protection in 230KV Bus Bar Protection Scheme as per,line,2025-10
+srldc,230KV-PUGALUR-SPRING_PUGALUR-1,forced,,2025-11-26 05:33:00,2025-11-26 07:30:00,TRIPPED ON Y-N FAULT,line,2025-11
+srldc,230KV-PUGALUR-SPRING_PUGALUR-1,forced,,2026-01-13 06:17:00,2026-01-13 07:32:00,R-N fault; AR successful at PGCIL,line,2026-01
+srldc,230KV-PUGALUR-SPRING_PUGALUR-1,forced,,2026-01-23 00:35:00,2026-01-23 02:53:00,230KVSpring_Pugalur LINE 23-01-26 00:35 Tripped on Over Voltage Protection23-01-26 02:53,line,2026-01
+srldc,230KV-PUGALUR-SPRING_PUGALUR-1,planned,,2026-02-04 07:56:00,2026-02-04 18:47:00,"Annual Relay Testing, Line Bay Equipment PM & 230KV Line Weak Insulator Replacement",line,2026-02
+srldc,230KV-PUGALUR-SPRING_PUGALUR-1,planned,,2026-02-05 08:08:00,2026-02-05 18:09:00,"Annual Relay Testing, Line Bay Equipment PM & 230KV Line Weak Insulator Replacement",line,2026-02
+srldc,230KV-PUGALUR-SPRING_PUGALUR-1,planned,,2026-03-05 09:53:00,2026-03-05 16:16:00,Urgent shutdown requested for Billing Meter CT Ratio change from 800/1 A to 1600/1 A due to capacity,line,2026-03
+srldc,230KV-SRIPERUMBADUR_TN-,forced,,2026-01-13 12:42:00,,TRIPPED AND REASON AWAITED,line,2026-01
+srldc,230KV-TIRUNELVELI-TP SOLAR-1,forced,,2025-05-08 17:54:00,2025-05-08 20:49:00,To clear the juliflora tree under the feeder.was found on line patrol carried on,line,2025-05
+srldc,230KV-TIRUNELVELI-TP SOLAR-1,forced,,2025-09-08 16:37:00,2025-09-09 16:50:00,230KV LINE 08-09-25 16:37 09-09-25TANTRANSCO 16:50TRIPPED ON Y-N FAULT,line,2025-09
+srldc,230KV-TIRUNELVELI-TP SOLAR-1,planned,,2025-11-12 11:18:00,2025-11-12 18:57:00,Line maintenance(Tower-Tower inspection) sec T.P.Solar to Abisegapatti,line,2025-11
+srldc,230KV-TIRUNELVELI-TP SOLAR-1,planned,,2026-03-11 10:21:00,2026-03-11 17:07:00,Line maintenance(Tower-Tower inspection) sec T.P.Solar to Abisegapatti,line,2026-03
+srldc,230KV-TIRUNELVELI-UDAYATHOOR,planned,,2025-04-25 11:03:00,2025-04-25 16:05:00,BKR Mtce & Isolator maintenance Work,line,2025-04
+srldc,230KV-TIRUNELVELI-UDAYATHOOR,planned,,2025-10-27 10:44:00,2025-10-27 18:26:00,AMP of Terminal Equipments,line,2025-10
+srldc,230KV-TIRUNELVELI-UDAYATHOOR,forced,,2025-12-06 08:45:00,2025-12-06 16:43:00,tripped on R-N FaultTANTRANSCO,line,2025-12
+srldc,230KV-TIRUNELVELI-UDAYATHOOR,planned,,2025-12-26 10:14:00,2025-12-26 18:37:00,Monthly Maintenance Work,line,2025-12
+srldc,230KV-TIRUNELVELI-UDAYATHOOR,forced,,2026-02-07 13:44:00,2026-02-07 15:49:00,TRIPPED ON Y-N FAULT,line,2026-02
+srldc,230KV-TIRUNELVELI-UDAYATHOOR,planned,,2026-02-27 09:39:00,2026-02-27 17:05:00,Monthly Maintenance Work,line,2026-02
+srldc,230KV-TIRUNELVELI-VEERANAM-1,forced,,2025-04-08 04:14:00,2025-04-08 04:59:00,"TN: B-N, Z-1, 10.5 Kms, 7.5 kA; PG: AR Successful",line,2025-04
+srldc,230KV-TIRUNELVELI-VEERANAM-1,planned,,2025-04-08 10:09:00,2025-04-08 16:21:00,BKR Mtce & Isolator maintenance Work,line,2025-04
+srldc,230KV-TIRUNELVELI-VEERANAM-1,planned,,2025-10-25 11:09:00,2025-10-25 19:18:00,Monthly Maintenance Work and annual relay testing work,line,2025-10
+srldc,230KV-TIRUNELVELI-VEERANAM-1,planned,,2025-12-09 09:31:00,2025-12-09 16:36:00,Monthly Maintenance work,line,2025-12
+srldc,230KV-TIRUNELVELI-VEERANAM-1,planned,,2026-01-24 09:25:00,2026-01-24 19:27:00,Monthly Maintenance Work,line,2026-01
+srldc,230KV-TIRUNELVELI-VEERANAM-1,planned,,2026-02-10 09:44:00,2026-02-10 14:29:00,Monthly Maintenance Work,line,2026-02
+srldc,230KV-TIRUNELVELI-VEERANAM-2,planned,,2025-04-15 09:14:00,2025-04-15 15:41:00,BKR Mtce & Isolator maintenance Work,line,2025-04
+srldc,230KV-TIRUNELVELI-VEERANAM-2,planned,,2025-11-18 09:30:00,2025-11-18 19:02:00,Monthly Maintenance Work,line,2025-11
+srldc,230KV-TIRUNELVELI-VEERANAM-2,planned,,2025-12-16 09:49:00,2025-12-16 18:58:00,Monthly Maintenance work,line,2025-12
+srldc,230KV-TIRUNELVELI-VEERANAM-2,planned,,2026-01-20 09:38:00,2026-01-20 16:45:00,Monthly Maintenance Work,line,2026-01
+srldc,230KV-TPVardhaman Surya TPREL-KARUR_PS-1,forced,,2025-10-08 12:12:00,2025-10-08 13:41:00,Bus bar protection operatedTATA,line,2025-10
+srldc,230KV-TTGS-BETAMWIND-1,planned,,2025-05-05 08:48:00,2025-05-05 19:15:00,For bay maintenance work,line,2025-05
+srldc,230KV-TTGS-BETAMWIND-1,planned,,2025-05-06 08:18:00,2025-05-06 18:56:00,230KV Line & PSS Maintenance work,line,2025-05
+srldc,230KV-TTGS-BETAMWIND-1,forced,,2026-01-30 14:47:00,2026-01-30 15:41:00,230KV LINE 30-01-26 14:47 30-01-26 zone-01 operated and RYB phase master relay trippedBETAMWIND15:41,line,2026-01
+srldc,230KV-TTGS-BETAMWIND-1,planned,,2026-03-17 08:46:00,2026-03-17 18:53:00,Transmission line maintenance,line,2026-03
+srldc,230KV-TTGS-BETAMWIND-1,planned,,2026-03-18 08:27:00,2026-03-18 18:05:00,For Bay maintenance works and Relay testings,line,2026-03
+srldc,230KV-TTGS-Ettayapuram-1,forced,,2025-06-13 19:10:00,2025-06-14 03:01:00,For cleaning of bay equipment due to TrackingNTPC,line,2025-06
+srldc,230KV-TTGS-Ettayapuram-1,forced,,2026-01-30 14:50:00,2026-01-31 04:27:00,CONDUCTOR SNAPPED,line,2026-01
+srldc,230KV-TTGS-GRT-1,planned,,2025-10-07 18:43:00,2025-10-08 05:02:00,LC for annual maintenance work at Bay 207 & Bay 204 R-Phase PT Minor leakage,line,2025-10
+srldc,230KV-TTGS-GRT-1,planned,,2026-01-08 19:07:00,2026-01-09 01:42:00,PGCIL 20789BE coupling damaged. 89BE New coupling replacement work.,line,2026-01
+srldc,230KV-TTGS-JSW_Savalaperi-1,forced,,2025-05-16 09:22:00,2025-05-16 13:41:00,230kV line CT R-phase abnormal sound happening.we have to inspect the line CT and,line,2025-05
+srldc,230KV-TTGS-JSW_Savalaperi-1,forced,,2025-08-02 05:42:00,2025-08-02 08:05:00,TRIPPED ON B-N FAULTJINDAL,line,2025-08
+srldc,230KV-TTGS-JSW_Savalaperi-1,planned,,2026-01-22 09:30:00,2026-01-22 18:10:00,Verification of auto-reclosure as per PGCIL instructions.,line,2026-01
+srldc,230KV-TTGS-JSW_Savalaperi-1,planned,,2026-03-10 09:01:00,2026-03-10 18:18:00,Testing and maintenance activities for PSS equipment and relays.,line,2026-03
+srldc,230KV-TTGS-JSW_Vilathikulam-1,forced,,2025-05-17 08:23:00,2025-05-17 15:16:00,"230kV overhead transmission line. Hence, for safety reasons, line clear (LC) is also",line,2025-05
+srldc,230KV-TTGS-JSW_Vilathikulam-1,forced,,2025-09-11 06:48:00,2025-09-11 12:01:00,"JSW: R – 369.3A, Y – 378.3A, B – 371.2A & B-N: 1018.8A. PG: R – 366.5A, Y –",line,2025-09
+srldc,230KV-TTGS-JSW_Vilathikulam-1,forced,,2025-11-05 10:15:00,2025-11-05 15:20:00,R-Ph Line CTJINDAL,line,2025-11
+srldc,230KV-TTGS-JSW_Vilathikulam-1,forced,,2026-02-10 09:40:00,2026-02-10 17:30:00,230kV incomer B-phase Line CVT Oil Leakage arrest work at PSS bay level.,line,2026-02
+srldc,230KV-TTGS-JSW_Vilathikulam-1,planned,,2026-03-05 09:12:00,2026-03-05 18:47:00,Testing and maintenance activities for PSS equipment and relays.,line,2026-03
+srldc,230KV-TTGS-JSW_Vilathikulam_300MW-1,forced,,2025-05-17 08:26:00,2025-05-17 15:13:00,"210 Bay connected, R-phase insulator is found damaged at tower number 59 of the",line,2025-05
+srldc,230KV-TTGS-JSW_Vilathikulam_300MW-1,forced,,2025-06-15 12:01:00,2025-06-15 16:55:00,"B-N FAULT (JSW: B-N, 1.03 kA, 19.67 Kms)JINDAL",line,2025-06
+srldc,230KV-TTGS-JSW_Vilathikulam_300MW-1,planned,,2026-01-20 10:12:00,2026-01-20 22:15:00,Verification of auto-reclosure as per PGCIL instructions.,line,2026-01
+srldc,230KV-TTGS-JSW_Vilathikulam_300MW-1,planned,,2026-03-03 09:58:00,2026-03-03 18:35:00,Testing and maintenance activities for PSS equipment and relays.,line,2026-03
+srldc,230KV-TTGS-MYTRAH-2,planned,,2025-05-12 14:50:00,2025-05-12 20:10:00,PPC Installation and commissioning both PSS and GIS end,line,2025-05
+srldc,230KV-TTGS-MYTRAH-2,forced,,2025-06-02 14:54:00,2025-06-02 17:49:00,JUMPER CUT,line,2025-06
+srldc,230KV-TTGS-MYTRAH-2,forced,,2025-07-06 06:15:00,2025-07-06 07:11:00,Hot spot rectification at Y phase isolator at 230kv line entryMYTRAH,line,2025-07
+srldc,230KV-TTGS-MYTRAH-2,forced,,2026-01-23 10:18:00,2026-01-23 18:58:00,230KV LINEMYTRAH 23-01-26 18:58 230KV Bay CVT output voltage not coming in secondary side23-01-26 10:18,line,2026-01
+srldc,230KV-TTGS-ORANGESIRONJ-1,planned,,2025-05-05 09:07:00,2025-05-05 18:44:00,line maintenance activities.,line,2025-05
+srldc,230KV-TTGS-ORANGESIRONJ-1,planned,,2025-05-06 09:13:00,2025-05-06 19:41:00,Annual Testing Work.,line,2025-05
+srldc,230KV-TTGS-ORANGESIRONJ-1,planned,,2025-11-04 08:18:00,2025-11-04 18:12:00,For Annual GIS Bay Maintenance work,line,2025-11
+srldc,230KV-TTGS-ORANGESIRONJ-1,planned,,2026-03-24 10:10:00,2026-03-24 18:25:00,230kV Line Maintenance,line,2026-03
+srldc,230KV-TTGS-ORANGESIRONJ-1,planned,,2026-03-25 09:58:00,2026-03-25 18:31:00,230kV Bay Maintenance,line,2026-03
+srldc,230KV-TTGS-ORANGESIRONJ-1,planned,,2026-03-26 10:03:00,2026-03-26 18:48:00,230kV Relay Testing and Maintenance,line,2026-03
+srldc,230KV/6.6KV NEYVELI_TS_II-ST-1,planned,,2025-07-02 09:59:00,2025-07-03 16:40:00,"For CB testing, preventive maintenance works of isolators,CT.",line,2025-07
+srldc,230KV/6.6KV NEYVELI_TS_II-ST-1,planned,,2026-02-09 09:56:00,2026-02-12 14:54:00,FOR CIRCUIT BREAKER OPERATING BOX RETROFITTING,line,2026-02
+srldc,230KV/6.6KV Neyveli TS II-ST-2,planned,,2025-07-16 10:11:00,2025-07-19 12:29:00,For attending OIl leakge in OLTC Chamber,line,2025-07
+srldc,230KV/6.6KV Neyveli TS II-ST-3,planned,,2025-05-14 10:01:00,2025-05-16 16:53:00,For Stregthening of cooling system plinth area and RLA testing works,line,2025-05
+srldc,230KV/6.6KV Neyveli TS II-ST-3,planned,,2026-02-16 09:58:00,2026-02-19 16:56:00,FOR CIRCUIT BREAKER OPERATING BOX RETROFITTING,line,2026-02
+srldc,230KV/6.6KV Neyveli TS II-ST-4,planned,,2025-05-26 09:49:00,2025-05-28 16:32:00,"FOR CT TANDELTA TESTING ,CB TESTING & PREVENTIVE MAINTENANCE",line,2025-05
+srldc,400KV-ALAMATHY-MANALI-1,forced,,2025-05-19 07:10:00,2025-05-19 16:15:00,B-PH FAULT,line,2025-05
+srldc,400KV-ALAMATHY-MANALI-1,forced,,2025-12-21 11:02:00,2025-12-21 16:58:00,To fix new support insulator in place of decapped insulator at location no 2o (Top Phase),line,2025-12
+srldc,400KV-ALAMATHY-MANALI-1,forced,,2026-01-01 02:15:00,2026-01-01 15:39:00,tripped on R-N Fault,line,2026-01
+srldc,400KV-ALAMATHY-MANALI-1,forced,,2026-02-08 04:50:00,2026-02-08 15:21:00,TRIPPED ON B PHASE FAULT,line,2026-02
+srldc,400KV-ALAMATHY-MANALI-1,forced,,2026-02-26 11:22:00,2026-02-26 17:40:00,TRIPPED DUE TO R-N FAULT,line,2026-02
+srldc,400KV-ALAMATHY-MANALI-1,forced,,2026-02-28 05:21:00,2026-02-28 05:48:00,Tripped only on manali end,line,2026-02
+srldc,400KV-ALAMATHY-NCTPS_STAGE_II-1,forced,,2025-09-07 11:14:00,2025-09-09 19:10:00,providing of loop jumper between 400KV manali- sungavarchatram I feeder at loc 50TANTRANSCO,line,2025-09
+srldc,400KV-ALAMATHY-NCTPS_STAGE_II-1,planned,,2025-09-14 10:49:00,2025-09-14 18:10:00,Removal of loop jumpers,line,2025-09
+srldc,400KV-ALAMATHY-NCTPS_STAGE_II-1,forced,,2025-10-02 10:35:00,2025-10-05 16:32:00,Provision of loop jumper between 400KV Manali & Sungavarchatram 1 feeder at loc.50TANTRANSCO,line,2025-10
+srldc,400KV-ALAMATHY-NCTPS_STAGE_II-1,forced,,2026-01-01 02:22:00,2026-01-01 19:27:00,B PHASE TO GROUND FAULT,line,2026-01
+srldc,400KV-ALAMATHY-NCTPS_STAGE_II-1,forced,,2026-02-08 06:40:00,2026-02-08 18:52:00,TRIPPED ON B PHASE FAULT,line,2026-02
+srldc,400KV-ALAMATHY-NCTPS_STAGE_II-1,forced,,2026-02-22 05:48:00,2026-02-22 16:25:00,TRIPPED ON B-N FAULT,line,2026-02
+srldc,400KV-ANAIKADAVU-THAPPUKUNDU-1,planned,,2025-04-08 10:22:00,2025-04-09 09:42:00,BKR Mtce & Isolator maintenance Work,line,2025-04
+srldc,400KV-ANAIKADAVU-THAPPUKUNDU-1,planned,,2025-05-13 11:15:00,2025-05-13 15:49:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-05
+srldc,400KV-ANAIKADAVU-THAPPUKUNDU-1,planned,,2025-06-10 10:22:00,2025-06-10 16:12:00,Monthly Maintenance Work,line,2025-06
+srldc,400KV-ANAIKADAVU-THAPPUKUNDU-1,forced,,2025-07-17 11:15:00,2025-07-17 17:38:00,To replace the defective male and female contacts in tie breaker isolator 'A' switch (408-,line,2025-07
+srldc,400KV-ANAIKADAVU-THAPPUKUNDU-1,planned,,2025-08-12 10:42:00,2025-08-12 19:34:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-08
+srldc,400KV-ANAIKADAVU-THAPPUKUNDU-1,planned,,2025-09-09 10:48:00,2025-09-09 15:28:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-09
+srldc,400KV-ANAIKADAVU-THAPPUKUNDU-1,planned,,2025-10-14 10:23:00,2025-10-14 15:44:00,Monthly Maintenance Work and annual relay testing work,line,2025-10
+srldc,400KV-ANAIKADAVU-THAPPUKUNDU-1,forced,,2025-10-17 03:31:00,2025-10-17 14:40:00,"Anaikadavu: R-N, Z-1, 11.38 Kms, 8.04 kA",line,2025-10
+srldc,400KV-ANAIKADAVU-THAPPUKUNDU-1,planned,,2025-11-11 10:20:00,2025-11-11 15:47:00,Monthly Maintenance Work,line,2025-11
+srldc,400KV-ANAIKADAVU-THAPPUKUNDU-1,planned,,2025-12-09 09:35:00,2025-12-09 17:03:00,Preventive maintenance for bay equipments .,line,2025-12
+srldc,400KV-ANAIKADAVU-THAPPUKUNDU-1,planned,,2026-01-09 10:14:00,2026-01-09 15:36:00,"( Breaker, CT, Isolator, LAS, Line maintenance and tree",line,2026-01
+srldc,400KV-ANAIKADAVU-THAPPUKUNDU-1,planned,,2026-02-10 10:15:00,2026-02-10 18:19:00,"( Breaker, CT, Isolator, LAS, Line maintenance and tree",line,2026-02
+srldc,400KV-ANAIKADAVU-THAPPUKUNDU-2,planned,,2025-04-09 10:01:00,2025-04-09 16:56:00,BKR Mtce & Isolator maintenance Work,line,2025-04
+srldc,400KV-ANAIKADAVU-THAPPUKUNDU-2,forced,,2025-04-23 13:33:00,2025-04-24 07:08:00,"Thappagundu end: R ph ,N ,Zone-1,loc:82.5 KM,F.current:1.918 KA; ANAIKADAVU end:R",line,2025-04
+srldc,400KV-ANAIKADAVU-THAPPUKUNDU-2,forced,,2025-06-03 10:37:00,2025-06-03 15:38:00,TRIPPED ON B-N FAULT,line,2025-06
+srldc,400KV-ANAIKADAVU-THAPPUKUNDU-2,planned,,2025-08-13 10:11:00,2025-08-13 18:25:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-08
+srldc,400KV-ANAIKADAVU-THAPPUKUNDU-2,forced,,2025-10-17 04:47:00,2025-10-17 11:51:00,TRIPPED ON R-N FAULTTANTRANSCO,line,2025-10
+srldc,400KV-ANAIKADAVU-THAPPUKUNDU-2,planned,,2025-12-10 09:59:00,2025-12-10 15:58:00,Preventive maintenance for bay equipments .,line,2025-12
+srldc,400KV-ANAIKADAVU-THAPPUKUNDU-2,planned,,2026-02-11 10:33:00,2026-02-11 17:15:00,"( Breaker, CT, Isolator, LAS, Line maintenance and tree",line,2026-02
+srldc,400KV-ANAIKADAVU-THAPPUKUNDU-2,planned,,2026-02-11 18:16:00,2026-02-12 09:33:00,"( Breaker, CT, Isolator, LAS, Line maintenance and tree",line,2026-02
+srldc,400KV-ARASUR_PG-UDUMALPET_PG-1,planned,,2025-09-18 09:18:00,2025-09-18 19:52:00,AMP Works and attending shutdown nature defects in the line,line,2025-09
+srldc,400KV-ARASUR_PG-UDUMALPET_PG-2,planned,,2025-09-19 09:22:00,2025-09-19 19:36:00,AMP Works and attending shutdown nature defects in the line,line,2025-09
+srldc,400KV-ARIYALUR-NNTPP-1,forced,,2025-05-18 11:50:00,2025-05-18 12:10:00,For replacement of damaged R ph Insulator at Loc:140,line,2025-05
+srldc,400KV-ARIYALUR-NNTPP-1,forced,,2025-07-16 11:37:00,2025-07-16 12:13:00,Hand tripped due to smoke in the switch yard,line,2025-07
+srldc,400KV-ARIYALUR-NNTPP-1,planned,,2025-08-17 08:58:00,2025-08-17 18:16:00,Replacement of suspected/defective insulators with new CLR insulators,line,2025-08
+srldc,400KV-ARIYALUR-NNTPP-1,forced,,2025-09-30 10:32:00,2025-09-30 14:01:00,Hot spot at location 77 in middle phase suspension string,line,2025-09
+srldc,400KV-ARIYALUR-NNTPP-1,forced,,2025-10-22 00:10:00,2025-10-22 01:56:00,"tripped from Ariyalur end only. Fault details: R-Ph Z-1 Dist: 18kms, If:11.6 kA.",line,2025-10
+srldc,400KV-ARIYALUR-NNTPP-1,forced,,2025-11-23 02:50:00,2025-11-23 11:18:00,TRIPPED DUE TO R-N FAULT,line,2025-11
+srldc,400KV-ARIYALUR-NNTPP-2,forced,,2025-08-07 12:32:00,2025-08-07 19:22:00,TRIPPED ON Y-N FAULTTANTRANSCO,line,2025-08
+srldc,400KV-ARIYALUR-NNTPP-2,planned,,2025-08-16 10:05:00,2025-08-16 17:10:00,Replacement of suspected/defective insulators with new CLR insulators,line,2025-08
+srldc,400KV-ARIYALUR-NNTPP-2,forced,,2025-09-24 10:57:00,2025-09-24 13:49:00,"2 , hot spot identified at Loc 52 & 53. Emergency shutdown required to avoid",line,2025-09
+srldc,400KV-ARIYALUR-NNTPP-2,forced,,2025-11-22 04:31:00,2025-11-22 16:59:00,400KV LINE 22-11-25 04:31 TRIPPED ON R-N FAULTTANTRANSCO22-11-25 16:59,line,2025-11
+srldc,400KV-BIDADI_PG-SOMANAHALLI-1,planned,,2025-08-20 10:04:00,2025-08-20 17:36:00,AMP Works and attending shutdown nature defects in the line,line,2025-08
+srldc,400KV-BIDADI_PG-SOMANAHALLI-2,planned,,2025-06-03 09:41:00,2025-06-03 13:31:00,AMP Works and attending shutdown nature defects in the line,line,2025-06
+srldc,400KV-BIDADI_PG-TUMKUR-1,planned,,2025-08-22 09:43:00,2025-08-22 19:16:00,AMP of Terminal Equipments,line,2025-08
+srldc,400KV-BIDADI_PG-TUMKUR-1,forced,,2026-01-07 15:10:00,2026-01-07 17:39:00,Tripped due to forest fireKTL,line,2026-01
+srldc,400KV-BIDADI_PG-TUMKUR-1,forced,,2026-02-05 12:37:00,2026-02-05 14:38:00,TRIPPED DUE TO R-N FAULT,line,2026-02
+srldc,400KV-BIDADI_PG-TUMKUR-1,planned,,2026-03-23 11:57:00,2026-03-23 18:23:00,Critical defect rectification.,line,2026-03
+srldc,400KV-BIDADI_PG-TUMKUR-2,forced,,2025-09-12 12:45:00,2025-09-12 17:06:00,TRIPPED ON R-N FAULT,line,2025-09
+srldc,400KV-BIDADI_PG-TUMKUR-2,planned,,2025-12-01 09:40:00,2025-12-01 18:50:00,AMP of Terminal Equipments,line,2025-12
+srldc,400KV-BIDADI_PG-TUMKUR-2,planned,,2026-03-24 11:46:00,2026-03-24 17:26:00,Critical defect rectification.,line,2026-03
+srldc,400KV-CEPL-TUTICORIN_PS-1,forced,,2025-04-22 15:14:00,2025-04-24 01:35:00,tripped on R-N Fault,line,2025-04
+srldc,400KV-CEPL-TUTICORIN_PS-1,planned,,2025-05-03 13:02:00,2025-05-03 20:34:00,Spacer Damper Replacement work,line,2025-05
+srldc,400KV-CEPL-TUTICORIN_PS-1,planned,,2025-05-04 06:49:00,2025-05-04 22:30:00,Spacer damper replacement work,line,2025-05
+srldc,400KV-CEPL-TUTICORIN_PS-1,planned,,2025-05-05 07:09:00,2025-05-05 19:25:00,Spacer damper replacement work,line,2025-05
+srldc,400KV-CEPL-TUTICORIN_PS-1,planned,,2025-05-06 07:37:00,2025-05-06 19:53:00,Spacer damper replacement work,line,2025-05
+srldc,400KV-CEPL-TUTICORIN_PS-1,planned,,2025-05-07 06:32:00,2025-05-07 20:47:00,Spacer damper replacement work,line,2025-05
+srldc,400KV-CEPL-TUTICORIN_PS-1,planned,,2025-05-08 06:28:00,2025-05-08 23:20:00,Spacer damper replacement work,line,2025-05
+srldc,400KV-CEPL-TUTICORIN_PS-1,planned,,2025-05-09 06:27:00,2025-05-09 20:40:00,Spacer damper replacement work,line,2025-05
+srldc,400KV-CEPL-TUTICORIN_PS-1,forced,,2025-05-26 21:23:00,2025-05-27 02:16:00,B Phase CT - P1 terminal hotspot observed -288°C - for rectification purpose emergency,line,2025-05
+srldc,400KV-CEPL-TUTICORIN_PS-1,planned,,2025-08-14 07:25:00,2025-08-21 17:20:00,Quad Moose conductor and Spacer damper replacement work,line,2025-08
+srldc,400KV-CEPL-TUTICORIN_PS-1,planned,,2025-08-22 07:14:00,2025-08-22 21:41:00,Quad Moose conductor and Spacer damper replacement work,line,2025-08
+srldc,400KV-CEPL-TUTICORIN_PS-1,planned,,2025-08-23 07:24:00,2025-08-23 23:06:00,Quad Moose conductor and Spacer damper replacement work,line,2025-08
+srldc,400KV-CEPL-TUTICORIN_PS-1,planned,,2025-08-24 07:48:00,2025-08-24 20:31:00,Quad Moose conductor and Spacer damper replacement work,line,2025-08
+srldc,400KV-CEPL-TUTICORIN_PS-1,planned,,2025-08-25 07:23:00,2025-08-26 18:08:00,Quad Moose conductor and Spacer damper replacement work,line,2025-08
+srldc,400KV-CEPL-TUTICORIN_PS-1,planned,,2025-08-29 09:36:00,2025-08-29 17:10:00,Quad moose conductor and spacer damper replacement work,line,2025-08
+srldc,400KV-CEPL-TUTICORIN_PS-1,forced,,2025-09-09 14:45:00,2025-09-09 16:06:00,busbar protection operated at coastal endCoastal,line,2025-09
+srldc,400KV-CEPL-TUTICORIN_PS-1,forced,,2025-09-26 15:03:00,2025-09-26 20:08:00,400KV LINE 26-09-25 15:03 26-09-25Coastal 20:08dislodged cladding sheet on the rooftop of our 400KV Gas Insulated Substation building,line,2025-09
+srldc,400KV-CEPL-TUTICORIN_PS-1,forced,,2025-09-27 08:52:00,2025-09-27 22:50:00,Hot spot found in Tower Location No : 33 - Y Phase.Jumper. Rectification purpose,line,2025-09
+srldc,400KV-CEPL-TUTICORIN_PS-1,planned,,2025-10-05 06:31:00,2025-10-05 19:58:00,Gas content,line,2025-10
+srldc,400KV-CEPL-TUTICORIN_PS-1,forced,,2025-12-21 10:41:00,2025-12-21 18:58:00,Surface tracking occurred in SF6 gas to Air bushing at all phases. Complete cleaning is,line,2025-12
+srldc,400KV-CEPL-TUTICORIN_PS-1,forced,,2026-01-09 08:51:00,2026-01-09 18:12:00,Hotspot found in B Phase SF6 gas to air bushing. Need shutdown to resolve it,line,2026-01
+srldc,400KV-CEPL-TUTICORIN_PS-1,forced,,2026-03-03 09:02:00,2026-03-03 14:22:00,One Number of Lone Rod Polymer is got broken and hanged at Y Phase of Tower Location No : 1. Shutdown,line,2026-03
+srldc,400KV-CEPL-TUTICORIN_PS-2,planned,,2025-04-20 09:14:00,2025-04-20 19:40:00,Spacer damper replacement work,line,2025-04
+srldc,400KV-CEPL-TUTICORIN_PS-2,forced,,2025-04-21 09:40:00,2025-04-21 20:07:00,Spacer damper dislodged and damaged condition in quad moose conductor bundle -,line,2025-04
+srldc,400KV-CEPL-TUTICORIN_PS-2,planned,,2025-04-22 07:34:00,2025-04-22 18:50:00,Spacer damper replacement work,line,2025-04
+srldc,400KV-CEPL-TUTICORIN_PS-2,forced,,2025-04-25 05:59:00,2025-04-25 19:28:00,Spacer damper replacement work in quad moose conductor bundle,line,2025-04
+srldc,400KV-CEPL-TUTICORIN_PS-2,forced,,2025-04-26 07:16:00,2025-04-26 19:41:00,Spacer damper replacement work,line,2025-04
+srldc,400KV-CEPL-TUTICORIN_PS-2,forced,,2025-04-27 06:19:00,2025-04-27 19:34:00,Spacer damper Replacement work,line,2025-04
+srldc,400KV-CEPL-TUTICORIN_PS-2,planned,,2025-04-28 06:36:00,2025-04-28 19:38:00,Spacer damper replaced work,line,2025-04
+srldc,400KV-CEPL-TUTICORIN_PS-2,planned,,2025-04-29 06:11:00,2025-04-29 21:04:00,Spacer damper replaced work,line,2025-04
+srldc,400KV-CEPL-TUTICORIN_PS-2,planned,,2025-04-30 06:44:00,2025-04-30 20:42:00,Spacer damper replaced work,line,2025-04
+srldc,400KV-CEPL-TUTICORIN_PS-2,forced,,2025-05-10 06:35:00,2025-05-10 17:52:00,One number of string insulator broken and hanging condition at Tower location No :17 R,line,2025-05
+srldc,400KV-CEPL-TUTICORIN_PS-2,planned,,2025-08-04 08:12:00,2025-08-04 20:16:00,replacement work,line,2025-08
+srldc,400KV-CEPL-TUTICORIN_PS-2,planned,,2025-08-05 10:42:00,2025-08-05 20:34:00,replacement work,line,2025-08
+srldc,400KV-CEPL-TUTICORIN_PS-2,planned,,2025-08-06 08:55:00,2025-08-06 22:17:00,Coastal 400KV LINE 06-08-25 08:55 Quad moose conductor and spacer damper replacement work06-08-25 22:17,line,2025-08
+srldc,400KV-CEPL-TUTICORIN_PS-2,planned,,2025-08-07 08:17:00,2025-08-07 20:18:00,replacement work,line,2025-08
+srldc,400KV-CEPL-TUTICORIN_PS-2,planned,,2025-08-08 04:34:00,2025-08-08 20:33:00,replacement work,line,2025-08
+srldc,400KV-CEPL-TUTICORIN_PS-2,planned,,2025-08-09 07:26:00,2025-08-09 20:37:00,replacement work,line,2025-08
+srldc,400KV-CEPL-TUTICORIN_PS-2,planned,,2025-08-10 07:22:00,2025-08-13 19:25:00,replacement work,line,2025-08
+srldc,400KV-CEPL-TUTICORIN_PS-2,forced,,2025-08-18 06:51:00,2025-08-18 08:19:00,due to a failure in the 220VDC charger and its supplyCoastal,line,2025-08
+srldc,400KV-CEPL-TUTICORIN_PS-2,planned,,2025-08-27 05:48:00,2025-08-27 21:25:00,Quad moose conductor and spacer damper replacement work,line,2025-08
+srldc,400KV-CEPL-TUTICORIN_PS-2,planned,,2025-08-28 07:22:00,2025-08-28 20:19:00,Quad moose conductor and spacer damper replacement work,line,2025-08
+srldc,400KV-CEPL-TUTICORIN_PS-2,forced,,2025-08-30 09:43:00,2025-08-30 16:26:00,Spacer damper dislodged and damaged condition in quad moose conductor bundle -,line,2025-08
+srldc,400KV-CEPL-TUTICORIN_PS-2,forced,,2025-12-22 12:17:00,2025-12-22 19:26:00,"Surface tracking occured in SF 6 gas to Air bushing ,to clean the same shutdown is",line,2025-12
+srldc,400KV-CUDDAPAH-TUMKUR-1,planned,,2025-04-01 12:33:00,2025-05-18 21:07:00,between,line,2025-04 2025-05
+srldc,400KV-CUDDAPAH-TUMKUR-1,forced,,2025-10-23 11:32:00,2025-10-23 12:55:00,TRIPPED ON B-N FAULTPSITSL,line,2025-10
+srldc,400KV-CUDDAPAH-TUMKUR-1,forced,,2025-10-23 16:30:00,2025-10-23 22:26:00,400KV LINE 23-10-25 16:30 TRIPPED ON B-N FAULTPSITSL23-10-25 22:26,line,2025-10
+srldc,400KV-CUDDAPAH-TUMKUR-1,forced,,2025-10-28 09:39:00,2025-10-29 15:46:00,"B-G Fault, At location no 115 of 400kv Kadapa - Madhugiri-2, failed CLR insulator is",line,2025-10
+srldc,400KV-CUDDAPAH-TUMKUR-1,forced,,2026-01-15 14:32:00,2026-01-15 18:43:00,"R-Y-G, Tumkur: 244.5km, Ir=2.58ka, Iy=2.32ka, Cuddapah: 2.1km, Ir= 29KA, Iy=28KAPSITSL",line,2026-01
+srldc,400KV-CUDDAPAH-TUMKUR-1,planned,,2026-01-19 10:05:00,2026-01-19 20:14:00,AMP of Terminal Equipments,line,2026-01
+srldc,400KV-CUDDAPAH-TUMKUR-2,planned,,2025-04-17 10:33:00,2025-06-01 19:52:00,Construction work-For facilitating the construction of Yettinahole Gravity canal,line,2025-04 2025-06
+srldc,400KV-CUDDAPAH-TUMKUR-2,forced,,2025-09-03 17:24:00,2025-09-04 06:00:00,B PHASE TO GROUND FAULT,line,2025-09
+srldc,400KV-CUDDAPAH-TUMKUR-2,forced,,2025-10-28 10:46:00,2025-10-31 07:46:00,tripped on SOTF on B-Ph-N fault,line,2025-10
+srldc,400KV-CUDDAPAH-TUMKUR-2,forced,,2026-01-15 16:43:00,2026-01-15 18:59:00,To remove the Kite Thread from the line,line,2026-01
+srldc,400KV-CUDDAPAH-TUMKUR-2,planned,,2026-01-21 10:24:00,2026-01-21 20:37:00,For AMP of terminal equipments.,line,2026-01
+srldc,400KV-GOOTY-SOMANAHALLI-1,forced,,2025-04-10 09:05:00,2025-04-10 09:44:00,"Tripped on R-N FAULT(Dist:296kM from SMNHL, 1.3kA)",line,2025-04
+srldc,400KV-GOOTY-SOMANAHALLI-1,forced,,2025-05-08 14:10:00,2025-05-08 18:53:00,For rectification of melted jumper in R ph wave trap at somanahalli SS,line,2025-05
+srldc,400KV-GOOTY-SOMANAHALLI-1,planned,,2025-05-27 09:12:00,2025-05-28 19:47:00,"Construction: Replacement of 412 & 411A CT MB, Inter pole CT cabling and stability",line,2025-05
+srldc,400KV-GOOTY-SOMANAHALLI-1,forced,,2025-06-15 06:21:00,2025-06-15 07:42:00,TRIPPED ON OVER VOLTAGE.,line,2025-06
+srldc,400KV-GOOTY-SOMANAHALLI-1,planned,,2025-11-29 08:42:00,2025-11-30 22:50:00,OCC-231 approved the SD on 4th Nov-25 and same is not availed due to site constraints.,line,2025-11
+srldc,400KV-GOOTY-SOMANAHALLI-1,planned,,2025-12-26 10:38:00,2025-12-26 20:19:00,Oil Sample collection from Newly retrofitted Line CTs,line,2025-12
+srldc,400KV-GOOTY-SOMANAHALLI-1,forced,,2026-01-19 15:25:00,2026-01-19 15:57:00,TRIPPED ON B-N FAULT,line,2026-01
+srldc,400KV-GOOTY-SOMANAHALLI-1,forced,,2026-03-05 12:28:00,2026-03-05 13:09:00,TRIPPED ON R-N FAULT,line,2026-03
+srldc,400KV-GOOTY-SOMANAHALLI-1,forced,,2026-03-07 07:51:00,2026-03-07 10:11:00,POWERGRID 400KV LINE 07-03-26 07:51 07-03-26 For removal of hanging kite thread on line.10:11,line,2026-03
+srldc,400KV-ILFS-NAGAPATTNAM_PS-1,forced,,2025-05-23 10:50:00,2025-05-23 17:01:00,Tree cutting near tower 114-115,line,2025-05
+srldc,400KV-ILFS-NAGAPATTNAM_PS-1,planned,,2025-08-05 08:50:00,2025-08-05 21:28:00,Annual Maintenance of station equipments,line,2025-08
+srldc,400KV-ILFS-NAGAPATTNAM_PS-1,planned,,2025-08-06 08:31:00,2025-08-06 19:12:00,Annual Maintenance of station equipment,line,2025-08
+srldc,400KV-ILFS-NAGAPATTNAM_PS-1,planned,,2026-01-07 08:07:00,2026-01-07 20:02:00,Spacer Repair Maintenance /Replacement,line,2026-01
+srldc,400KV-ILFS-NAGAPATTNAM_PS-1,planned,,2026-01-08 08:28:00,2026-01-08 18:18:00,Spacer Repair Maintenance /Replacement,line,2026-01
+srldc,400KV-ILFS-NAGAPATTNAM_PS-2,forced,,2025-05-22 10:42:00,2025-05-22 16:44:00,Tree cutting,line,2025-05
+srldc,400KV-ILFS-NAGAPATTNAM_PS-2,planned,,2025-08-07 08:09:00,2025-08-07 19:28:00,Annual Maintenance of station equipments,line,2025-08
+srldc,400KV-ILFS-NAGAPATTNAM_PS-2,planned,,2025-08-08 08:22:00,2025-08-08 19:27:00,Annual Maintenance of station equipments,line,2025-08
+srldc,400KV-ILFS-NAGAPATTNAM_PS-2,planned,,2026-01-09 08:30:00,2026-01-09 18:54:00,Tightening of quadruple spacers clamps bolts and nuts and attending repair of conductor damage at location Spacer Repair Maintenance /Replacement,line,2026-01
+srldc,400KV-ILFS-NAGAPATTNAM_PS-2,planned,,2026-01-10 08:21:00,2026-01-10 15:38:00,Spacer Repair Maintenance /Replacement,line,2026-01
+srldc,400KV-ILFS-NAGAPATTNAM_PS-2,forced,,2026-02-10 10:28:00,2026-02-10 15:01:00,Emergency S/D- Critical tree removal under the transmission line,line,2026-02
+srldc,400KV-KARAIKUDI-KAMUDHI-1,planned,,2025-04-24 17:03:00,2025-04-24 18:58:00,BKR Mtce & Isolator maintenance Work,line,2025-04
+srldc,400KV-KARAIKUDI-KAMUDHI-1,forced,,2025-04-28 17:08:00,2025-04-29 06:57:00,IN B PH AT,line,2025-04
+srldc,400KV-KARAIKUDI-KAMUDHI-1,forced,,2025-05-12 17:42:00,,glow rectification work,line,2025-05
+srldc,400KV-KARAIKUDI-KAMUDHI-1,forced,,2025-06-24 10:00:00,2025-06-24 11:02:00,"400KV LINE 24-06-25 10:00TANTRANSCO 24-06-25 11:02Karaikudi: DP, Z-1, B-N, 35 Kms, 4.48 kA; Kamudhi: DP, Z-1, B-N, 48.73 Kms, 3.43",line,2025-06
+srldc,400KV-KARAIKUDI-KAMUDHI-1,planned,,2025-06-24 17:47:00,2025-06-24 21:15:00,Monthly Maintenance Work,line,2025-06
+srldc,400KV-KARAIKUDI-KAMUDHI-1,planned,,2025-10-16 16:45:00,2025-10-16 20:44:00,Monthly Maintenance Work and annual relay testing work,line,2025-10
+srldc,400KV-KARAIKUDI-KAMUDHI-1,planned,,2025-12-29 16:22:00,2025-12-29 22:09:00,Monthly Maintenance work,line,2025-12
+srldc,400KV-KARAIKUDI-KAMUDHI-1,planned,,2026-02-24 17:22:00,2026-02-24 21:17:00,Monthly Maintenance Work,line,2026-02
+srldc,400KV-KARAIKUDI-KAMUDHI-2,forced,,2025-04-24 19:03:00,2025-04-25 05:21:00,Heavy arc noticed at Bus connecting Isolator 401-89A – R phase,line,2025-04
+srldc,400KV-KARAIKUDI-KAMUDHI-2,forced,,2025-05-08 11:27:00,2025-05-08 19:22:00,TRIPPED ON B-N FAULT,line,2025-05
+srldc,400KV-KARAIKUDI-KAMUDHI-2,forced,,2025-05-28 17:55:00,2025-05-29 08:24:00,410 Y-phase CVT in Emergency,line,2025-05
+srldc,400KV-KARAIKUDI-KAMUDHI-2,forced,,2025-05-30 20:41:00,2025-05-31 08:21:00,"""Y"" Phase",line,2025-05
+srldc,400KV-KARAIKUDI-KAMUDHI-2,forced,,2025-07-01 18:30:00,2025-07-01 23:57:00,AT 400KV KAMUTHI SS- MOVING CONTACT REPLACEMENT WORK IN THE,line,2025-07
+srldc,400KV-KARAIKUDI-KAMUDHI-2,planned,,2025-07-25 18:01:00,2025-07-26 01:27:00,Monthly Maintenance Work,line,2025-07
+srldc,400KV-KARAIKUDI-KAMUDHI-2,planned,,2025-11-24 16:40:00,2025-11-24 21:02:00,AMP of Terminal Equipments,line,2025-11
+srldc,400KV-KARAIKUDI-KAMUDHI-2,planned,,2026-01-22 17:20:00,2026-01-22 20:45:00,Monthly Maintenance Work,line,2026-01
+srldc,400KV-KARAIKUDI-KAMUDHI-2,forced,,2026-03-06 17:29:00,2026-03-06 23:24:00,CT.,line,2026-03
+srldc,400KV-KARAIKUDI-MADURAI_PG-1,forced,,2025-07-07 20:02:00,2025-07-07 21:04:00,"400KV LINE 07-07-25 20:02POWERGRID 07-07-25 21:04For removal of kite thread stuck in the conductors, earth wire of both the feeders and",line,2025-07
+srldc,400KV-KARAIKUDI-MADURAI_PG-1,forced,,2025-11-19 11:53:00,2025-11-19 13:26:00,TRIPPED ON Y-N FAULT,line,2025-11
+srldc,400KV-KARAIKUDI-MADURAI_PG-1,planned,,2025-12-16 09:20:00,2025-12-16 20:03:00,AMP Works and attending shutdown nature defects in the line,line,2025-12
+srldc,400KV-KARAMADAI-ARASUR_PG-1,planned,,2025-08-06 09:44:00,2025-08-06 17:21:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-08
+srldc,400KV-KARAMADAI-ARASUR_PG-2,forced,,2025-05-04 18:42:00,2025-05-04 18:52:00,"KARAMADAI: B-N,Z-1,34.04kM, 2.9kA, ARASUR: B-N,Z-1, 2.2kM, 17.86kA",line,2025-05
+srldc,400KV-KARAMADAI-ARASUR_PG-2,planned,,2025-05-20 10:01:00,2025-05-20 14:51:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-05
+srldc,400KV-KARAMADAI-ARASUR_PG-2,planned,,2025-09-23 09:50:00,2025-09-23 17:57:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-09
+srldc,400KV-KARAMADAI-ARASUR_PG-2,planned,,2025-11-10 09:58:00,2025-11-10 15:33:00,For carrying out the preventive maintenance of bay equipment and line maintenance work,line,2025-11
+srldc,400KV-KARAMADAI-ARASUR_PG-2,forced,,2025-12-15 17:54:00,2025-12-15 22:00:00,Emergency shutdown required for attending hotspot (94.4 deg C) in 404-89B R phase,line,2025-12
+srldc,400KV-KARAMADAI-ARASUR_PG-2,forced,,2026-01-14 14:51:00,2026-01-14 19:23:00,Emergency Shutdown for attending Hotspot at 404-89L-Y PhaseTANTRANSCO,line,2026-01
+srldc,400KV-KAYATHAR-KANARPATTI-1,planned,,2025-04-08 10:49:00,2025-04-08 17:33:00,BKR Mtce & Isolator maintenance Work,line,2025-04
+srldc,400KV-KAYATHAR-KANARPATTI-1,planned,,2025-10-08 12:27:00,2025-10-08 17:49:00,Monthly Maintenance Work and annual relay testing work,line,2025-10
+srldc,400KV-KAYATHAR-KANARPATTI-1,planned,,2025-12-05 09:19:00,2025-12-05 17:28:00,Monthly Maintenance work,line,2025-12
+srldc,400KV-KAYATHAR-KANARPATTI-1,planned,,2026-02-06 14:44:00,2026-02-06 20:46:00,Monthly Maintenance Work,line,2026-02
+srldc,400KV-KAYATHAR-KANARPATTI-2,planned,,2025-11-11 10:01:00,2025-11-11 17:58:00,Monthly Maintenance Work,line,2025-11
+srldc,400KV-KAYATHAR-KANARPATTI-2,planned,,2026-01-30 09:53:00,2026-01-30 17:51:00,Monthly Maintenance Work,line,2026-01
+srldc,400KV-KAYATHAR-THENNAMPATTY-1,forced,,2025-12-23 11:03:00,2025-12-24 16:54:00,YB FAULT,line,2025-12
+srldc,400KV-KAYATHAR-THENNAMPATTY-2,planned,,2025-04-16 15:36:00,2025-04-16 18:57:00,BKR Mtce & Isolator maintenance Work,line,2025-04
+srldc,400KV-KAYATHAR-THENNAMPATTY-2,forced,,2025-12-30 16:20:00,2025-12-30 22:59:00,Hot Spot rectification work on 409-89L Isolator (Bph),line,2025-12
+srldc,400KV-KAYATHAR-THENNAMPATTY-2,forced,,2026-01-06 15:46:00,2026-01-06 20:06:00,400KV TNMPTY-KAYATHAR-2 # line entire (408-52 breaker ) & (409-52 breaker). For Hot Spot,line,2026-01
+srldc,400KV-KAYATHAR-VIRUDHUNAGAR-1,planned,,2025-08-20 10:36:00,2025-08-20 16:48:00,MONTHLY MAINTENANCE WORK,line,2025-08
+srldc,400KV-KOLAR_AC-THIRUVALAM-1,planned,,2025-04-08 08:54:00,,to facilitate NHAI works,line,2025-04
+srldc,400KV-KOLAR_AC-THIRUVALAM-1,planned,,2025-11-03 10:09:00,2025-12-29 17:11:00,M/S.NHAI Line Diversion Works,line,2025-11 2025-12
+srldc,400KV-KUDANKULAM-TIRUNELVELI-1,planned,,2025-05-25 07:27:00,2025-05-25 18:08:00,Line insulator cleaning work. Wave trap top side connectors CRM measurements. SF6,line,2025-05
+srldc,400KV-KUDANKULAM-TIRUNELVELI-1,planned,,2025-09-03 07:19:00,2025-09-03 19:18:00,Line insulator cleaning work. Wave trap top side connectors CRM measurements. SF6 gas,line,2025-09
+srldc,400KV-KUDANKULAM-TIRUNELVELI-1,planned,,2025-12-30 06:09:00,2026-01-01 21:23:00,"POWERGRID 400KV LINE 30-12-25 06:09 01-01-26 21:23 encroachment, PSB.etc...) 2. Relay terminations as per the revised scheme drawings. 3.",line,2025-12 2026-01
+srldc,400KV-KUDANKULAM-TIRUNELVELI-2,planned,,2025-05-02 07:53:00,2025-05-02 18:22:00,Wave trap top side connectors CRM measurements. SF6 gas properties checking in the,line,2025-05
+srldc,400KV-KUDANKULAM-TIRUNELVELI-2,planned,,2025-09-06 07:05:00,2025-09-06 19:02:00,Line insulator cleaning work. Wave trap top side connectors CRM measurements. SF6 gas,line,2025-09
+srldc,400KV-KUDANKULAM-TIRUNELVELI-2,planned,,2026-01-02 07:09:00,2026-01-05 19:01:00,2. Relay,line,2026-01
+srldc,400KV-KUDANKULAM-TIRUNELVELI-3,planned,,2025-06-11 06:52:00,2025-06-11 18:04:00,Line insulator cleaning work. Wave trap top side connectors CRM measurements. SF6,line,2025-06
+srldc,400KV-KUDANKULAM-TIRUNELVELI-3,forced,,2025-08-15 06:10:00,2025-08-15 06:29:00,15-08-25POWERGRID400KV LINE 15-08-25 06:10 TRIPPED DUE TO R-N FAULT06:29,line,2025-08
+srldc,400KV-KUDANKULAM-TIRUNELVELI-3,planned,,2025-09-18 09:04:00,2025-09-18 20:42:00,gas properties checking in the compartments. SF6 Density meters calibration to be done.,line,2025-09
+srldc,400KV-KUDANKULAM-TIRUNELVELI-3,planned,,2025-11-12 07:43:00,2025-11-12 18:47:00,Line insulator cleaning work. Wave trap top side connectors CRM measurements. SF6 gas,line,2025-11
+srldc,400KV-KUDANKULAM-TIRUNELVELI-3,planned,,2026-01-08 05:55:00,2026-01-10 17:45:00,2. Relay,line,2026-01
+srldc,400KV-KUDANKULAM-TUTICORIN_PS-2,planned,,2025-04-16 07:32:00,2025-04-16 19:12:00,work. Wave trap top side connectors CRM measurements. SF6 gas properties checking in the,line,2025-04
+srldc,400KV-KUDANKULAM-TUTICORIN_PS-2,planned,,2025-09-18 09:01:00,2025-09-18 20:33:00,POWERGRID 400KV LINE 18-09-25 09:01 18-09-25 20:33 properties checking in the compartments. SF6 Density meters calibration to be done. 2.,line,2025-09
+srldc,400KV-KUDANKULAM-TUTICORIN_PS-2,planned,,2025-09-19 10:04:00,2025-09-19 20:29:00,POWERGRID 400KV LINE 19-09-25 10:04 19-09-25 20:29 properties checking in the compartments. SF6 Density meters calibration to be done. 2.,line,2025-09
+srldc,400KV-KUDANKULAM-TUTICORIN_PS-2,planned,,2025-11-05 07:53:00,2025-11-05 17:56:00,Line insulator cleaning work. Wave trap top side connectors CRM measurements. SF6 gas,line,2025-11
+srldc,400KV-KUDANKULAM-TUTICORIN_PS-2,planned,,2025-12-11 07:32:00,2025-12-16 23:31:00,"POWERGRID 400KV LINE 11-12-25 07:32 16-12-25 23:31 encroachment, PSB.etc...) 2. Relay terminations as per the revised scheme drawings. 3.",line,2025-12
+srldc,400KV-KUDANKULAM-TUTICORIN_PS-2,forced,,2026-01-12 06:21:00,2026-01-12 07:29:00,"POWERGRID 07:29 TTPS: DP, Z-1, R-N, 79.29 Kms, 4.52 kA; KKNPP: DP, Z-1, R-N, 26.9 Kms, 11.41 kA400KV LINE 12-01-26 06:21 12-01-26",line,2026-01
+srldc,400KV-MANALI-KORATTUR-1,forced,,2025-09-05 20:23:00,2025-09-05 21:06:00,DT RECEIVED,line,2025-09
+srldc,400KV-MANALI-KORATTUR-1,forced,,2025-09-25 13:17:00,2025-09-25 16:55:00,to attend direct trip command received at 400 kV manali SSTANTRANSCO,line,2025-09
+srldc,400KV-MANALI-KORATTUR-1,planned,,2025-09-25 16:54:00,2026-03-03 18:14:00,Opened at Korratur end due to DC voltage issue,line,2026-03
+srldc,400KV-MANALI-PULIYANTHOPE-1,forced,,2025-04-20 06:13:00,2025-04-20 10:51:00,To attend support insulator decap at loc 21 CPh,line,2025-04
+srldc,400KV-MANALI-PULIYANTHOPE-1,forced,,2025-05-20 05:22:00,2025-05-20 08:37:00,requested in 400kv manali pulinathoppe 2# for safety purpose since the tower being a,line,2025-05
+srldc,400KV-MANALI-PULIYANTHOPE-1,planned,,2025-06-01 08:49:00,2025-06-01 13:48:00,disc insulator to polymer insulator replacement at loc 21 in,line,2025-06
+srldc,400KV-MANALI-PULIYANTHOPE-1,planned,,2025-10-26 10:50:00,2025-10-26 17:52:00,Annual Relay Testing Work.,line,2025-10
+srldc,400KV-MANALI-PULIYANTHOPE-1,planned,,2026-02-07 09:04:00,2026-02-07 16:46:00,Annual Relay Testing Work.,line,2026-02
+srldc,400KV-MANALI-PULIYANTHOPE-1,forced,,2026-02-26 00:56:00,2026-02-26 18:44:00,tripped on R-N Fault,line,2026-02
+srldc,400KV-MANALI-PULIYANTHOPE-2,forced,,2025-04-20 06:19:00,2025-04-20 10:56:00,Safety LC requested in 400KV Manali Pulianthoppe 2# To attend support insulator decap at,line,2025-04
+srldc,400KV-MANALI-PULIYANTHOPE-2,forced,,2025-05-20 05:26:00,2025-05-20 08:42:00,MC tower to attend support insulator decap at loc 21 cPh in 400kv manali pulianthoppe,line,2025-05
+srldc,400KV-MANALI-PULIYANTHOPE-2,planned,,2025-06-01 09:41:00,2025-06-01 13:57:00,insulator to polymer insulator replacement at loc 21 in 400kv manali pullianthoppe 1# as,line,2025-06
+srldc,400KV-MANALI-PULIYANTHOPE-2,forced,,2026-02-28 06:15:00,2026-02-28 18:51:00,TRIPPED ON B-N FAULT,line,2026-02
+srldc,400KV-MEPL-NPS-1,planned,,2025-06-27 09:51:00,2025-06-27 17:32:00,Changing of CT secondary Tap from 1000/1A to 2000/1A of Existing CT (No,line,2025-06
+srldc,400KV-MEPL-NPS-1,forced,,2025-07-26 14:42:00,2025-07-26 16:52:00,MEL end bay 404 (MEL-NPS line) Hot spot & corona ring melting observed in R phase,line,2025-07
+srldc,400KV-MEPL-NPS-1,forced,,2025-08-01 10:17:00,2025-08-01 18:13:00,404 Bay 89L -Bphase isolator conductor clamp hotspot was found -182.6 degSEPL,line,2025-08
+srldc,400KV-MEPL-NPS-1,forced,,2025-10-04 11:25:00,2025-10-04 18:06:00,400KV MEL to NPS Line-2 404-89L Yphase Line isolator maintaining 113 deg.SEPL,line,2025-10
+srldc,400KV-MEPL-SEPL-1,forced,,2025-05-03 10:50:00,2025-05-03 13:12:00,For attending hot spot rectification of B Phase CT clamp of 401 bay at hinduja end,line,2025-05
+srldc,400KV-MEPL-SEPL-1,planned,,2025-12-12 09:43:00,2025-12-12 19:08:00,400kv Protection CVT - 3 nos replacement in 401 Bay,line,2025-12
+srldc,400KV-NAGAPATTNAM_PS-NEYVELI_TS1_EXP-1,planned,,2025-09-09 08:19:00,2025-09-09 19:07:00,General Maintenance and MRT testing.,line,2025-09
+srldc,400KV-NAGAPATTNAM_PS-NEYVELI_TS1_EXP-1,planned,,2025-09-10 07:56:00,2025-09-10 17:32:00,General Maintenance and MRT testing.,line,2025-09
+srldc,400KV-NAGAPATTNAM_PS-NEYVELI_TS_II-2,planned,,2025-06-10 09:27:00,2025-06-10 17:44:00,FOR HALF YEARLY PREVENTIVE MAINTENANCE WORKS OF,line,2025-06
+srldc,400KV-NAGAPATTNAM_PS-NEYVELI_TS_II-2,planned,,2026-01-03 09:21:00,2026-01-03 17:46:00,FOR CT TANDELTA TESTING AND PREVENTIVE MAINTENANCE WORKS,line,2026-01
+srldc,400KV-NCTPS_STAGE_II-MANALI-1,forced,,2025-09-07 10:57:00,2025-09-07 17:37:00,Provision of loop jumper between 400KV Manali & Sungavarchatram 1 feeder at loc.50,line,2025-09
+srldc,400KV-NCTPS_STAGE_II-MANALI-1,planned,,2025-09-14 11:11:00,2025-09-14 17:15:00,Removal of loop jumpers,line,2025-09
+srldc,400KV-NCTPS_STAGE_II-MANALI-1,forced,,2025-10-02 10:42:00,2025-10-02 16:57:00,Provision of loop jumper between 400KV Manali & Sungavarchatram 1 feeder at loc.50,line,2025-10
+srldc,400KV-NCTPS_STAGE_II-MANALI-1,forced,,2025-10-05 10:50:00,2025-10-05 17:11:00,TNRDC WORK REMOVAL OF LOOP JUMPERTANTRANSCO,line,2025-10
+srldc,400KV-NCTPS_STAGE_II-MANALI-1,forced,,2025-11-27 05:47:00,2025-11-27 12:13:00,loc:17 400 KV NCTPS - MANALI,line,2025-11
+srldc,400KV-NCTPS_STAGE_II-MANALI-1,forced,,2025-12-03 10:14:00,2025-12-04 01:34:00,TRIPPED ON B-N FAULT,line,2025-12
+srldc,400KV-NCTPS_STAGE_II-MANALI-1,forced,,2026-01-01 16:14:00,2026-01-01 18:59:00,400 kV NCTPS–Alamathy Loc-85 support insulator decapping,line,2026-01
+srldc,400KV-NCTPS_STAGE_II-MANALI-1,planned,,2026-01-18 07:45:00,2026-01-18 18:01:00,"Sps logic modification ,400KV manali-Alamathy LC availed with morning 7hrs to 12hrs &400KV manali -",line,2026-01
+srldc,400KV-NCTPS_STAGE_II-MANALI-1,forced,,2026-02-08 16:07:00,2026-02-08 18:41:00,"Safety LC, since 400kv NCTPS- Alamathy breakdown work attending",line,2026-02
+srldc,400KV-NCTPS_STAGE_II-MANALI-1,forced,,2026-02-22 12:24:00,2026-02-22 15:41:00,required to attend fault at loc 13 C phase jumper cut in 400KC NCTPS st2 manali feeder,line,2026-02
+srldc,400KV-NCTPS_STAGE_II-MANALI-1,forced,,2026-02-24 05:01:00,2026-02-24 16:56:00,TRIPPED ON R-N FAULT,line,2026-02
+srldc,400KV-NCTPS_STAGE_II-MANALI-1,forced,,2026-02-26 06:26:00,2026-02-26 13:10:00,"Z-1, loc2.834 km, Ic- 11.52 KA,",line,2026-02
+srldc,400KV-NCTPS_STAGE_II-VALLUR-1,forced,,2025-04-11 04:15:00,2025-04-12 01:09:00,TRIPPED ON R-N FAULT,line,2025-04
+srldc,400KV-NCTPS_STAGE_II-VALLUR-1,forced,,2025-04-24 21:20:00,2025-04-24 23:02:00,YB fault 0.9 km 0.4 kA,line,2025-04
+srldc,400KV-NCTPS_STAGE_II-VALLUR-1,forced,,2025-05-01 03:13:00,2025-05-01 09:57:00,R-N fault,line,2025-05
+srldc,400KV-NCTPS_STAGE_II-VALLUR-1,forced,,2025-05-04 10:27:00,2025-05-04 13:53:00,SF6 to Air bushing tracking,line,2025-05
+srldc,400KV-NCTPS_STAGE_II-VALLUR-1,forced,,2025-05-06 01:30:00,2025-05-06 19:15:00,Rph support insulator damaged,line,2025-05
+srldc,400KV-NCTPS_STAGE_II-VALLUR-1,forced,,2025-06-07 10:49:00,2025-06-07 19:54:00,"Testing of relays and bay equipment, cleaning of insulators, painting of FlangesTANTRANSCO",line,2025-06
+srldc,400KV-NCTPS_STAGE_II-VALLUR-1,planned,,2025-12-19 11:21:00,2025-12-20 20:11:00,RTV COATING to arrest tracking,line,2025-12
+srldc,400KV-NCTPS_STAGE_II-VALLUR-1,forced,,2026-01-07 05:10:00,2026-01-07 11:11:00,TANTRANSCO 11:11 tripped on RY fault400KV LINE 07-01-26 05:10 07-01-26,line,2026-01
+srldc,400KV-NCTPS_STAGE_II-VALLUR-2,forced,,2025-04-11 04:15:00,2025-04-12 01:48:00,TRIPPED ON R-N FAULT,line,2025-04
+srldc,400KV-NCTPS_STAGE_II-VALLUR-2,forced,,2025-04-24 21:20:00,2025-04-25 12:54:00,RY earth fault 0.77kA,line,2025-04
+srldc,400KV-NCTPS_STAGE_II-VALLUR-2,forced,,2025-05-13 16:06:00,2025-05-13 20:30:00,TRIPPED ON Y-N FAULT,line,2025-05
+srldc,400KV-NCTPS_STAGE_II-VALLUR-2,forced,,2025-06-16 13:35:00,2025-06-19 19:27:00,Gas leak observed in bay no:404,line,2025-06
+srldc,400KV-NCTPS_STAGE_II-VALLUR-2,forced,,2025-09-06 15:17:00,2025-09-06 23:56:00,to attend at loc:11middle phase tension insulator decap TANTRANSCO,line,2025-09
+srldc,400KV-NEYVELI_TS_II-NEYVELI_TS1_EXP-1,forced,,2025-04-14 22:45:00,2025-04-15 02:15:00,TRIPPED ON OVER VOLTAGE.,line,2025-04
+srldc,400KV-NEYVELI_TS_II-NEYVELI_TS1_EXP-1,planned,,2025-09-16 07:50:00,2025-09-16 17:40:00,General Maintenance and MRT testing.,line,2025-09
+srldc,400KV-NEYVELI_TS_II-NEYVELI_TS1_EXP-1,planned,,2025-09-17 06:16:00,2025-09-17 16:51:00,General Maintenance and MRT testing.,line,2025-09
+srldc,400KV-NEYVELI_TS_II-NEYVELI_TS2_EXP-1,forced,,2025-08-12 06:50:00,2025-08-12 10:12:00,MASTER TRIP RELAY ACTED,line,2025-08
+srldc,400KV-NTPL-TUTICORIN_PS-1,forced,,2025-11-21 16:23:00,2025-11-21 17:18:00,"21-11-25POWERGRID400KV LINE 21-11-25 16:23 NTPL: DP, Z-1, B-N, 9 kA, 18.7 Kms17:18",line,2025-11
+srldc,400KV-NTPL-TUTICORIN_PS-1,forced,,2025-11-25 12:40:00,2025-11-25 14:46:00,"To attend the abnormal sound observed at Location No. 57, which was reported by",line,2025-11
+srldc,400KV-NTPL-TUTICORIN_PS-1,forced,,2025-12-02 09:38:00,2025-12-02 15:12:00,To check breaker hydraulic system settingsPOWERGRID,line,2025-12
+srldc,400KV-NTPL-TUTICORIN_PS-1,forced,,2026-02-22 14:31:00,2026-02-22 19:40:00,14 no 120 KN CLR and 01,line,2026-02
+srldc,400KV-NTPL-TUTICORIN_PS-1,planned,,2026-03-09 10:31:00,2026-03-09 18:24:00,RTV Silicone Coating Work,line,2026-03
+srldc,400KV-NTPL-TUTICORIN_PS-1,planned,,2026-03-10 10:30:00,2026-03-10 17:53:00,RTV Silicone Coating Work,line,2026-03
+srldc,400KV-NTPL-TUTICORIN_PS-2,forced,,2025-07-11 10:52:00,2025-07-11 20:22:00,"bay. From previous experiences, it is suspected that some loose contact in the CT",line,2025-07
+srldc,400KV-NTPL-TUTICORIN_PS-2,forced,,2026-02-12 11:07:00,2026-02-12 14:44:00,For replacing defective insulator string at Loc. No. 69.,line,2026-02
+srldc,400KV-NTPL-TUTICORIN_PS-2,forced,,2026-02-13 10:05:00,2026-02-13 20:15:00,NTPL LINE 2 B-PHASE CVT REPLACEMENT WORK DUE TO OIL LEAKAGE,line,2026-02
+srldc,400KV-NTPL-TUTICORIN_PS-2,forced,,2026-02-23 11:32:00,2026-02-23 16:31:00,"Emergency shutdown required for replacement of insulator string at loc no 55, 77 & 88",line,2026-02
+srldc,400KV-OTTAPIDARAM-SEPC-1,planned,,2025-06-25 08:18:00,2025-06-27 07:26:00,Calibration of EMVTs & CTs & line equipments maintenance activities,line,2025-06
+srldc,400KV-OTTAPIDARAM-SEPC-1,forced,,2025-12-04 12:24:00,2025-12-04 17:18:00,Ottapidaram - SEPC 1 feeder,line,2025-12
+srldc,400KV-OTTAPIDARAM-SEPC-2,planned,,2025-06-27 08:53:00,2025-06-28 18:30:00,Calibration of EMVTs & CTs & line equipment maintenance activities,line,2025-06
+srldc,400KV-OTTAPIDARAM-THENNAMPATTY-1,planned,,2025-05-13 11:04:00,2025-05-13 16:05:00,Monthly Maintenance Work,line,2025-05
+srldc,400KV-OTTAPIDARAM-THENNAMPATTY-1,planned,,2025-09-09 12:50:00,2025-09-09 17:25:00,Monthly Maintenance Work,line,2025-09
+srldc,400KV-OTTAPIDARAM-THENNAMPATTY-1,planned,,2025-11-11 10:10:00,2025-11-11 16:14:00,Monthly Maintenance Work,line,2025-11
+srldc,400KV-OTTAPIDARAM-THENNAMPATTY-1,planned,,2025-12-09 10:32:00,2025-12-09 15:56:00,Monthly Maintenance work,line,2025-12
+srldc,400KV-OTTAPIDARAM-THENNAMPATTY-1,planned,,2026-02-10 11:23:00,2026-02-10 16:36:00,Monthly Maintenance Work,line,2026-02
+srldc,400KV-OTTAPIDARAM-THENNAMPATTY-1,planned,,2026-03-10 11:46:00,2026-03-10 17:07:00,Monthly Maintenance Work,line,2026-03
+srldc,400KV-OTTAPIDARAM-THENNAMPATTY-2,planned,,2025-04-09 10:38:00,2025-04-09 16:04:00,BKR Mtce & Isolator maintenance Work,line,2025-04
+srldc,400KV-OTTAPIDARAM-THENNAMPATTY-2,planned,,2025-05-15 10:21:00,2025-05-15 15:59:00,Monthly Maintenance Work,line,2025-05
+srldc,400KV-OTTAPIDARAM-THENNAMPATTY-2,planned,,2025-12-11 10:27:00,2025-12-11 15:22:00,Monthly Maintenance work,line,2025-12
+srldc,400KV-OTTAPIDARAM-THENNAMPATTY-2,planned,,2026-03-12 10:22:00,2026-03-12 16:39:00,Monthly Maintenance Work,line,2026-03
+srldc,400KV-OTTAPIDARAM-UDANGUDI-1,planned,,2025-06-21 10:23:00,,operation checking by M/s.BHEL for the bays,line,2025-06
+srldc,400KV-OTTAPIDARAM-UDANGUDI-2,forced,,2025-04-01 12:00:00,2025-04-01 12:49:00,TRIPPED ON LBB OPERATION,line,2025-04
+srldc,400KV-OTTAPIDARAM-UDANGUDI-2,planned,,2025-06-21 10:23:00,2025-07-14 16:38:00,"2) Busbar stability, Termination of control cables and Remote operation checking by",line,2025-06 2025-07
+srldc,400KV-PALAVADI-TIRUVALAM_TN-1,forced,,2025-05-04 16:07:00,2025-05-04 17:06:00,"Y-N fault (Palavadi: Zone-1, 96.8 km, 4.6 kA; Tiruvalam: Zone-1, 103.7 km, 3.6 kA)",line,2025-05
+srldc,400KV-PALAVADI-TIRUVALAM_TN-1,planned,,2025-05-14 00:04:00,2025-05-14 09:15:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-05
+srldc,400KV-PALAVADI-TIRUVALAM_TN-1,planned,,2025-07-29 09:52:00,2025-07-29 19:20:00,OCC approved shutdown on 24.07.2025 and not listed in the portal. LC is requested to,line,2025-07
+srldc,400KV-PALAVADI-TIRUVALAM_TN-1,forced,,2025-09-09 13:24:00,2025-09-09 19:51:00,TRIPPED DUE TO R-N FAULTTANTRANSCO,line,2025-09
+srldc,400KV-PALAVADI-TIRUVALAM_TN-1,planned,,2025-11-12 09:12:00,2025-11-12 18:46:00,Preventive maintenance for bay equipments .,line,2025-11
+srldc,400KV-PALAVADI-TIRUVALAM_TN-1,planned,,2026-02-11 09:15:00,2026-02-11 18:10:00,For Half yearly maintainance work,line,2026-02
+srldc,400KV-PALAVADI-TIRUVALAM_TN-2,forced,,2025-04-24 19:37:00,2025-04-24 20:59:00,"1. To attend the hotspot in 423-89LA isolator ""R""Ph. 2. Temperature range is above 150˚c",line,2025-04
+srldc,400KV-PALAVADI-TIRUVALAM_TN-2,planned,,2025-06-11 10:28:00,2025-06-11 17:46:00,Bi monthly Maintenance works,line,2025-06
+srldc,400KV-PALAVADI-TIRUVALAM_TN-2,planned,,2025-08-13 09:16:00,2025-08-13 19:46:00,Bi monthly Maintenance works,line,2025-08
+srldc,400KV-PAVAGADA_PG-TUMKUR-1,planned,,2025-06-04 08:52:00,2025-06-04 16:53:00,"Fixing of opened spacers cups, missing spacer cup and tightening of loosened spacer cup",line,2025-06
+srldc,400KV-PAVAGADA_PG-TUMKUR-1,forced,,2026-02-10 09:22:00,2026-02-10 19:45:00,To attend rectify damaged conductor and Fixing spacers,line,2026-02
+srldc,400KV-PAVAGADA_PG-TUMKUR-2,planned,,2025-06-05 08:51:00,2025-06-05 14:18:00,"Fixing of opened spacers cups, missing spacer cup and tightening of loosened spacer cup",line,2025-06
+srldc,400KV-PAVAGADA_PG-TUMKUR-2,planned,,2026-02-11 08:54:00,2026-02-11 18:19:00,Vansthanarasapura) line across VJNL canal and dismantling 01 no of DC+0 type Tower no: 517 near,line,2026-02
+srldc,400KV-PAVAGADA_PG-TUMKUR-3,forced,,2025-08-20 15:30:00,2025-08-20 16:36:00,To remove foreign material entangled on OPGW at Loc 504POWERGRID,line,2025-08
+srldc,400KV-PAVAGADA_PG-TUMKUR-3,planned,,2025-08-23 09:53:00,2025-08-24 10:31:00,Installation and commissioning of TWFL at both ends.,line,2025-08
+srldc,400KV-PAVAGADA_PG-TUMKUR-3,forced,,2026-02-25 14:41:00,2026-02-25 18:09:00,Man has climbed the tower.,line,2026-02
+srldc,400KV-PAVAGADA_PG-TUMKUR-4,forced,,2025-09-18 11:04:00,2025-09-18 11:36:00,tRIPPED DUE bUS-1 bUSBAR OPERATION,line,2025-09
+srldc,400KV-PAVAGADA_PG-TUMKUR-4,forced,,2026-02-01 18:01:00,2026-02-02 06:43:00,Over Voltage at Pavagada; DT received at Tumkur,line,2026-02
+srldc,400KV-PAVAGADA_PG-TUMKUR-4,forced,,2026-02-25 15:13:00,2026-02-25 18:11:00,Man has climbed the tower.,line,2026-02
+srldc,400KV-PUGALUR-VELLALAVIDUTHI-1,planned,,2025-10-10 09:25:00,2025-10-10 19:10:00,AMP of Terminal Equipments,line,2025-10
+srldc,400KV-PUGALUR-VELLALAVIDUTHI-1,planned,,2025-11-21 11:48:00,2025-11-21 15:59:00,Monthly Maintenance Work,line,2025-11
+srldc,400KV-RASIPALYAM-ANAIKADAVU-1,planned,,2025-08-11 10:19:00,2025-08-11 15:33:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-08
+srldc,400KV-RASIPALYAM-ANAIKADAVU-1,planned,,2025-12-02 09:17:00,2025-12-02 13:38:00,Preventive maintenance for bay equipments .,line,2025-12
+srldc,400KV-RASIPALYAM-ANAIKADAVU-1,planned,,2026-02-03 10:10:00,2026-02-03 18:34:00,"( Breaker, CT, Isolator, LAS, Line maintenance and tree",line,2026-02
+srldc,400KV-RASIPALYAM-ANAIKADAVU-2,planned,,2025-07-02 10:00:00,2025-07-02 19:02:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-07
+srldc,400KV-RASIPALYAM-ANAIKADAVU-2,planned,,2025-09-02 09:39:00,2025-09-02 16:31:00,"( Breaker, CT, Isolator, LAS, Line",line,2025-09
+srldc,400KV-RASIPALYAM-ANAIKADAVU-2,planned,,2025-11-04 12:01:00,2025-11-04 16:42:00,For carrying out the preventive maintenance in bay equipment and line maintenance work,line,2025-11
+srldc,400KV-RASIPALYAM-ANAIKADAVU-2,planned,,2026-01-03 10:57:00,2026-01-03 14:35:00,"( Breaker, CT, Isolator, LAS, Line maintenance and tree",line,2026-01
+srldc,400KV-SHOLINGANALLUR-KALVENDAPATTU-1,planned,,2025-05-13 10:36:00,2025-05-13 17:43:00,Monthly Maintenance work,line,2025-05
+srldc,400KV-SHOLINGANALLUR-KALVENDAPATTU-1,forced,,2025-08-06 11:33:00,2025-08-06 16:18:00,R-phase insulator flash over work at tower no 40TANTRANSCO,line,2025-08
+srldc,400KV-SHOLINGANALLUR-KALVENDAPATTU-1,forced,,2025-08-17 10:20:00,2025-08-17 20:15:00,to attend critical hotspot in line isolatorTANTRANSCO,line,2025-08
+srldc,400KV-SHOLINGANALLUR-KALVENDAPATTU-1,forced,,2025-08-18 15:07:00,2025-08-18 22:43:00,To release the 400KV Isolator No. 417 89L towards 418 bay at Kalivanthapattu SS endTANTRANSCO,line,2025-08
+srldc,400KV-SHOLINGANALLUR-KALVENDAPATTU-1,planned,,2025-12-19 10:48:00,2025-12-19 19:15:00,Monthly Maintenance Work,line,2025-12
+srldc,400KV-SHOLINGANALLUR-KALVENDAPATTU-1,planned,,2026-03-07 15:22:00,2026-03-07 18:46:00,Monthly Maintenance work,line,2026-03
+srldc,400KV-SHOLINGANALLUR-KALVENDAPATTU-2,planned,,2025-04-26 11:29:00,2025-04-26 18:25:00,Quarterly Maintenance Works.,line,2025-04
+srldc,400KV-SHOLINGANALLUR-KALVENDAPATTU-2,planned,,2025-11-28 10:48:00,2025-11-28 19:29:00,Monthly Maintenance Work,line,2025-11
+srldc,400KV-SHOLINGANALLUR-KALVENDAPATTU-2,planned,,2026-02-22 11:15:00,2026-02-22 18:04:00,Monthly Maintenance work,line,2026-02
+srldc,400KV-SOMANAHALLI-MYLASANDRA-1,planned,,2024-12-03 16:00:00,2025-04-07 19:23:00,Construction and commissioning of Dommasandra Substation,line,2025-04
+srldc,400KV-SOMANAHALLI-MYLASANDRA-1,forced,,2025-08-03 15:38:00,2026-01-23 21:32:00,For erection of Multi circuit tower,line,2025-08 2026-01
+srldc,400KV-SRIPERUMBADUR-SUNGAVARACHATRAM-1,planned,,2025-10-31 09:36:00,2025-10-31 18:39:00,SS scheduled for multiutilities of SR region upto,line,2025-10
+srldc,400KV-SRIPERUMBADUR-THIRUVALAM-1,forced,,2025-04-08 08:54:00,2025-04-08 10:20:00,For Shutdown of 400kV KOLAR-THIRUVALLAM (for line diversion works to facilitate,line,2025-04
+srldc,400KV-SRIPERUMBADUR-THIRUVALAM-1,planned,,2025-05-02 23:10:00,2025-05-24 09:23:00,For system requirement power order change,line,2025-05
+srldc,400KV-SRIPERUMBADUR-THIRUVALAM-1,planned,,2025-06-20 09:23:00,,To restore it as Kolar-Sriprumbudur,line,2025-06
+srldc,400KV-SRIPERUMBADUR-THIRUVALAM-1,planned,,2025-11-03 10:09:00,2025-11-03 11:39:00,Diversion Works. 400KV-KOLAR_AC-SRIPERUMBADUR-1 line would be opened and,line,2025-11
+srldc,400KV-SRIPERUMBADUR-THIRUVALAM-1,forced,,2025-11-22 17:43:00,2025-12-08 12:47:00,To normalise as 400kV Kolar -Sriperumbudur Line,line,2025-11 2025-12
+srldc,400KV-SRIPERUMBADUR-THIRUVALAM-1,planned,,2025-12-29 16:22:00,2025-12-29 17:11:00,for charging 400 KV Kolar-sriperambdur,line,2025-12
+srldc,400KV-THENNAMPATTY-VIRUDHUNAGAR-1,forced,,2025-04-26 12:19:00,2025-04-26 14:05:00,tripped on R-N Fault,line,2025-04
+srldc,400KV-THENNAMPATTY-VIRUDHUNAGAR-1,planned,,2025-06-17 12:01:00,2025-06-17 16:21:00,Monthly Maintenance Work,line,2025-06
+srldc,400KV-THENNAMPATTY-VIRUDHUNAGAR-1,forced,,2025-07-09 12:16:00,2025-07-09 22:04:00,400 KV Virudhunagar-Thennampatty feeder( bay-404) breaker to be tripped at Both,line,2025-07
+srldc,400KV-THENNAMPATTY-VIRUDHUNAGAR-1,planned,,2025-09-16 11:05:00,2025-09-16 16:35:00,Monthly Maintenance Work,line,2025-09
+srldc,400KV-THENNAMPATTY-VIRUDHUNAGAR-1,planned,,2025-11-18 10:08:00,2025-11-18 17:34:00,Monthly Maintenance Work,line,2025-11
+srldc,400KV-TIRUNELVELI-KANARPATTI-1,planned,,2025-05-14 16:49:00,2025-05-15 08:13:00,400KV Kanarpatti-Abisekapatti feeder-1 line isolator 401-89 L (Eastern side & Western,line,2025-05
+srldc,400KV-TIRUNELVELI-KANARPATTI-1,forced,,2025-05-16 21:07:00,2025-05-17 03:12:00,and,line,2025-05
+srldc,400KV-TIRUNELVELI-KANARPATTI-1,forced,,2025-06-30 18:49:00,2025-06-30 23:58:00,Isolator 401 89 B 'R(120) & 'Y(88.8)Phases,line,2025-06
+srldc,400KV-TIRUNELVELI-KANARPATTI-1,forced,,2025-09-24 11:04:00,2025-09-25 16:12:00,Tripped on LL fault,line,2025-09
+srldc,400KV-TIRUNELVELI-KANARPATTI-1,forced,,2025-10-03 11:18:00,2025-10-03 19:21:00,Emergency hand tripped at Tirunelveli end due to Isolator burning,line,2025-10
+srldc,400KV-TIRUNELVELI-KANARPATTI-1,planned,,2025-11-04 16:45:00,2025-11-04 23:16:00,Monthly Maintenance Work,line,2025-11
+srldc,400KV-TIRUNELVELI-KANARPATTI-1,forced,,2025-11-05 12:06:00,2025-11-06 17:11:00,"B-N fault, If :10.9 KA",line,2025-11
+srldc,400KV-TIRUNELVELI-KANARPATTI-1,planned,,2026-03-03 17:33:00,2026-03-04 00:24:00,Monthly Maintenance Work,line,2026-03
+srldc,400KV-TIRUNELVELI-TUTICORIN_PS-1,planned,,2026-01-21 09:51:00,2026-01-21 19:17:00,AMP Works and attending shutdown nature defects in the line,line,2026-01
+srldc,400KV-TUMKUR-KUDGI_PG-1,planned,,2025-10-31 10:17:00,2025-11-03 08:48:00,AMP of Terminal Equipments,line,2025-10 2025-11
+srldc,400KV-TUMKUR-KUDGI_PG-1,planned,,2026-03-25 08:34:00,2026-03-25 19:48:00,Critical defect rectification.,line,2026-03
+srldc,400KV-TUMKUR-KUDGI_PG-1,planned,,2026-03-26 08:44:00,2026-03-26 19:14:00,KTL 400KV LINE 26-03-26 08:44 Critical defect rectification.26-03-26 19:14,line,2026-03
+srldc,400KV-TUMKUR-KUDGI_PG-2,planned,,2025-08-02 09:14:00,2025-08-03 07:02:00,AMP of Terminal Equipments,line,2025-08
+srldc,400KV-TUMKUR-KUDGI_PG-2,planned,,2026-03-27 08:35:00,2026-03-27 20:04:00,Critical defect rectification.,line,2026-03
+srldc,400KV-TUMKUR-YELHANKA-1,planned,,2025-06-10 09:04:00,2025-06-10 18:07:00,AMP Works and attending shutdown nature defects in the line,line,2025-06
+srldc,400KV-TUMKUR-YELHANKA-1,forced,,2025-08-10 11:04:00,2025-08-10 17:22:00,TRIPPED DUE TO R-N FAULT,line,2025-08
+srldc,400KV-TUMKUR-YELHANKA-1,forced,,2025-09-14 07:12:00,2025-09-14 16:19:00,400KV LINE 14-09-25 07:12 14-09-25POWERGRID TO FACILITATE NEELAMANGALA LINE RESTORATION 16:19,line,2025-09
+srldc,400KV-TUMKUR-YELHANKA-2,forced,,2025-05-19 16:50:00,2025-05-19 22:00:00,tripped on R-N Fault,line,2025-05
+srldc,400KV-TUMKUR-YELHANKA-2,planned,,2025-06-13 08:58:00,2025-06-13 18:05:00,AMP Works and attending shutdown nature defects in the line,line,2025-06
+srldc,400KV-TUMKUR-YELHANKA-2,forced,,2025-09-08 23:04:00,2025-09-09 07:10:00,400KV LINE 08-09-25 23:04POWERGRID 07:10 Tripped due to Bus-2 Outage09-09-25,line,2025-09
+srldc,400KV-TUMKUR-YELHANKA-2,forced,,2025-09-11 18:55:00,2025-09-11 20:16:00,Bus bar protection operatedPOWERGRID,line,2025-09
+srldc,400KV-TUMKUR-YELHANKA-2,forced,,2026-02-12 07:26:00,2026-02-12 16:33:00,Bus bar Protection Operated (flashover in Bus Reactor-2 bay gas compartment),line,2026-02
+srldc,400KV-TUMKUR-YELHANKA-2,forced,,2026-02-18 23:16:00,2026-02-19 00:11:00,It is planned to charge the 400kV Bus-2 as a split Bus at Yelahanka SS through Tumkur-2 Line.,line,2026-02
+srldc,400KV-TUTICORIN_PS-TTGS-1,planned,,2025-08-19 10:38:00,2025-08-19 18:39:00,To attend Hot Sport in Line and attend critical shutdown nature defacts in Emergency,line,2025-08
+srldc,400KV-TUTICORIN_PS-TTGS-2,planned,,2025-12-19 10:29:00,2025-12-19 13:56:00,AMP Works and attending shutdown nature defects in the line,line,2025-12
+srldc,400KV-TUTICORIN_PS-TTGS-3,planned,,2025-08-20 09:45:00,2025-08-20 18:09:00,To attend Hot Sport in Line and attend critical shutdown nature defacts in Emergency,line,2025-08
+srldc,400KV-TUTICORIN_PS-TTGS-4,planned,,2025-12-06 10:22:00,2025-12-06 18:48:00,AMP Works and attending shutdown nature defects in the line,line,2025-12
+srldc,400KV-VALLUR-ALAMATHY-1,planned,,2025-06-27 09:11:00,2025-07-02 19:14:00,For de-stringing of 400KV Almathy-Vallur-1 & 2 from locs.55 to 59.,line,2025-06 2025-07
+srldc,400KV-VALLUR-ALAMATHY-1,forced,,2025-07-18 04:34:00,2025-07-19 01:06:00,TRIPPED ON B-N FAULTPOWERGRID,line,2025-07
+srldc,400KV-VALLUR-ALAMATHY-1,forced,,2025-07-19 14:06:00,2025-07-19 15:34:00,TRIPPED ON R-N FAULT,line,2025-07
+srldc,400KV-VALLUR-ALAMATHY-1,forced,,2025-07-27 11:39:00,2025-07-27 21:44:00,Emergency shutdown is required for Strengthening ERS Guy wires.,line,2025-07
+srldc,400KV-VALLUR-ALAMATHY-1,forced,,2025-08-13 06:49:00,2025-08-13 23:17:00,Shifting of line from ERS to newly erected towers under TNRDC diversion works,line,2025-08
+srldc,400KV-VALLUR-ALAMATHY-1,forced,,2025-12-24 03:49:00,2025-12-25 13:35:00,TRIPPED DUE TO R-N FAULT,line,2025-12
+srldc,400KV-VALLUR-ALAMATHY-2,planned,,2025-06-27 09:40:00,2025-07-02 19:19:00,For de-stringing of 400KV Almathy-Vallur-1 & 2 from locs.55 to 59.,line,2025-06 2025-07
+srldc,400KV-VALLUR-ALAMATHY-2,forced,,2025-07-17 09:01:00,2025-07-17 19:22:00,For providing of back stays and destringing of conductors between towers MC-054 to,line,2025-07
+srldc,400KV-VALLUR-ALAMATHY-2,forced,,2025-07-18 04:32:00,2025-07-19 01:09:00,TRIPPED ON Y-N FAULT,line,2025-07
+srldc,400KV-VALLUR-ALAMATHY-2,planned,,2025-07-27 09:02:00,2025-07-27 19:50:00,Strengthening of guy wires provided for ERS towers erected,line,2025-07
+srldc,400KV-VALLUR-ALAMATHY-2,forced,,2025-08-13 06:49:00,2025-08-13 23:13:00,Shifting of line from ERS to newly erected towers under TNRDC diversion worksPOWERGRID,line,2025-08
+srldc,400KV-VALLUR-ALAMATHY-2,forced,,2025-10-08 11:00:00,2025-10-08 16:59:00,"Bottom phase (R-ph.) at Loc. No. MC 26, 01no, 160KN Tension String got broken and",line,2025-10
+srldc,400KV-VALLUR-ALAMATHY-2,forced,,2025-12-24 03:57:00,2025-12-24 11:40:00,TRIPPED ON B-N FAULT,line,2025-12
+srldc,400KV/110KV KAMUDHI-ICT-4,planned,,2025-04-15 16:26:00,2025-04-16 01:17:00,Breaker and Isolatro maintenance work,ict,2025-04
+srldc,400KV/110KV KAMUDHI-ICT-4,planned,,2025-05-15 16:58:00,2025-05-15 19:18:00,Monthly maintenance work.,ict,2025-05
+srldc,400KV/110KV KAMUDHI-ICT-4,planned,,2025-06-12 15:39:00,2025-06-12 17:51:00,Monthly Maintenance Work,ict,2025-06
+srldc,400KV/110KV KAMUDHI-ICT-4,planned,,2025-10-14 16:39:00,2025-10-14 20:16:00,Monthly Maintenance Work and annual relay testing work,ict,2025-10
+srldc,400KV/110KV KAMUDHI-ICT-4,planned,,2025-11-13 16:40:00,2025-11-13 19:30:00,Monthly Maintenance Work,ict,2025-11
+srldc,400KV/110KV KAMUDHI-ICT-4,planned,,2026-01-20 16:52:00,2026-01-20 20:58:00,Monthly Maintenance work,ict,2026-01
+srldc,400KV/110KV KAMUDHI-ICT-4,planned,,2026-02-17 16:05:00,2026-02-17 19:10:00,Monthly Maintenance Work,ict,2026-02
+srldc,400KV/110KV KAMUDHI-ICT-5,planned,,2025-04-17 16:53:00,2025-04-17 19:35:00,Breaker and Isolatro maintenance work,ict,2025-04
+srldc,400KV/110KV KAMUDHI-ICT-5,forced,,2025-06-11 16:45:00,2025-06-11 23:06:00,"(111-89TA) in ""B' phase Breaker",ict,2025-06
+srldc,400KV/110KV KAMUDHI-ICT-5,planned,,2025-07-18 16:40:00,2025-07-18 21:58:00,Monthly Maintenance Work,ict,2025-07
+srldc,400KV/110KV KAMUDHI-ICT-5,planned,,2025-09-16 16:11:00,2025-09-16 22:14:00,TANTRANSCO monthly maintenance work400KV/110KV ICT 16-09-25 16:11 16-09-25 22:14,ict,2025-09
+srldc,400KV/110KV KAMUDHI-ICT-5,planned,,2025-11-18 17:26:00,2025-11-18 21:20:00,Monthly Maintenance Work,ict,2025-11
+srldc,400KV/110KV KAMUDHI-ICT-5,planned,,2025-12-09 16:02:00,2025-12-09 19:10:00,Monthly Maintenance work,ict,2025-12
+srldc,400KV/110KV KAMUDHI-ICT-5,forced,,2026-01-19 18:54:00,2026-01-19 21:54:00,"(413-89B) in ""R' phase Breaker",ict,2026-01
+srldc,400KV/110KV KAMUDHI-ICT-5,planned,,2026-02-19 16:12:00,2026-02-19 19:38:00,Monthly Maintenance Work,ict,2026-02
+srldc,400KV/110KV KANARPATTI-ICT-4,planned,,2025-04-24 13:40:00,2025-04-24 17:26:00,Breaker and Isolator maintenance work,ict,2025-04
+srldc,400KV/110KV KANARPATTI-ICT-4,planned,,2025-09-26 16:04:00,2025-09-26 18:55:00,monthly maintenance work,ict,2025-09
+srldc,400KV/110KV KANARPATTI-ICT-4,planned,,2025-10-23 14:37:00,2025-10-23 17:20:00,Live CSD Tunning by circuit breaker OEM,ict,2025-10
+srldc,400KV/110KV KANARPATTI-ICT-4,planned,,2025-11-26 14:48:00,2025-11-26 17:52:00,Monthly Maintenance Work,ict,2025-11
+srldc,400KV/110KV KANARPATTI-ICT-4,planned,,2025-12-23 14:35:00,2025-12-23 17:27:00,Monthly Maintenance work,ict,2025-12
+srldc,400KV/110KV KANARPATTI-ICT-4,planned,,2026-01-05 12:44:00,2026-01-08 18:22:00,Repairing the Air Cell Ballon in the Conservator tank of 400KV ICT-4 400/110KV 200 MVA at 400KV,ict,2026-01
+srldc,400KV/110KV KANARPATTI-ICT-4,planned,,2026-02-24 14:32:00,2026-02-24 18:07:00,Monthly Maintenance work,ict,2026-02
+srldc,400KV/110KV KANARPATTI-ICT-5,forced,,2025-04-03 17:46:00,2025-04-03 19:39:00,LBB of Udumalai feeder operated and 110KV Bus-2 tripped,ict,2025-04
+srldc,400KV/110KV KANARPATTI-ICT-5,planned,,2025-04-29 13:37:00,2025-04-29 17:46:00,Breaker and Isolator maintenance work,ict,2025-04
+srldc,400KV/110KV KANARPATTI-ICT-5,forced,,2025-07-11 18:39:00,2025-07-11 21:21:00,"To attend the HOTSPOT at 110KV isolator 109 89TB B Phase and 109 89 TA R,Y,B",ict,2025-07
+srldc,400KV/110KV KANARPATTI-ICT-5,planned,,2025-10-28 16:48:00,2025-10-28 18:58:00,Live CSD Tunning by circuit breaker OEM,ict,2025-10
+srldc,400KV/110KV KANARPATTI-ICT-5,planned,,2025-11-28 14:39:00,2025-11-28 17:20:00,Monthly Maintenance Work,ict,2025-11
+srldc,400KV/110KV KANARPATTI-ICT-5,planned,,2025-12-29 14:08:00,2025-12-29 17:43:00,Monthly Maintenance work,ict,2025-12
+srldc,400KV/110KV KANARPATTI-ICT-5,planned,,2026-01-29 13:45:00,2026-01-29 17:36:00,Monthly Maintenance work,ict,2026-01
+srldc,400KV/110KV KANARPATTI-ICT-5,planned,,2026-02-26 14:34:00,2026-02-26 17:20:00,Monthly Maintenance work,ict,2026-02
+srldc,400KV/110KV KANARPATTI-ICT-5,planned,,2026-03-30 14:06:00,2026-03-30 17:23:00,TANTRANSCO 400KV/110KV ICT 30-03-26 14:06 30-03-26 Monthly Maintenance work 17:23,ict,2026-03
+srldc,400KV/110KV OTTAPIDARAM-ICT-1,forced,,2025-07-24 18:13:00,2025-07-24 21:43:00,in the,ict,2025-07
+srldc,400KV/110KV OTTAPIDARAM-ICT-1,forced,,2025-11-19 01:34:00,2025-11-19 14:35:00,86A & 86B operated,ict,2025-11
+srldc,400KV/110KV OTTAPIDARAM-ICT-2,forced,,2025-11-19 01:34:00,2025-11-19 14:38:00,86A & 86B operated,ict,2025-11
+srldc,400KV/110KV OTTAPIDARAM-ICT-2,forced,,2025-12-05 12:27:00,2025-12-05 16:27:00,Bus bar protection operated on 110kV sideTANTRANSCO,ict,2025-12
+srldc,400KV/110KV PUGALUR HVDC-ICT-1,planned,,2025-11-15 08:31:00,2025-11-15 22:29:00,Emergency shutdown for WTI Rectfication work,ict,2025-11
+srldc,400KV/110KV PUGALUR HVDC-ICT-2,planned,,2026-02-24 09:05:00,2026-02-24 20:59:00,Aux System ICT-2 AMP works,ict,2026-02
+srldc,400KV/110KV THAPPUKUNDU-ICT-4,planned,,2025-04-04 10:10:00,2025-04-04 15:09:00,Breaker and Isolator maintenance work,ict,2025-04
+srldc,400KV/110KV THAPPUKUNDU-ICT-4,planned,,2025-05-08 10:06:00,2025-05-08 12:48:00,Monthly Maintenance Work,ict,2025-05
+srldc,400KV/110KV THAPPUKUNDU-ICT-4,planned,,2025-08-07 10:25:00,2025-08-07 15:14:00,MONTHLY MAINTENANCE WORK,ict,2025-08
+srldc,400KV/110KV THAPPUKUNDU-ICT-4,planned,,2025-09-04 10:02:00,2025-09-04 15:28:00,monthly maintenance work,ict,2025-09
+srldc,400KV/110KV THAPPUKUNDU-ICT-4,planned,,2025-10-09 10:29:00,2025-10-09 15:09:00,Live CSD Tunning by circuit breaker OEM,ict,2025-10
+srldc,400KV/110KV THAPPUKUNDU-ICT-4,planned,,2025-10-17 05:55:00,2025-10-17 13:49:00,loss of voltage,ict,2025-10
+srldc,400KV/110KV THAPPUKUNDU-ICT-4,planned,,2025-11-06 10:38:00,2025-11-06 15:29:00,Monthly Maintenance work,ict,2025-11
+srldc,400KV/110KV THAPPUKUNDU-ICT-4,planned,,2025-12-04 10:00:00,2025-12-04 15:44:00,Monthly Maintenance work,ict,2025-12
+srldc,400KV/110KV THAPPUKUNDU-ICT-4,planned,,2026-01-08 10:04:00,2026-01-08 16:05:00,Monthly Maintenance work,ict,2026-01
+srldc,400KV/110KV THAPPUKUNDU-ICT-4,planned,,2026-02-05 10:57:00,2026-02-05 15:59:00,Monthly Maintenance work,ict,2026-02
+srldc,400KV/110KV THAPPUKUNDU-ICT-4,planned,,2026-03-05 10:14:00,2026-03-05 17:56:00,Monthly Maintenance work,ict,2026-03
+srldc,400KV/110KV VELLALAVIDUTHI-ICT-1,forced,,2025-08-30 09:53:00,2025-08-30 21:59:00,the simultaneous failure of DC sources 1 & 2. This led to the tripping of all,ict,2025-08
+srldc,400KV/110KV VELLALAVIDUTHI-ICT-1,planned,,2025-09-16 10:59:00,2025-09-16 14:54:00,TANTRANSCO 400KV/110KV ICT 16-09-25 10:59 monthly maintenance work16-09-25 14:54,ict,2025-09
+srldc,400KV/110KV VELLALAVIDUTHI-ICT-1,planned,,2026-02-02 10:10:00,2026-02-02 17:45:00,multiple trippings and charging of breaker. 3. The protection trip will be triggered while testing in Bay,ict,2026-02
+srldc,400KV/16.5KV Neyveli TS II Expn -GT-1,forced,,2025-05-11 03:15:00,2025-07-16 03:38:00,transformer blast,line,2025-07
+srldc,400KV/16.5KV Neyveli TS II Expn -GT-2,forced,,2025-11-01 13:01:00,2025-11-20 17:21:00,To attend heavy oil leak in the transformer,line,2025-11
+srldc,400KV/16.5KV Neyveli TS II Expn -GT-2,forced,,2026-03-09 15:28:00,2026-03-11 19:03:00,NLC 400KV/16.5KV ICT 09-03-26 15:28 11-03-26 For attending oil leak19:03,line,2026-03
+srldc,400KV/220KV KAIGA-ICT-2,planned,,2025-05-07 08:38:00,2025-05-13 15:47:00,in all phases (2) Fire water support structure maintenance (3) 400kV side Isolators,ict,2025-05
+srldc,400KV/220KV KAIGA-ICT-2,planned,,2025-11-04 11:55:00,2026-01-28 19:21:00,ICT-2; Total outage requested for - 78 days (26 days for,ict,2025-11 2026-01
+srldc,400KV/220KV KAIGA-ICT-2,forced,,2026-01-28 19:27:00,2026-01-30 13:06:00,Bucholtz alarm appeared,ict,2026-01
+srldc,400KV/220KV KAIGA-ICT-2,forced,,2026-01-30 18:14:00,2026-01-30 19:54:00,400KV/220KV ICT 30-01-26 18:14 ICT -2 one phase trip coil-1 supervision relay monitoring contact is openNPCIL30-01-26 19:54,ict,2026-01
+srldc,400KV/220KV SOMANAHALLI-ICT-1,planned,,2025-05-31 09:10:00,2025-06-01 23:18:00,Shutdown is required for CT MB retrofitting works.,ict,2025-05 2025-06
+srldc,400KV/220KV SOMANAHALLI-ICT-1,planned,,2025-09-07 10:25:00,2025-09-07 13:46:00,Collection of Oil sample within a month from newly commissioned IV side CT,ict,2025-09
+srldc,400KV/220KV SOMANAHALLI-ICT-1,forced,,2025-10-03 15:55:00,2025-10-03 16:50:00,HV Backup O/C protection operatedKPTCL,ict,2025-10
+srldc,400KV/220KV SOMANAHALLI-ICT-2,planned,,2025-06-22 10:41:00,2025-06-29 18:50:00,"replacement of 220KV CT and Interpole cabling, 414,415CT MB replacement works",ict,2025-06
+srldc,400KV/220KV SOMANAHALLI-ICT-2,planned,,2025-09-07 14:31:00,2025-09-07 17:38:00,Collection of Oil sample within a month from newly commissioned IV side CT,ict,2025-09
+srldc,400KV/220KV SOMANAHALLI-ICT-3,planned,,2025-06-22 10:45:00,2025-06-22 18:36:00,For facilitating 220KV KPTCL south bus shutdown for for replacement of 220KV,ict,2025-06
+srldc,400KV/220KV SOMANAHALLI-ICT-3,planned,,2025-06-29 09:51:00,2025-06-29 18:35:00,For facilitating 220KV KPTCL south bus shutdown for for replacement of 220KV,ict,2025-06
+srldc,400KV/220KV SOMANAHALLI-ICT-3,forced,,2025-09-28 10:09:00,2025-09-28 18:11:00,Emergency shutdown is required for attending the oil leakage.,ict,2025-09
+srldc,400KV/220KV THIRUVALAM_TN-ICT-1,planned,,2025-06-02 10:20:00,2025-06-02 16:38:00,to attend oil leak arresting work .,ict,2025-06
+srldc,400KV/220KV THIRUVALAM_TN-ICT-1,planned,,2025-09-08 09:50:00,2025-09-08 16:03:00,Bi monthly Maintenance works,ict,2025-09
+srldc,400KV/220KV THIRUVALAM_TN-ICT-1,planned,,2025-11-06 09:48:00,2025-11-06 16:56:00,Monthly Maintenance Work,ict,2025-11
+srldc,400KV/220KV THIRUVALAM_TN-ICT-1,forced,,2026-02-19 10:18:00,2026-03-05 15:32:00,400/230kV 315 MVA ICT 1 in order to take necessary arrangements to arrest the oil leakage,ict,2026-02 2026-03
+srldc,400KV/220KV THIRUVALAM_TN-ICT-2,planned,,2025-07-01 11:29:00,2025-07-18 16:30:00,"CONVERSION OF 230kv strung bus from Twin moose to quad moose. bus bar , jumper",ict,2025-07
+srldc,400KV/220KV THIRUVALAM_TN-ICT-2,planned,,2025-10-16 10:27:00,2025-10-16 16:44:00,Bi monthly Maintenance works,ict,2025-10
+srldc,400KV/220KV TUMKUR-ICT-1,planned,,2025-08-04 09:11:00,2025-08-04 13:06:00,AMP Works of ICT-1,ict,2025-08
+srldc,400KV/220KV TUMKUR-ICT-3,planned,,2025-06-17 09:04:00,2025-06-17 12:51:00,AMP Works of ICT-3,ict,2025-06
+srldc,400KV/230KV HOSUR_PG-ICT-4,planned,,2025-04-05 08:55:00,2025-04-05 20:51:00,Warranty tests of ICT-4,ict,2025-04
+srldc,400KV/230KV OTTAPIDARAM-ICT-3,planned,,2025-07-21 10:09:00,2025-07-22 17:30:00,To attend the oil leakage and issues in fire detector alarm,ict,2025-07
+srldc,400KV/230KV OTTAPIDARAM-ICT-4,planned,,2025-07-23 10:28:00,2025-07-24 17:18:00,To attend the oil leakage and issues in fire detector alarm,ict,2025-07
+srldc,420KV/21KV NCTPS_STAGE_II-GT-4,forced,,2025-05-17 15:37:00,2025-05-20 15:04:00,carrying Out Rectification,ict,2025-05
+srldc,420KV/21KV NCTPS_STAGE_II-GT-4,forced,,2025-10-28 03:06:00,2026-02-15 16:45:00,Due to heavy glow,ict,2025-10 2026-02
+srldc,420KV/21KV NCTPS_STAGE_II-GT-5,planned,,2025-07-05 11:13:00,2025-08-01 17:30:00,for AOH work,ict,2025-07 2025-08
+srldc,420KV/21KV NCTPS_STAGE_II-GT-5,forced,,2025-08-02 12:33:00,2025-08-02 18:13:00,"attending glow in ""Y"" phase Gantry tower Location No.1 of 400KV GT-5 Feeder . To",ict,2025-08
+srldc,420KV/21KV NCTPS_STAGE_II-GT-5,forced,,2025-10-28 03:06:00,2025-10-28 16:19:00,h/t on emergency due to heavy glow,ict,2025-10
+srldc,420KV/24KV KUDANKULAM-GT-1,planned,,2025-08-12 10:00:00,2025-09-07 17:50:00,"electrical testing, oil testing , transformers mounting checks, OLTC general checks & its",ict,2025-08 2025-09
+srldc,420KV/24KV KUDANKULAM-GT-2,planned,,2025-11-01 10:03:00,2025-12-24 17:37:00,"including touch up painting, Hot oil circulation (HOC) & associated 24KV IPBD mid-life",ict,2025-11 2025-12
+srldc,420KV/24KV KUDANKULAM-GT-2,planned,,2026-01-13 10:14:00,2026-01-14 00:38:00,circuit test (SCC) and Open circuit test (OCC) test is to be carried out before generator taking into service.,ict,2026-01
+srldc,765KV-NCPS-NCTPS STG3-1,planned,,2025-09-03 09:47:00,2025-09-03 17:33:00,restringing the Earth wire in 765 KV NCPS station to NCTPS Stage,line,2025-09
+srldc,765KV-NCPS-NCTPS STG3-1,forced,,2025-11-26 09:54:00,2025-11-26 19:24:00,"the middle phase tension insulator decap in loc,3",line,2025-11
+srldc,765KV-NCPS-NCTPS STG3-2,forced,,2025-05-30 09:16:00,2025-05-30 19:40:00,Earth wire fallen on the Y and B phase conductor,line,2025-05
+srldc,765KV-NCPS-NCTPS STG3-2,forced,,2025-07-12 16:50:00,2025-07-12 19:30:00,C phase Over voltage stage ITANTRANSCO,line,2025-07
+srldc,765KV-NCPS-NCTPS STG3-2,planned,,2025-09-03 09:47:00,2025-09-03 17:32:00,restring the Earth wire in 765 KV NCPS station to NCTPS Stage III line 2,line,2025-09
+srldc,765KV-NCPS-NCTPS STG3-2,forced,,2025-10-13 01:51:00,2025-10-13 16:41:00,765KV LINE 13-10-25 01:51 Tripoped on R-N Fault and SOTF OperatedTANTRANSCO13-10-25 16:41,line,2025-10
+srldc,765KV-NCPS-NCTPS STG3-2,forced,,2025-11-26 10:09:00,2025-11-26 19:32:00,"765KV LINE 26-11-25 10:09TANTRANSCO 26-11-25 19:32an insulator has been identified as decapped in NCTPS Stage III to NCPS Line- 1 feeder ,",line,2025-11
+srldc,765KV/27KV NCTPS STG3-GT-1,forced,,2024-09-08 11:26:00,2025-11-26 22:31:00,86A.86B Relay and GRP trip operated.,ict,2025-11
+srldc,765KV/27KV NCTPS STG3-GT-1,forced,,2026-02-07 15:04:00,2026-02-07 16:56:00,To Top up SF6 gas in bays,ict,2026-02
+srldc,765KV/27KV NCTPS STG3-GT-1,forced,,2026-02-25 07:26:00,2026-02-25 23:02:00,"fault tripped (GT B707 & Tie B708) due to GT ""Y"" Phase Buchholz Relay ( Top Side due to low level oil)",ict,2026-02
+srldc,765KV/400KV ARIYALUR-ICT-2,planned,,2025-06-09 08:58:00,2025-06-09 19:27:00,Sem Meter Fixing Work,ict,2025-06
+srldc,765KV/400KV ARIYALUR-ICT-2,planned,,2026-02-18 10:52:00,2026-02-18 16:39:00,to attend the oil leak arresting work in R Phase ICT-II,ict,2026-02
+srldc,765KV/400KV NCPS-ICT-1,forced,,2025-11-11 09:40:00,2025-11-12 19:03:00,"n oil leak has been detected in the ICT Bank 1 main tank to cooling wing values,",ict,2025-11
+srldc,765KV/400KV NCPS-ICT-2,forced,,2025-04-04 15:06:00,2025-04-04 19:25:00,fire detector trip alarm enabled and not able to reset,ict,2025-04
+srldc,765KV/400KV NCPS-ICT-2,planned,,2025-08-14 09:20:00,2025-10-09 16:06:00,Internal inspection in ICT -2,ict,2025-08 2025-10
+srldc,765KV/400KV NCPS-ICT-2,forced,,2025-11-21 16:36:00,2025-11-22 19:45:00,and not able to reset.TANTRANSCO,ict,2025-11
+srldc,765KV/400KV NCPS-ICT-3,planned,,2025-07-14 15:47:00,2025-10-10 14:05:00,to examine physically the nature of internal fault and attend the same,ict,2025-07 2025-10
+srldc,765KV/400KV NCPS-ICT-3,planned,,2026-03-30 13:17:00,,to attend failure ICT 3 y phase transformer,ict,2026-03
+srldc,765KV/400KV THIRUVALAM-ICT-1,forced,,2025-04-06 09:05:00,2025-04-06 15:08:00,Measurement of 765KV & 400KV LA's,ict,2025-04
+srldc,765KV/400KV THIRUVALAM-ICT-2,planned,,2025-04-13 09:29:00,2025-04-13 15:13:00,Measurement of 765KV & 400KV LA's,ict,2025-04
+srldc,765KV/400KV VIRUDHUNAGAR-ICT-1,planned,,2025-06-04 12:25:00,2025-08-04 15:55:00,(T 60) relay 4. Hardwire interlock checking,ict,2025-06 2025-08
+srldc,765KV/400KV VIRUDHUNAGAR-ICT-1,planned,,2026-03-03 11:21:00,2026-03-10 22:00:00,The spare ICT Jumper and wiring connections will be removed. 3) The B Phase Jumper and wiring connections,ict,2026-03
+srldc,765KV/400KV VIRUDHUNAGAR-ICT-2,planned,,2025-06-04 12:27:00,2025-08-04 15:39:00,(T 60) relay 4. Hardwire interlock checking,ict,2025-06 2025-08
+srldc,765KV/400KV VIRUDHUNAGAR-ICT-2,forced,,2026-03-03 19:34:00,2026-03-04 01:02:00,TANTRANSCO 765KV/400KV ICT 03-03-26 19:34 04-03-26 01:02,ict,2026-03
