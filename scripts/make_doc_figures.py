@@ -47,7 +47,7 @@ from results_analysis.config import CARRIER_COLORS, CARRIER_LABELS  # noqa: E402
 AREAS_FILE = ROOT / "data" / "source" / "TamilNadu_9BAs.gpkg"
 FIGURES_DIR = ROOT / "docs" / "figures"
 REFERENCE_RUN = (
-    ROOT / "results" / "run_results" / "rolling_2025-04-01_2026-03-31_relaxed" / "year_two_level_sub_outages"
+    ROOT / "results" / "run_results" / "annual_2025-04-01_2026-03-31_LP" / "reference_annual_lp"
 )
 IEX_PRICES = ROOT / "data" / "source" / "iex_dam_fy2025_26" / "iex_dam_tamil_nadu_hourly_fy2025_26.csv"
 ISTS_PLANTS = ROOT / "data" / "model_inputs" / "tn_ists_re_plants_FY2025_26.csv"

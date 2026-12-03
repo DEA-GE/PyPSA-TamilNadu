@@ -463,10 +463,12 @@ availability, hours out by kind, mean availability), and
 ![Coal and lignite by month: available capacity, model and observed generation](../figures/coal_monthly.png)
 
 *The coal fleet in the [reference run](../08-results.md#the-reference-run)
-(relaxed unit commitment, outages on): monthly mean of the capacity available
-after outages, of model generation and of observed generation. The model
-follows the observed output until October. From November it runs coal less:
-model wind is higher than observed in the winter months
+(annual LP, outages on): monthly mean of the capacity available after
+outages, of model generation and of observed generation. The model runs coal
+1–2.5 GW below the observed output in every month but April. Tamil Nadu buys
+more and sells less on the exchange than it did (3.9 and 1.3 TWh against 5.3
+and 7.2), and from February the gap widens: model wind is higher than
+observed in the winter months
 ([Wind](wind.md#validation-against-metered-plant-output)), and March demand
 is about 2 TWh too low ([Demand](../02-areas-and-demand.md#demand)).*
 

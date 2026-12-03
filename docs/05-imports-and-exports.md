@@ -267,7 +267,7 @@ its S1 share peaks at 3.1 GW.
 ![Hourly drawal against Grid-India's import limit](figures/drawal_limit.png)
 
 *Tamil Nadu's drawal in every hour of the [reference run](08-results.md#the-reference-run)
-against the month's TTC. The drawal reaches the limit in 12 hours, all in
+against the month's TTC. The drawal reaches the limit in 13 hours, all in
 April, where the limit holds back the interstate-connected stations.*
 
 ## Exchange trading at IEX prices (optional)

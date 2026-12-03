@@ -25,9 +25,12 @@ Other RES series is blank. Its solar series sums to 15,264 GWh against
 ![Annual generation by technology, model against observed](figures/generation_vs_observed.png)
 
 *Annual generation of the [reference run](08-results.md#the-reference-run)
-against observed. Oil and gas, bio-power and small hydro match their targets;
-nuclear is 3.4% low ([Nuclear](technologies/nuclear-gas-diesel-bio.md#nuclear)),
-coal 14.6% and hydro 9.2%.*
+against observed. Small hydro matches its availability. Oil and gas (−95%) and
+bio-power (−23%) stay below their monthly energy caps, which are maxima: at
+their costs the LP uses them only in the dearest hours. Nuclear is 7.8% low
+(net of auxiliary consumption, against NITI's gross figure;
+[Nuclear](technologies/nuclear-gas-diesel-bio.md#availability-and-outages)),
+coal 20.8% and hydro 7.4%; wind is 4.9% and solar 1.1% high.*
 
 ![Monthly generation of coal, hydro, solar and wind, model against observed](figures/generation_monthly.png)
 

@@ -111,8 +111,8 @@ Calibration`), are still written to `model/demand_allocation.csv` as
 the shares used, each area's modelled energy and peak, and the slope and
 intercept of the area series (slope = share, intercept 0).
 
-Test results in this guide dated before 27 November 2026, and the
-[reference run](08-results.md#the-reference-run), used the projection shares. With the new shares, four seasonal
+Test results in this guide dated before 27 November 2026 used the projection
+shares; the [reference run](08-results.md#the-reference-run) uses the new ones. With the new shares, four seasonal
 test weeks (relaxed unit commitment) have no unserved energy and an operating
 cost within 0.2% of the projection shares; the Erode–Trichy corridor, already
 near its limit, is near it in 64 instead of 55 hours of the July week.

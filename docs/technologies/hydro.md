@@ -204,10 +204,13 @@ capacity review.
 ![Reservoir storage through the year, model and observed](../figures/hydro_storage.png)
 
 *Storage of eight reservoirs in the [reference run](../08-results.md#the-reference-run).
-The five measured reservoirs follow their readings. Upper Aliyar and Upper
-Kodayar fill in the monsoon and stay nearly full; Upper Bhavani stays at its
-starting level, because its weekly inflow is inferred from the generation
-Kundah must supply.*
+The five measured reservoirs follow their readings. With perfect foresight
+over the year, the annual LP empties Upper Aliyar and Upper Kodayar in April
+and May, keeps them low through the southwest monsoon and refills them from
+October to full in March: neither has a storage target, and their storage
+at the end of the year has no value. Upper Bhavani stays at its starting
+level, because its inflow is inferred from the generation Kundah must
+supply.*
 
 ### Unobserved cascades calibrated to CEA generation
 

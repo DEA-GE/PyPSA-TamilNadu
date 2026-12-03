@@ -112,33 +112,43 @@ Add `--runner-outputs-only` to skip loading the solved networks (fast), or
 ## The reference run
 
 The result figures in this guide come from one full-year run,
-`year_two_level_sub_outages`:
+`reference_annual_lp` (`config/runs/reference_annual_lp.yaml`):
 
 | Setting | Value |
 |---|---|
-| Mode | Rolling year: seven committed days and one look-ahead day per window ([Run modes](07-running-the-model.md#run-modes)) |
-| Unit commitment | Relaxed |
+| Mode | Annual: all 8,760 hours as one LP, without unit commitment ([Run modes](07-running-the-model.md#run-modes)) |
+| Solver | HiGHS interior point with crossover, so the solution is basic and its shadow prices (energy caps, water values) can be used |
 | Grid | Two voltage levels, transformer N-1 per substation ([Two voltage levels](04-transmission-grid.md#two-voltage-levels-per-balancing-area-optional)) |
 | Import limit | Grid-India's TTC ([Tamil Nadu import limit](05-imports-and-exports.md#tamil-nadu-import-limit-grid-india)) |
-| Coal outages | On, from the FY2025-26 record ([Availability, maintenance and outages](technologies/coal-and-lignite.md#availability-maintenance-and-outages)) |
-| Other settings | The defaults of the time |
-| Solved | 26 November 2026, in 1 h 38 min |
+| Outages | Coal and nuclear from the FY2025-26 records, transmission from POWERGRID's and SRLDC's records ([Coal](technologies/coal-and-lignite.md#availability-maintenance-and-outages), [Nuclear](technologies/nuclear-gas-diesel-bio.md#availability-and-outages), [Transmission](04-transmission-grid.md#transmission-outages-optional)) |
+| Interstate RE plants | Metered output, with the seasonal wind factors ([Imports and exports](05-imports-and-exports.md)) |
+| Exchange | Trading at IEX prices within the observed volumes, `exchange_trading.limit: observed` ([Exchange trading](05-imports-and-exports.md#exchange-trading-at-iex-prices-optional)) |
+| Energy | Oil/gas and bio-power under monthly energy caps, small hydro on its availability, hydro on the weekly CEA targets ([Calibration](06-calibration.md#releasing-the-energy-targets)) |
+| Solved | 3 December 2026, in 5 h 16 min (HiGHS 5 h 13 min: 163 interior-point iterations, crossover and a simplex clean-up) |
 
-It was solved before the area demand shares changed to the TNPDCL circle
-consumption ([Demand](02-areas-and-demand.md#demand)). With the earlier
-projection shares Villupuram had 10.2% of the demand instead of 7.2%, so the
-run overstates the load behind the Villupuram transformers. To repeat it on
-the current model and redraw the figures:
+It is the default `cap_source` and `hydro_value_source` of shorter runs: its
+monthly caps pass the gas and bio-power energy on to rolling windows with any
+`cap_transfer`, and its weekly hydro constraints give each hydro asset a
+weekly water value (`hydro_water_values.csv`). To repeat it and redraw the
+figures:
 
 ```powershell
-python scripts/run_model.py config/runs/rolling_relaxed.yaml --set run.name=year_two_level_sub_outages --set grid.two_level=true --set grid.transformer_n_minus_1=substation --set interstate.drawal_limit=ttc --set outages.enabled=true
+python scripts/run_model.py config/runs/reference_annual_lp.yaml
 python scripts/make_doc_figures.py
 ```
 
-The run has no unserved energy. Its operating cost is 285.8 billion INR
-(2,471 INR per MWh of demand), and the demand-weighted average price is
-4,855 INR/MWh. Generation against observed is in
-[Calibration](06-calibration.md#observed-data).
+The run has no unserved energy. Its operating cost is 244.7 billion INR
+(2,152 INR per MWh of demand), plus 10.9 billion INR of penalty for the
+10.9 GWh of balancing water at the measured reservoirs
+([Storage across solves](technologies/hydro.md#storage-across-solves)). The
+demand-weighted average price is 4,202 INR/MWh. Tamil Nadu buys 3.9 TWh and
+sells 1.3 TWh on the exchange, against 5.3 and 7.2 TWh observed. Generation
+against observed is in [Calibration](06-calibration.md#observed-data).
+
+The previous reference run, `year_two_level_sub_outages` (rolling year,
+relaxed unit commitment, coal outages only, fixed interstate exchange,
+projection demand shares; solved 26 November 2026), had an operating cost of
+285.8 billion INR and an average price of 4,855 INR/MWh.
 
 ### Flows between areas
 
@@ -146,8 +156,9 @@ The run has no unserved energy. Its operating cost is 285.8 billion INR
 
 *Net annual energy over each corridor and over each neighbour's ties. Power
 flows north: from Tirunelveli's wind, solar, coal and nuclear to Madurai
-(22.2 TWh) and on to Trichy, and from the Western Region over the HVDC link
-into Coimbatore (22.6 TWh) and on to Erode and Vellore.*
+(23.4 TWh) and on to Trichy (15.5 TWh), and from the Western Region over the
+HVDC link into Coimbatore (19.6 TWh) and on to Erode (12.2 TWh) and
+Vellore.*
 
 ### Hourly dispatch
 
@@ -162,19 +173,17 @@ July wind runs day and night and the state exports at midday.*
 ![Loading duration curves of the six most loaded circuits](figures/corridor_loading.png)
 
 *The six most loaded circuits. At 99% of their limit or more: the Villupuram
-transformers in 5,976 hours, Madurai–Trichy 230 kV in 2,450 and
-Coimbatore–Erode 230 kV in 221. No 400 kV corridor reaches its limit. With
-the current demand shares Villupuram's load is lower, which should relieve
-its transformers.*
+transformers in 3,377 hours, Madurai–Trichy 230 kV in 2,767 and
+Coimbatore–Erode 230 kV in 135. No 400 kV corridor reaches its limit.*
 
 ### Prices
 
 ![Tamil Nadu price duration curve and average day, model against IEX](figures/prices.png)
 
 *The model's Tamil Nadu price against the IEX day-ahead price of Tamil Nadu's
-bid area. The model averages 4,793 INR/MWh against 3,848 at IEX, and its
-average day is much flatter: IEX falls to about 1,600 INR/MWh at midday and
-rises to about 7,200 in the evening, while the model stays between 4,100 and
-5,200. With the interstate exchange fixed the model cannot trade on these
-differences; [exchange trading](05-imports-and-exports.md#exchange-trading-at-iex-prices-optional)
-lets it.*
+bid area. The model averages 4,202 INR/MWh against 3,848 at IEX (hourly
+correlation 0.47), and its average day is much flatter: IEX falls to about
+1,600 INR/MWh at midday and rises to about 7,200 in the evening, while the
+model stays between 3,300 and 4,700. [Exchange trading](05-imports-and-exports.md#exchange-trading-at-iex-prices-optional)
+is on, but only within the observed volumes, so the model can buy at midday
+and sell in the evening no more than Tamil Nadu did.*
