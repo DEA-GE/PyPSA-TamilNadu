@@ -327,6 +327,18 @@ outages:
   # scripts/data_preparation/prepare_transmission_outages.py.
   grid_record: data/model_inputs/tn_transmission_outages_FY2025_26.csv
   grid_norms: data/model_inputs/transmission_maintenance_norms_FY2025_26.csv
+  # Large hydro stations (scripts/hydro_outages.py):
+  #   none    every hydro unit available all year
+  #   actual  each station's daily capacity under outage in CEA's daily
+  #           generation report, FY2025-26 (no reason or planned/forced split,
+  #           so planned and forced above do not apply). The turbines, run-of-
+  #           river units and Suruliyar keep the station's available share of
+  #           their rating; the hydro energy targets are unchanged.
+  hydro: none
+  # Station record and the station-to-component mapping, from
+  # scripts/data_preparation/prepare_cea_hydro_gas_outages.py.
+  hydro_record: data/model_inputs/tn_hydro_gas_station_outages_FY2025_26.csv
+  hydro_components: data/model_inputs/hydro_outage_station_components.csv
 
 exchange_trading:
   # Price-responsive power-exchange trading (scripts/exchange_trading.py). Off
