@@ -97,9 +97,10 @@ energy_targets:
   # carrier: one scaling for all units of a carrier. Bio-power and small hydro
   # are observed only as state totals and are always scaled per carrier.
   availability_source: plant      # plant | carrier
-  # energy_cap mode: cap period (annual = FY2025-26, or each month) and flat
-  # availability (CEA NEP 2022-32 / LT-NRAP: gas 90%, biomass 60%).
-  cap_period: annual              # annual | monthly
+  # energy_cap mode: cap period (annual = FY2025-26, each month, or each
+  # Monday-to-Sunday week, summing the observed days) and flat availability
+  # (CEA NEP 2022-32 / LT-NRAP: gas 90%, biomass 60%).
+  cap_period: annual              # annual | monthly | weekly
   oil_gas_cap_availability: 0.9
   bio_power_cap_availability: 0.6
   # How caps reach solves shorter than their period (rolling windows, days).

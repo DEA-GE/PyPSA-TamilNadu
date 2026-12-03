@@ -17,8 +17,8 @@ observed energy with equality constraints. Each carrier now has a mode:
     (for plants that are must-run under the grid code, such as nuclear).
 ``energy_cap`` (oil/gas and bio-power only)
     No equality constraint. Availability is flat (``<carrier>_cap_availability``)
-    and energy over each ``cap_period`` (annual or monthly) is capped at the
-    observed energy, per plant for oil/gas: the CEA planning treatment of
+    and energy over each ``cap_period`` (annual, monthly or weekly) is capped at
+    the observed energy, per plant for oil/gas: the CEA planning treatment of
     fuel-limited gas and biomass (see :func:`apply_energy_caps`).
 ``free``
     No equality constraint and the network's own availability.
@@ -67,7 +67,8 @@ CARRIER_MODES = {
     "nuclear": TARGET_MODES,
     "small_hydro": TARGET_MODES,
 }
-CAP_PERIODS = {"annual": "YS-APR", "monthly": "MS"}
+# Weekly caps run Monday to Sunday, as the selected weeks do.
+CAP_PERIODS = {"annual": "YS-APR", "monthly": "MS", "weekly": "W-MON"}
 CAP_TRANSFERS = ("prorate", "allocation", "shadow_price")
 AVAILABILITY_PERIODS = {"monthly": "MS", "daily": "D"}
 AVAILABILITY_SOURCES = ("plant", "carrier")
@@ -488,9 +489,11 @@ def apply_energy_caps(network: pypsa.Network, policy: Mapping[str, Any]) -> pd.D
     2029-30), gas and bio-power are dispatchable plants with a flat
     availability (``<carrier>_cap_availability``) whose energy is limited by
     fuel supply. The cap is the observed FY2025-26 energy over each
-    ``cap_period`` (the year or each month): per NITI ICED plant for oil/gas
-    (the carrier's observed energy times the plant's share of ICED generation),
-    for the whole carrier for bio-power. Plants that did not generate get a
+    ``cap_period`` (the year, each month, or each Monday-to-Sunday week): per
+    NITI ICED plant for oil/gas (the carrier's observed energy times the
+    plant's share of ICED generation in the month), for the whole carrier for
+    bio-power. Weekly caps sum the observed daily energy (oil/gas has daily
+    observations; bio-power's months are spread evenly over their days). Plants that did not generate get a
     zero cap. Units with zero availability (commissioning, fixed schedules)
     keep it. The caps are stored in ``network.meta`` and added to each solve by
     :func:`add_energy_caps`.
@@ -502,29 +505,34 @@ def apply_energy_caps(network: pypsa.Network, policy: Mapping[str, Any]) -> pd.D
         if policy[carrier] != "energy_cap":
             continue
         availability = float(policy[f"{carrier}_cap_availability"])
-        monthly = observed_energy_mwh(carrier, "MS")
+        weekly = policy["cap_period"] == "weekly"
+        # Weekly caps are built from days, the others from months.
+        observed = observed_energy_mwh(carrier, "D" if weekly else "MS")
+        day_or_month = network.snapshots.normalize() if weekly else network.snapshots.to_period("M").to_timestamp(how="start")
         groups, shares = _cap_groups(network, carrier)
         for plant, members in groups.items():
             fixed = fixed_schedule_units(network, members) if len(members) else pd.Index([])
             dispatchable = members.difference(fixed)
             if shares is None:
-                plant_monthly = monthly.copy()
+                plant_monthly = observed.copy()
             else:
-                share = shares.reindex(monthly.index)
+                share = shares.reindex(observed.index.to_period("M").to_timestamp(how="start"))
+                share.index = observed.index
                 if share.isna().any().any():
                     raise ValueError(f"No plant-level {carrier} generation for some FY2025-26 months")
-                plant_monthly = monthly * share[plant]
+                plant_monthly = observed * share[plant]
             fixed_energy = (
                 _per_unit_series(network, "p_max_pu", fixed)
                 .mul(network.generators.loc[fixed, "p_nom"], axis=1)
                 .sum(axis=1)
                 .mul(weights)
             )
-            fixed_monthly = fixed_energy.groupby(
-                network.snapshots.to_period("M").to_timestamp(how="start")
-            ).sum().reindex(plant_monthly.index, fill_value=0.0)
+            fixed_monthly = fixed_energy.groupby(day_or_month).sum().reindex(plant_monthly.index, fill_value=0.0)
             dispatchable_monthly = (plant_monthly - fixed_monthly).clip(lower=0.0)
-            per_period = dispatchable_monthly.resample(frequency).sum()
+            if weekly:
+                per_period = dispatchable_monthly.resample(frequency, label="left", closed="left").sum()
+            else:
+                per_period = dispatchable_monthly.resample(frequency).sum()
             if len(dispatchable):
                 base = _per_unit_series(network, "p_max_pu", dispatchable)
                 flat = base.where(base <= 0.0, availability)

@@ -78,7 +78,8 @@ carrier (`oil_gas`, `nuclear`, `bio_power`, `small_hydro`;
 - `energy_cap` (`oil_gas` and `bio_power` only): no equality. Units get a
   flat availability (`oil_gas_cap_availability`, default 0.9;
   `bio_power_cap_availability`, default 0.6) and their energy over each
-  `cap_period` (`annual` FY2025-26 or `monthly`) is capped at the observed
+  `cap_period` (`annual` FY2025-26, `monthly`, or `weekly`: Monday to Sunday,
+  the sum of the observed days) is capped at the observed
   energy: per ICED plant for oil and gas (plants that did not generate get a
   zero cap), for the whole carrier for bio-power. This is how CEA's planning
   studies treat fuel-limited gas and biomass (NEP 2022-32 §5.6.11: gas fuel
