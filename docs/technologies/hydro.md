@@ -394,6 +394,50 @@ Limits of the method:
 - `cap_source`-style consistency is not checked: after changing the network,
   rerun the annual LP under a new name and point `hydro_value_source` at it.
 
+### Outages (optional)
+
+With `outages.hydro: actual` (and `outages.enabled: true`) each hydro station
+keeps, day by day, the share of its capacity that was not under outage in
+FY2025-26. The record is CEA's Daily Generation Report, Sub-Report 2, which
+gives every station's capacity under outage each day
+(`data/source/cea_dgr_fy2025_26/`,
+`scripts/data_preparation/prepare_cea_hydro_gas_outages.py`). The share scales
+the `p_max_pu` of the station's turbine links, run-of-river units, the
+Suruliyar storage unit and Kadamparai's pump
+(`data/model_inputs/hydro_outage_station_components.csv`; Kundah I–V are
+reported separately and mapped to their units by size). The report gives no
+reason and no planned/forced split, so `outages.planned` and `outages.forced`
+do not apply. The default is `none`.
+
+On average 473 of 2,178 MW of hydro was out. Most of it is three stations:
+
+| Station | Capacity (MW) | Mean out (MW) | Days with an outage |
+|---|---|---|---|
+| Kadamparai | 400 | 295 | 365 (300 MW out from May 2025) |
+| Mettur Tunnel | 200 | 97 | 252 |
+| Kodayar I | 60 | 60 | 365 (no generation all year) |
+
+Kadamparai's units are reversible, so the outages also take its pumping
+capacity: 100 of 400 MW from May. The SRLDC reports give the causes (unit 2 a
+runner problem from April to October, unit 1 a rotor earth fault from June,
+unit 4 out twice), and unit 1 has been limited to generation by repeated
+runner failures, so the pump may have had even less capacity.
+
+The hydro energy targets stay as they are: the CEA generation they come from
+already happened under these outages. The outages change how much of a
+week's energy a station can put into the peak hours. In a five-week test
+(full unit commitment, `observed` exchange trading) the average evening price
+(18–22 h) rose from 5,048 to 5,276 INR/MWh and the midday price (10–14 h)
+fell from 2,930 to 2,768, against 6,913 and 1,743 at IEX; the hourly
+correlation with IEX rose from 0.63 to 0.68. Without the outage, the model
+pumped 106 GWh at Kadamparai at midday in those five weeks and generated
+from it in the evening.
+
+The record also has Tamil Nadu's gas stations
+(`type` gas), which the model does not use: with the energy targets or caps
+from the observed generation of each plant, idle plants already have no
+availability.
+
 ### Costs
 
 Turbine links have no marginal cost; the value of water comes from the
