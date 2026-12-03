@@ -476,7 +476,12 @@ is about 2 TWh too low ([Demand](../02-areas-and-demand.md#demand)).*
 
 - State stations, SEPC and TAQA use NITI ICED's FY2024-25 variable costs, a
   year before the modelled one; imported coal prices fell further into
-  FY2025-26. ITPCL's and Coastal Energen's April–June 2025 charge is an
+  FY2025-26. For the TNPGCL stations these equal TNERC's 2022 multi-year
+  projections for FY2024-25 (Order No. 07 of 2022, Table 4-47: Tuticorin 3.97,
+  Mettur-I 5.01, Mettur-II 4.99, North Chennai I 3.60 and II 3.94 INR/kWh),
+  made with coal prices of INR 4,200–5,600/t (Table 4-45), not actual costs.
+  TNERC's true-up of FY2023-24 has actual charges, but its website did not
+  respond on 3 December 2026. ITPCL's and Coastal Energen's April–June 2025 charge is an
   estimate. The small private plants (Tuticorin private TPP, OPG, TCP,
   Tulsyan) still use SEPC's FY2023-24 charge: no later value was found.
 - Mettur is dispatched on cost and runs far less than observed. CEA's
