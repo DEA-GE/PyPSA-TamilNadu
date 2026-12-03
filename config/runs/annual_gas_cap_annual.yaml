@@ -1,0 +1,46 @@
+# Gas fuel policy test: the reference annual LP with gas capped per FY2025-26
+# (energy_cap, cap_period annual), bio-power must-run at its monthly observed
+# energy, and hydro station outages. Compare annual_gas_cap_annual with
+# annual_gas_cap_weekly. Solved without crossover (no shadow prices needed).
+#   python scripts/run_model.py config/runs/annual_gas_cap_annual.yaml
+run:
+  name: annual_gas_cap_annual
+  mode: annual
+
+formulation:
+  unit_commitment: none
+
+solver:
+  threads: 4
+  lp_method: ipm
+  crossover: false
+
+energy_targets:
+  oil_gas: energy_cap
+  cap_transfer: prorate
+  bio_power: must_run
+  availability_period: monthly
+  small_hydro: availability
+  cap_period: annual
+  hydro: weekly
+
+grid:
+  two_level: true
+  transformer_n_minus_1: substation
+
+interstate:
+  drawal_limit: ttc
+
+ists_re_plants:
+  enabled: true
+  wind_seasonal: true
+
+outages:
+  enabled: true
+  nuclear: record
+  grid: actual
+  hydro: actual
+
+exchange_trading:
+  enabled: true
+  limit: observed
