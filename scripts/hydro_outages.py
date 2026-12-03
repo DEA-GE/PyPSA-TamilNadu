@@ -23,6 +23,12 @@ for all 24 hours; a day without a report keeps the previous day's share.
 With ``outages.resolution`` monthly or annual the share is averaged per month
 or year, as for coal.
 
+The six cascades without flow observations (Kundah, Parsons Valley, Pykara,
+Pykara Ultimate, Moyar, Suruliyar) are left out. Their CEA energy is an
+equality target, the month's total spread evenly over its days, and a station
+out for whole weeks (Suruliyar: 20 May-16 June 2025, 14 February-12 March
+2026) could not meet it. Their outages are small: 7 MW on average.
+
 The hydro energy itself does not change: the CEA weekly or monthly targets
 come from the stations' actual generation, which already happened under these
 outages. What changes is how much of a week's energy a station can put into
@@ -42,6 +48,7 @@ import pandas as pd
 import pypsa
 
 ROOT = Path(__file__).resolve().parents[1]
+MODEL_DIR = ROOT / "model"
 HYDRO_CHOICES = ("none", "actual")
 HYDRO_DEFAULTS = {
     "hydro": "none",
@@ -87,6 +94,18 @@ def daily_available_share(record: pd.DataFrame, days: pd.DatetimeIndex) -> pd.Da
     return table.reindex(days).ffill().bfill()
 
 
+def equality_target_components(model_dir: Path = MODEL_DIR) -> set[str]:
+    """Model components of the hydro assets whose CEA energy is an equality target."""
+    targets_file = model_dir / "hydro_cascade_generation_targets.csv"
+    components_file = model_dir / "hydro_capacity_validation.csv"
+    if not targets_file.exists() or not components_file.exists():
+        return set()
+    targets = pd.read_csv(targets_file, usecols=["asset_id", "constraint_kind"])
+    assets = set(targets.loc[targets.constraint_kind.eq("equality"), "asset_id"])
+    components = pd.read_csv(components_file, usecols=["asset_id", "model_component"])
+    return set(components.loc[components.asset_id.isin(assets), "model_component"].astype(str))
+
+
 def apply_hydro_outages(network: pypsa.Network, settings: Mapping[str, Any]) -> HydroOutageResult | None:
     """Scale the hydro components' ``p_max_pu`` by their station's available share."""
     settings = {**HYDRO_DEFAULTS, **(settings or {})}
@@ -98,6 +117,9 @@ def apply_hydro_outages(network: pypsa.Network, settings: Mapping[str, Any]) -> 
     unknown = set(mapping.cea_station) - set(record.station)
     if unknown:
         raise HydroOutageError(f"Stations of {settings['hydro_components']} not in the record: {sorted(unknown)}")
+    excluded = mapping.component.isin(equality_target_components())
+    skipped_stations = sorted(mapping.loc[excluded, "cea_station"].unique())
+    mapping = mapping[~excluded]
     days = snapshots.normalize().unique()
     station_share = daily_available_share(record, days)
     hourly = station_share.reindex(snapshots.normalize())
@@ -140,6 +162,8 @@ def apply_hydro_outages(network: pypsa.Network, settings: Mapping[str, Any]) -> 
         f"{components.cea_station.nunique()} stations, on average {out_mw:,.0f} of "
         f"{components.p_nom_mw.sum():,.0f} MW out."
     ]
+    if skipped_stations:
+        notes.append(f"Not applied to the equality-target cascades: {', '.join(skipped_stations)}.")
     return HydroOutageResult(components=components, notes=notes)
 
 

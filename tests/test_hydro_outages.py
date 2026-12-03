@@ -107,3 +107,19 @@ def test_shipped_mapping_matches_the_model_and_the_record():
     record = ROOT / ho.HYDRO_DEFAULTS["hydro_record"]
     if record.exists():
         assert set(mapping.cea_station) <= set(ho.read_record(record).station)
+
+
+def test_equality_target_cascades_are_left_out(tmp_path, monkeypatch):
+    settings = _inputs(tmp_path)
+    monkeypatch.setattr(ho, "equality_target_components", lambda model_dir=ho.MODEL_DIR: {"store"})
+    n = _network()
+    result = ho.apply_hydro_outages(n, settings)
+    assert "store" not in result.components.index
+    assert n.get_switchable_as_dense("StorageUnit", "p_max_pu")["store"].eq(1.0).all()
+    assert any("SMALL" in note for note in result.notes)
+
+
+def test_shipped_equality_cascades_include_suruliyar():
+    components = ho.equality_target_components()
+    assert "hydro_suruliyar" in components
+    assert "kadamparai_generation__kadmparai_power_house__unit_01" not in components

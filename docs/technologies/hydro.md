@@ -409,6 +409,12 @@ reported separately and mapped to their units by size). The report gives no
 reason and no planned/forced split, so `outages.planned` and `outages.forced`
 do not apply. The default is `none`.
 
+The six cascades without flow observations (Kundah, Parsons Valley, Pykara,
+Pykara Ultimate, Moyar, Suruliyar) are left out. Their CEA energy is an
+equality target spread evenly over each month's days, and Suruliyar, out for
+whole weeks (20 May–16 June 2025, 14 February–12 March 2026), could not meet
+it: the annual LP was infeasible. Their outages average 7 MW.
+
 On average 473 of 2,178 MW of hydro was out. Most of it is three stations:
 
 | Station | Capacity (MW) | Mean out (MW) | Days with an outage |
