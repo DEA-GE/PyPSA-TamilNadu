@@ -123,8 +123,8 @@ so `cap_transfer` sets how a cap reaches solves shorter than its period (the
 annual mode solves whole periods and always enforces caps exactly):
 
 - `allocation` (the default) is two-stage: an annual LP with the same caps
-  (`cap_source`, by default the results of
-  `config/runs/annual_capped_monthly.yaml`, which must be run first) allocates
+  (`cap_source`, by default the [reference run](08-results.md#the-reference-run)
+  `config/runs/reference_annual_lp.yaml`, which must be run first) allocates
   the fuel over the year, and each plant's daily dispatch in it becomes its
   cap, summed over the days a window solves. Committed days and the look-ahead
   day get separate caps, grouped per month. `cap_source` is not checked for

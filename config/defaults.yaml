@@ -114,8 +114,9 @@ energy_targets:
   cap_transfer: allocation        # allocation | prorate | shadow_price
   # Results folder (or solved_network.nc) of an annual run with the same caps;
   # used by allocation and shadow_price, relative to the repository root.
-  # Produce it with: python scripts/run_model.py config/runs/annual_capped_monthly.yaml
-  cap_source: results/run_results/annual_2025-04-01_2026-03-31_LP/annual_capped_monthly
+  # The reference annual LP (monthly caps, basic solution, so every
+  # cap_transfer works): python scripts/run_model.py config/runs/reference_annual_lp.yaml
+  cap_source: results/run_results/annual_2025-04-01_2026-03-31_LP/reference_annual_lp
   # CEA station generation of the 15 hydro assets with targets (annual and
   # rolling modes):
   #   weekly       one constraint per asset and committed week, the CEA month
@@ -130,9 +131,10 @@ energy_targets:
   # water_value only: also cap each asset at its daily dispatch in the annual
   # LP, summed over the days a window solves (allocation), or not (none).
   hydro_backstop: allocation      # allocation | none
-  # Produce it with: python scripts/run_model.py config/runs/annual_hydro_weekly.yaml
-  # (weekly water values) or annual_hydro_monthly.yaml (monthly).
-  hydro_value_source: results/run_results/annual_2025-04-01_2026-03-31_LP/annual_hydro_weekly
+  # The reference annual LP gives weekly water values (config/runs/
+  # reference_annual_lp.yaml); annual_hydro_weekly.yaml and
+  # annual_hydro_monthly.yaml give hydro-only weekly or monthly values.
+  hydro_value_source: results/run_results/annual_2025-04-01_2026-03-31_LP/reference_annual_lp
 
 marginal_costs:
   # Marginal-cost overrides in INR/MWh, applied to every unit of the carrier,

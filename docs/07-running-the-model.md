@@ -32,7 +32,7 @@ are rejected before the network is loaded, so a typo fails immediately.
 | `config/runs/annual_released.yaml` | Annual LP with the four energy targets released (nuclear must-run) |
 | `config/runs/annual_capped_annual.yaml`, `annual_capped_monthly.yaml` | Annual LP with gas and bio-power as fuel-limited plants, annual or monthly energy caps |
 | `config/runs/rolling_relaxed_cap_allocation.yaml`, `rolling_relaxed_cap_shadow_price.yaml` | Rolling year with the monthly caps passed on from `annual_capped_monthly` (run that first) |
-| `config/runs/annual_hydro_weekly.yaml` | Annual LP with the weekly CEA hydro targets; writes each asset's weekly water value (the default `hydro_value_source`) |
+| `config/runs/annual_hydro_weekly.yaml` | Annual LP with the weekly CEA hydro targets; writes each asset's weekly water value (the reference run writes them too) |
 | `config/runs/annual_hydro_monthly.yaml` | Annual LP with monthly CEA hydro targets; writes each asset's monthly water value |
 | `config/runs/rolling_relaxed_hydro_water_value.yaml` | Rolling year with hydro dispatched on the water values of `annual_hydro_weekly` (run that first) |
 
