@@ -249,15 +249,51 @@ obligations), not a reason to change the costs.
 
 | Station | INR/MWh | Basis | Source |
 |---|---:|---|---|
-| Valuthur GTPS | 5,290 | FY2023-24 approved after true-up | TNERC true-up, Table 2-42 |
-| Kuttalam GTPS | 5,470 | FY2023-24 approved after true-up | TNERC true-up, Table 2-42 |
-| Thirumakottai GTPS | 6,570 | FY2023-24 approved after true-up (normative heat rate; TNPDCL filed 14,440) | TNERC true-up, Table 2-42 |
+| Valuthur GTPS | 5,730 | FY2023-24 approved after true-up (5,290) × 1.083 | TNERC true-up, Table 2-42; PPAC gas price |
+| Kuttalam GTPS | 5,920 | FY2023-24 approved after true-up (5,470) × 1.083 | TNERC true-up, Table 2-42; PPAC gas price |
+| Thirumakottai GTPS | 7,120 | FY2023-24 approved after true-up (6,570; normative heat rate, TNPDCL filed 14,440) × 1.083 | TNERC true-up, Table 2-42; PPAC gas price |
 | Basin Bridge GTPS (naphtha) | 13,570 | FY2019-20 approved (pre-2024: no generation in FY2023-24) | TNERC Order 07/2022, Table 3-47 |
 | PPN (Pillaiperumalnallur) | 6,410 | FY2016-17 approved (pre-2024: no purchases in FY2023-24) | TNERC Order 07/2022, Table 3-49 |
+
+The energy charge of a gas station is its fuel cost, and the three
+gas-fired stations burn APM gas (domestic gas from ONGC's nomination fields,
+supplied by GAIL). TNERC's latest approved charges are for FY2023-24, when
+the APM price was at its US$6.50/MMBtu ceiling all year (INR 538/MMBtu at
+82.78 INR/US$). In FY2025-26 the ceiling was US$6.75 and the monthly price
+US$6.21–6.75, on average US$6.60, or INR 583/MMBtu at 88.37 INR/US$: 8.3%
+more (`data/source/ppac_domestic_gas_price/`). The FY2023-24 charges are
+scaled by that ratio. NITI ICED's power purchase analysis gives much lower
+"variable costs" for these stations (INR 1.74–1.88/kWh), which would need gas
+at about US$2.6/MMBtu, the APM price of 2020–2022, so they are not used.
 
 Gas plants that did not run in FY2025-26 (Basin Bridge, PPN, Thirumakottai)
 get no availability with plant-level availability profiles, so their older
 charges matter only in `availability_source: carrier` or `free` runs.
+
+**How the gas stations are operated.** The Tamil Nadu Electricity Grid Code,
+2026 dispatches every station except hydro, nuclear and renewable ones in
+merit order of variable cost, gas included; it sets no must-run status for
+gas. In practice the stations are limited by gas supply: the 2026-27 Energy
+Policy Note describes Valuthur and Kuttalam as "constrained by gas supply"
+and one Valuthur unit was put on standby from 20 January 2026 to reduce
+generation cost. A Climate Policy Initiative case study (2020) reports that
+the fleet runs largely as baseload because of the take-or-pay terms of its
+gas contracts: each plant pays for the agreed gas volume whether or not it is
+used. Gas paid for regardless costs nothing at the margin, so the energy
+charge above does not explain the observed output. With `energy_cap` the
+cap is a maximum and gas runs only when the price exceeds its energy charge:
+in the five-week test with a weekly cap it produced a quarter of its
+observed energy. The daily target (`energy_targets.oil_gas: target`)
+reproduces the observed output instead.
+
+Sources: Tamil Nadu Electricity Grid Code, 2026 (Gazette, 11 March 2026),
+https://www.stationeryprinting.tn.gov.in/gazette/2026/10_VI_2_2026.pdf;
+Climate Policy Initiative, *Electricity market reform: Tamil Nadu case
+study* (December 2020),
+https://www.climatepolicyinitiative.org/wp-content/uploads/2020/12/Electricity-market-reform-Tamil-Nadu-case-study-December-2020.pdf;
+Energy Policy Note 2026-27 (secondary summary),
+https://essaaracademy.in/docs/policy-notes-2026/TN_Energy_Policy_Note_2026-27_Highlighted.pdf;
+PPAC domestic gas price notifications, https://ppac.gov.in/natural-gas/gas-price.
 
 Sources:
 
@@ -307,6 +343,14 @@ within the period remain optimisation decisions. Bio-power is observed only as
 a state total, so released targets always scale it per carrier.
 `energy_cap` treats it as fuel-limited with 60% availability
 ([Calibration](../06-calibration.md#releasing-the-energy-targets)).
+
+**Operation.** The Tamil Nadu Electricity Grid Code, 2026 takes renewable
+generating stations, which it defines as any station "based on a renewable
+source of energy", out of merit order: they "shall be requisitioned first".
+Bio-power therefore produces what its fuel allows, and bagasse plants export
+their surplus while the sugar mill crushes. `energy_targets.bio_power:
+must_run` with `availability_period: monthly` represents this: each month's
+observed energy, spread evenly over its hours, whatever the price.
 
 **Costs** (`data/model_inputs/plant_operating_costs.csv`):
 
