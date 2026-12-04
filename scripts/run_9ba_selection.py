@@ -1849,7 +1849,7 @@ def _run_selection(
         drawal_report = apply_drawal_limit(base_network, interstate)
     if not drawal_report.empty:
         report(
-            f"Tamil Nadu drawal limit ({drawal_limit_tag(base_network)}): "
+            f"Tamil Nadu drawal limit ({str((interstate or {}).get('drawal_limit', 'ttc')).upper()}): "
             f"{drawal_report.limit_mw.min():,.0f}-{drawal_report.limit_mw.max():,.0f} MW; "
             f"fixed interstate schedule leaves at least {drawal_report.headroom_mw.min():,.0f} MW "
             "for the interstate-connected stations"
