@@ -312,6 +312,25 @@ of the model, taken against the exchange price:
   Nadu trades, up to the volumes it traded in its busiest hour that week;
   the traded energy is not capped.
 
+  A 5-week full unit-commitment test (weeks starting 7 and 28 April, 7 July
+  and 13 October 2025 and 16 February 2026; annual gas cap, bio-power
+  must-run, hydro outages) compared the two limits:
+
+  | | `observed` | `weekly_max` | Observed |
+  |---|---|---|---|
+  | Net exchange purchase, 10–14 h (MW) | −3 | +566 | −1,342 |
+  | Net exchange purchase, 18–22 h (MW) | +103 | −417 | +308 |
+  | Price, 18–22 h (INR/MWh; IEX 6,912) | 5,309 | 6,968 | |
+  | Hourly price correlation with IEX | 0.67 | 0.94 | |
+  | Gas generation (GWh) | 26 | 46 | 130 |
+
+  Under `weekly_max` the prices follow IEX, but the model, as a price taker,
+  buys at midday and sells in the evening: the reverse of what Tamil Nadu
+  did. The evening sales come mostly from Mettur (+290 MW), diesel and gas,
+  and the midday purchases replace coal. Gas still generates about a third
+  of the observed energy, and the real stations' daily output is unrelated
+  to the IEX price (correlation −0.03 to 0.00 with the daily average).
+
 Trading needs the metered interchange basis, because the transaction-only
 schedule does not contain the exchange trades. The import limit applies to
 the traded flows too. The step adders are not fitted to the observed
