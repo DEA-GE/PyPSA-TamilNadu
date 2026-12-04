@@ -55,8 +55,25 @@ The workbook's 24 directional interstate links form 12 ties:
   injection over all its ties by impedance, so the smallest tie (the 249 MW
   Sullurpeta–Gummidipoondi 220 kV line) would cap the whole import. As links,
   each tie is limited by its own rating.
-- **Puducherry** has its two ties but no scheduled exchange, so they carry no
-  flow.
+- **Pass-through.** Because each neighbour is one bus with freely
+  controllable ties, power can leave Tamil Nadu through one tie and come
+  straight back through another, bypassing Tamil Nadu's own grid. In the
+  FY2025-26 runs this happened in 30–37% of hours: 4.6–4.7 TWh a year
+  without exchange trading and 6.3 TWh with it, when the ties carry no
+  per-MWh charge, almost all through Kerala (for example 4.7 GW from
+  Tirunelveli and Madurai into Kerala and 4.2 GW back into Coimbatore, partly
+  backwards on the Pugalur–Thrissur HVDC, at 13:00 on 20 August 2025).
+  `interstate.pass_through: blocked` caps, in every hour, each neighbour's
+  flow into Tamil Nadu at its net scheduled supply (its fixed loads, when
+  negative) plus the exchange purchases delivered to it
+  (`scripts/interstate_drawal_limit.py`). A solution without pass-through
+  always meets the cap; with it, power can pass through a neighbour only up
+  to the exchange trades at that neighbour. The default, `allowed`, keeps
+  the earlier behaviour.
+- **Puducherry** has its two ties but no scheduled exchange. With
+  pass-through allowed they can still carry power between Villupuram and
+  Chennai South, and between Villupuram's 400 kV and 230 kV buses; with
+  `pass_through: blocked` they carry none.
 
 ## Interstate exchange: a fixed schedule
 

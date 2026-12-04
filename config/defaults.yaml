@@ -205,6 +205,11 @@ interstate:
   transfer_capability: data/source/grid_india_ttc_fy2025_26/transfer_capability_fy2025_26.csv
   # Hourly output of interstate-connected RE inside Tamil Nadu (interstate_re_mw).
   metered_interchange: data/model_inputs/tn_metered_interchange_FY2025_26.csv
+  # allowed: power may leave Tamil Nadu into a neighbour and come straight back
+  # through another of its ties (each neighbour is one bus, so this bypasses
+  # Tamil Nadu's own grid); blocked: each neighbour sends into Tamil Nadu at
+  # most its net scheduled supply plus the exchange purchases delivered to it.
+  pass_through: allowed
 
 ists_re_plants:
   # The interstate-connected wind and solar plants at Tuticorin, Karur and

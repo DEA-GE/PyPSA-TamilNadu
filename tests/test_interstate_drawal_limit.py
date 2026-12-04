@@ -82,3 +82,64 @@ def test_settings_are_validated():
         drawal.validate_section({"limit": "ttc"})
     with pytest.raises(drawal.DrawalLimitError, match="drawal_limit"):
         drawal.validate_section({"drawal_limit": "rm"})
+    assert drawal.validate_section({})["pass_through"] == "allowed"
+    assert drawal.validate_section({"pass_through": "Blocked"})["pass_through"] == "blocked"
+    with pytest.raises(drawal.DrawalLimitError, match="pass_through"):
+        drawal.validate_section({"pass_through": "limited"})
+
+
+def two_area_network(internal_mw: float, scheduled_supply: float = 0.0, market: bool = False) -> pypsa.Network:
+    """Areas A (cheap plant) and B (demand, dear plant) joined by an internal link, and
+    one neighbour N tied to both; optionally an exchange bus feeding N."""
+    n = pypsa.Network()
+    n.set_snapshots(SNAPSHOTS)
+    n.add("Carrier", ["AC", "coal"])
+    for bus, kind in (("A", "TN balancing area"), ("B", "TN balancing area"), ("N", "neighbouring state")):
+        n.add("Bus", bus, kind=kind, carrier="AC")
+    n.add("Link", "A–B", bus0="A", bus1="B", p_nom=internal_mw, p_min_pu=-1.0, carrier="AC")
+    for area in ("A", "B"):
+        n.add("Link", f"{area}–N (AC tie) →", bus0=area, bus1="N", p_nom=5000.0, efficiency=0.97, carrier="AC")
+        n.add("Link", f"{area}–N (AC tie) ←", bus0="N", bus1=area, p_nom=5000.0, efficiency=0.97, carrier="AC")
+    if scheduled_supply:
+        n.add("Load", "interstate_import_n", bus="N", p_set=-scheduled_supply)
+    if market:
+        n.add("Bus", "IEX", kind="power exchange", carrier="AC")
+        n.add("Generator", "exchange_import_1", bus="IEX", p_nom=5000.0, marginal_cost=50.0, carrier="coal")
+        n.add("Link", "IEX buy via N", bus0="IEX", bus1="N", p_nom=5000.0, carrier="AC")
+    n.add("Generator", "cheap", bus="A", p_nom=3000.0, marginal_cost=100.0, carrier="coal")
+    n.add("Generator", "dear", bus="B", p_nom=3000.0, marginal_cost=5000.0, carrier="coal")
+    n.add("Load", "B load", bus="B", p_set=1000.0)
+    return n
+
+
+def solve(n: pypsa.Network, pass_through: str) -> float:
+    drawal.apply_drawal_limit(n, {"drawal_limit": "none", "pass_through": pass_through})
+    status, _ = n.optimize(solver_name="highs", extra_functionality=drawal.add_drawal_limit)
+    assert status == "ok"
+    return float(n.objective)
+
+
+def test_blocked_neighbour_no_longer_bypasses_the_internal_link():
+    free = two_area_network(internal_mw=100.0)
+    solve(free, "allowed")
+    # The cheap plant reaches B through the neighbour: about 900 MW pass through N.
+    assert drawal.pass_through_mw(free)["N"].min() > 800.0
+    blocked = two_area_network(internal_mw=100.0)
+    solve(blocked, "blocked")
+    assert drawal.tag(blocked) == "no-pass-through"
+    assert drawal.pass_through_mw(blocked)["N"].max() == pytest.approx(0.0, abs=1e-6)
+    # Without a schedule the neighbour carries nothing, so B's own plant covers what the link cannot.
+    assert blocked.generators_t.p["dear"].to_numpy() == pytest.approx([900.0] * len(SNAPSHOTS))
+
+
+def test_blocked_neighbour_still_delivers_its_schedule_and_purchases():
+    # With a strong internal link nothing needs to pass through N: both settings give the same cost.
+    costs = {}
+    for setting in ("allowed", "blocked"):
+        n = two_area_network(internal_mw=5000.0, scheduled_supply=300.0, market=True)
+        costs[setting] = solve(n, setting)
+        into_tn = n.links_t.p0[["A–N (AC tie) ←", "B–N (AC tie) ←"]].sum(axis=1)
+        bought = n.links_t.p0["IEX buy via N"]
+        assert (into_tn <= 300.0 + bought + 1e-6).all()
+        assert bought.min() > 600.0  # the 50 INR/MWh exchange supplies B
+    assert costs["blocked"] == pytest.approx(costs["allowed"])

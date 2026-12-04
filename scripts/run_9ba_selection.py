@@ -73,7 +73,12 @@ from two_level_grid import apply_two_level_grid
 from grid_outages import apply_grid_outages, write_outputs as write_grid_outage_outputs
 from hydro_outages import apply_hydro_outages, write_outputs as write_hydro_outage_outputs
 from ists_re_plants import apply_ists_re_plants
-from interstate_drawal_limit import add_drawal_limit, apply_drawal_limit, tag as drawal_limit_tag
+from interstate_drawal_limit import (
+    PASS_THROUGH_KEY,
+    add_drawal_limit,
+    apply_drawal_limit,
+    tag as drawal_limit_tag,
+)
 from results_analysis.loaders import load_observed_capacity
 from results_analysis.metrics import capacity_comparison
 from run_profiling import (
@@ -1848,6 +1853,11 @@ def _run_selection(
             f"{drawal_report.limit_mw.min():,.0f}-{drawal_report.limit_mw.max():,.0f} MW; "
             f"fixed interstate schedule leaves at least {drawal_report.headroom_mw.min():,.0f} MW "
             "for the interstate-connected stations"
+        )
+    if (base_network.meta or {}).get(PASS_THROUGH_KEY) == "blocked":
+        report(
+            "Neighbour pass-through blocked: each neighbour sends into Tamil Nadu at most its net "
+            "scheduled supply plus the exchange purchases delivered to it."
         )
     # Lets resumable modes reject checkpoints solved with a different network.
     # The energy-target policy is not visible in the network data when targets
