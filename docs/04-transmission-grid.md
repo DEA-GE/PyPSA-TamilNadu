@@ -179,6 +179,33 @@ of hours at each area's N-1 limit. For the full-year unit-commitment run of
   reaches it: each area pools several substations, so one substation's
   overload is spread over the area.
 
+**The Madurai–Trichy 230 kV corridor against SRLDC's record.** The same
+quarterly reports list the "heavily loaded" 230 kV lines of each area, with a
+monthly loading-duration plot and the share of time above the line's N-1
+limit. Of the corridor's five circuits, only Karaikudi (PG)–Pudukkottai
+(270 MW, `L0301`) is listed, in the first three quarters, under the peak
+demand scenario. Alagarkovil–Mandipatti, Karaikudi (TN)–Karambayam D/C and
+Pugalur (TN)–Renganathapuram never appear. The model's corridor (all five
+circuits, 917 MW) in the annual LP of 3 December 2026
+(`annual_gas_cap_annual`; the rolling full-UC run is within a few points):
+
+| % of time | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec | Jan | Feb | Mar |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Karaikudi–Pudukkottai above its 210 MW N-1 limit (SRLDC) | 0 | 1 | 3 | 4 | 3 | 1 | 1 | 0 | 0 | – | – | – |
+| Corridor at its limit, all hours (model) | 26 | 36 | 52 | 70 | 40 | 33 | 20 | 13 | 23 | 26 | 31 | 26 |
+| Corridor at its limit, 10–14 h (model) | 93 | 94 | 97 | 100 | 99 | 97 | 70 | 53 | 88 | 90 | 98 | 79 |
+
+A dash means the line is not listed that quarter. The real line's monthly
+median loading is about 80–160 MW (40–75% of its N-1 limit), in the same
+direction as the model's flow (Madurai to Trichy). So the corridor is a real
+stress point, but the model holds it at its limit far more often, above all
+in the solar hours. In the model, all of the south's solar and wind sits at
+the 230 kV area buses (Madurai 4.0 GW solar and 1.2 GW wind; Tirunelveli
+6.1 GW solar and 6.5 GW wind), and in the linear power flow the 230 kV
+corridor takes a share of the Madurai-to-Trichy flow out of proportion to
+its capacity: at 12:00 on 8 July it carried 909 MW, at its limit, while the
+parallel 400 kV line carried 2,232 of 7,085 MW.
+
 `grid.transformer_n_minus_1_exempt` (default empty) lists substations whose
 units all count, for substations operated beyond N-1. `[NNTPP, NLC STG2]`
 raises Villupuram's limit from 750 to 1,500 MVA. The record shows the real

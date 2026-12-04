@@ -46,3 +46,24 @@ Kadalangudi, NLC TS-II–Karaikal), Coimbatore, Tuticorin/Madurai and Hosur.
 They also list newly commissioned lines, transformers and units, the same as
 the Annual Compendium already used for the ICT inventory, and grid
 disturbances.
+
+### Tuticorin and Madurai area 230 kV lines (read from the plots, not parsed)
+
+Section 6, "Tamil Nadu 230kV System in Tuticorin and Madurai area", peak
+demand scenario, lists these heavily loaded lines. Each has a monthly
+loading-duration plot with its N-1 limit and the share of time above it;
+the values below were read off the plots.
+
+| Line | Quarters listed | Above N-1 limit (% of time) |
+|---|---|---|
+| 230 kV Karaikudi–Pudukottai S/C (N-1 limit 210 MW) | Q1–Q3 | Apr 0, May 1, Jun 3, Jul 4, Aug 3, Sep 1, Oct 1, Nov 0, Dec 0 |
+| 230 kV Pugulur–Kurukathy S/C (210 MW) | Q1–Q4 | Apr 5, May 2, Jun 1, Jul 0, Aug 1, Sep 1, Oct 3, Nov 1, Dec 13, Jan 18, Feb 33, Mar 34 |
+| 220 kV KKNPP–TTPS S/C (210 MW) | Q1–Q4 | Jan 3, Feb 13, Mar 29 (earlier quarters not read) |
+| 230 kV Pugulur_PG–Pugulur_TN D/C, Alundur–Trichy_TN D/C, Madurai_TN–Samayanallur S/C, Karaikudi_PG–Karaikudi_TN D/C | Q1–Q4 | plots not read |
+| 230 kV Udayathoor–Tirunelveli S/C | Q1, Q2, Q4 | plots not read |
+| 230 kV Pugulur–Puthansanthai S/C | Q1, Q2 | plots not read |
+| 230 kV Pugulur–Valayapatty S/C, Valayapatty–Alandur S/C | Q3, Q4 (Valayapatty–Alandur), Q2 and Q4 (Pugulur–Valayapatty) | plots not read |
+
+Karaikudi–Pudukottai is one of the five circuits of the model's
+Madurai–Trichy 230 kV corridor; the comparison with the model is in
+docs/04-transmission-grid.md.
