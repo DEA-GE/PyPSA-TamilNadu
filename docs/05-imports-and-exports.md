@@ -85,11 +85,17 @@ The workbook's 24 directional interstate links form 12 ties:
 
   | | `allowed` | `blocked` |
   |---|---|---|
-  | Power through neighbours, including the exchange relay (GWh) | 574 | 813 |
+  | Power through neighbours and the exchange (GWh) | 574 | 813 |
   | Net exchange purchase, 10–14 h (MW; observed −1,341) | −3 | +277 |
   | Median price 10–14 h, 7–13 July: Madurai / Trichy (INR/MWh) | 1,618 / 2,389 | 0 / 6,034 |
   | Wind and solar curtailed (GWh) | 0.6 | 169 |
   | Unserved energy, almost all at Villupuram (GWh) | 0 | 13 |
+
+  The blocked run still moves power through neighbours and the exchange,
+  but only as the block allows: 532 GWh by buying and selling in the same
+  hour within the trade limits (in the pattern the shares fix) and 282 GWh
+  through neighbours up to their exchange trades. Neither can carry the
+  south's power north freely any more.
 
   The Madurai–Trichy 230 kV corridor (917 MW) is at its limit in 86–100% of
   midday hours in four of the five weeks even with the bypass, while the
