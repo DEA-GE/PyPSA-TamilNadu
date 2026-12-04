@@ -305,7 +305,12 @@ of the model, taken against the exchange price:
   import at the gateway would appear to save it.
 - **Volume.** `limit: headroom` (the default) leaves the volume to the steps
   and to the interstate capacity left by the fixed flows; `observed` caps
-  each hour's imports and exports at the observed exchange trades.
+  each hour's imports and exports at the observed exchange trades;
+  `weekly_max` caps each hour's imports and exports at the largest hourly
+  import and export observed in the same week (Monday to Sunday). Under
+  `weekly_max` the exchange price decides in which hours of the week Tamil
+  Nadu trades, up to the volumes it traded in its busiest hour that week;
+  the traded energy is not capped.
 
 Trading needs the metered interchange basis, because the transaction-only
 schedule does not contain the exchange trades. The import limit applies to

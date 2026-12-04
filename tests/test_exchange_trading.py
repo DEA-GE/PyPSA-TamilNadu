@@ -115,6 +115,41 @@ def test_observed_limit_caps_trades_at_observed_volumes(tmp_path):
     assert exports.tolist() == pytest.approx([0.0, -200.0, 0.0], abs=1e-6)
 
 
+def test_weekly_max_takes_each_weeks_largest_hourly_trade_from_the_whole_file(tmp_path):
+    # Saturday 5 April to Tuesday 8 April 2025: the week changes at Monday 00:00.
+    hours = pd.date_range("2025-04-05 00:00", "2025-04-08 23:00", freq="h")
+    trades = pd.DataFrame({"snapshot": hours, "exchange_import_mw": 100.0, "exchange_export_mw": 50.0})
+    trades.loc[hours == "2025-04-05 03:00", "exchange_import_mw"] = 900.0
+    trades.loc[hours == "2025-04-08 12:00", "exchange_import_mw"] = 500.0
+    trades.loc[hours == "2025-04-06 20:00", "exchange_export_mw"] = 700.0
+    trades.loc[hours == "2025-04-07 01:00", "exchange_export_mw"] = 300.0
+    trades.to_csv(tmp_path / "trades.csv", index=False)
+    # Two Sunday hours and two Monday hours, none of them the weekly peak.
+    snapshots = pd.date_range("2025-04-06 22:00", periods=4, freq="h")
+
+    caps = et.weekly_maximum(tmp_path / "trades.csv", snapshots)
+
+    assert caps.exchange_import_mw.tolist() == [900.0, 900.0, 500.0, 500.0]
+    assert caps.exchange_export_mw.tolist() == [700.0, 700.0, 300.0, 300.0]
+
+
+def test_weekly_max_limit_lets_the_price_choose_the_hours(tmp_path):
+    n = toy_network()
+    # Observed: 300 MW bought in hour 1 and 200 MW sold in hour 2, all in one week.
+    settings = write_inputs(tmp_path, [1000, 9000, 1000], [300, 0, 0], [0, 200, 0])
+    settings["limit"] = "weekly_max"
+    result = et.apply_exchange_trading(n, settings)
+
+    n.optimize(solver_name="highs")
+
+    imports = n.generators_t.p.filter(like="exchange_import").sum(axis=1)
+    exports = n.generators_t.p.filter(like="exchange_export").sum(axis=1)
+    # The cheap third hour can now buy as much as the week's busiest hour.
+    assert imports.tolist() == pytest.approx([300.0, 0.0, 300.0], abs=1e-6)
+    assert exports.tolist() == pytest.approx([0.0, -200.0, 0.0], abs=1e-6)
+    assert any("weekly maximum" in note for note in result.notes)
+
+
 def test_disabled_section_changes_nothing(tmp_path):
     n = toy_network()
     settings = write_inputs(tmp_path, [1000] * 3, [0] * 3, [0] * 3)

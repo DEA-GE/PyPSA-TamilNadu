@@ -352,7 +352,9 @@ exchange_trading:
   enabled: false
   # headroom: volume limited by the merit-order steps and by the interstate
   # link capacity left by the fixed flows; observed: each hour's imports and
-  # exports capped at the observed exchange imports and exports.
+  # exports capped at the observed exchange imports and exports; weekly_max:
+  # each hour's imports and exports capped at the largest hourly import and
+  # export observed in its week (Monday to Sunday).
   limit: headroom
   # Hourly exchange price (timestamp, price_inr_per_mwh): IEX day-ahead price
   # of Tamil Nadu's bid area.

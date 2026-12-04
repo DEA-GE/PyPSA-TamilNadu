@@ -30,10 +30,13 @@ price, while the contracted part (long-term, GNA, T-GNA, REMC) stays fixed:
   further steps with non-decreasing adders form a convex merit-order curve,
   so the problem stays a linear programme.
 
-Two trade limits are available (``limit``): ``headroom`` leaves the volume to
-the steps and to the interconnector capacity not used by the fixed flows;
+Three trade limits are available (``limit``): ``headroom`` leaves the volume
+to the steps and to the interconnector capacity not used by the fixed flows;
 ``observed`` caps each hour's imports and exports at the observed exchange
-imports and exports, filled step by step.
+imports and exports, filled step by step; ``weekly_max`` caps each hour's
+imports and exports at the largest hourly import and export observed in its
+calendar week (Monday to Sunday), so the exchange price decides in which hours
+of the week the state trades, up to volumes it actually traded that week.
 
 The network must use the metered interchange basis (the default build): the
 transaction-only basis does not contain the exchange trades.
@@ -55,7 +58,8 @@ REVERSAL_PREFIX = "interstate_exchange_observed_trades_"
 IMPORT_CARRIER = "exchange_import"
 EXPORT_CARRIER = "exchange_export"
 LINK_CARRIER = "exchange_access"
-LIMIT_CHOICES = ("headroom", "observed")
+LIMIT_CHOICES = ("headroom", "observed", "weekly_max")
+TRADE_COLUMNS = {"import": "exchange_import_mw", "export": "exchange_export_mw"}
 SECTION_KEYS = {
     "enabled", "limit", "price", "trades", "gateway_shares", "access_charge_inr_per_mwh",
     "import_steps", "export_steps",
@@ -146,6 +150,27 @@ def read_trades(path: str | Path, snapshots: pd.DatetimeIndex) -> pd.DataFrame:
     if trades.isna().any().any():
         raise ExchangeTradingError(f"{path}: no trades for {int(trades.isna().any(axis=1).sum())} snapshot(s)")
     return trades.astype(float)
+
+
+def weekly_maximum(path: str | Path, snapshots: pd.DatetimeIndex) -> pd.DataFrame:
+    """Largest observed hourly exchange import and export (MW) of each snapshot's week.
+
+    Weeks run Monday to Sunday and their maxima come from the whole trades
+    file, so a solve covering part of a week (a warm-up or look-ahead day, a
+    rolling window) gets the same limit as a full-year solve.
+    """
+    frame = pd.read_csv(_resolve(path), parse_dates=["snapshot"], index_col="snapshot")
+    columns = list(TRADE_COLUMNS.values())
+    missing = set(columns) - set(frame.columns)
+    if missing:
+        raise ExchangeTradingError(f"{path}: missing columns {sorted(missing)}")
+    maximum = frame[columns].groupby(frame.index.to_period("W-SUN")).max()
+    snapshots = pd.DatetimeIndex(snapshots)
+    caps = maximum.reindex(snapshots.to_period("W-SUN"))
+    caps.index = snapshots
+    if caps.isna().any().any():
+        raise ExchangeTradingError(f"{path}: no trades in the week of {int(caps.isna().any(axis=1).sum())} snapshot(s)")
+    return caps.astype(float)
 
 
 def read_gateway_shares(path: str | Path, gateways: list[str]) -> pd.DataFrame:
@@ -242,16 +267,21 @@ def apply_exchange_trading(
         network.add("Load", f"{REVERSAL_PREFIX}{bus.lower().replace(' ', '_')}", bus=bus,
                     carrier="electricity", p_set=reversal)
 
-    observed = settings["limit"] == "observed"
+    limit = settings["limit"]
+    caps = None
+    if limit == "observed":
+        caps = trades[list(TRADE_COLUMNS.values())]
+    elif limit == "weekly_max":
+        caps = weekly_maximum(settings["trades"], snapshots)
     rows = []
-    for direction, steps, carrier, cap in (
-        ("import", settings["import_steps"], IMPORT_CARRIER, trades["exchange_import_mw"]),
-        ("export", settings["export_steps"], EXPORT_CARRIER, trades["exchange_export_mw"]),
+    for direction, steps, carrier in (
+        ("import", settings["import_steps"], IMPORT_CARRIER),
+        ("export", settings["export_steps"], EXPORT_CARRIER),
     ):
         sizes = [size for size, _ in steps]
         availability = None
-        if observed:
-            availability, sizes = step_availability(cap, sizes)
+        if caps is not None:
+            availability, sizes = step_availability(caps[TRADE_COLUMNS[direction]], sizes)
         sign = 1.0 if direction == "import" else -1.0
         for k, ((_, adder), size) in enumerate(zip(steps, sizes)):
             name = f"{carrier}_{k + 1}"
@@ -266,8 +296,14 @@ def apply_exchange_trading(
         "import_share": shares["import"].to_numpy(), "export_share": shares["export"].to_numpy(),
     })
     notes = [
-        f"{settings['limit']} limit, access charge {charge:,.2f} INR/MWh on trades;",
+        f"{limit} limit, access charge {charge:,.2f} INR/MWh on trades;",
         f"observed exchange trades taken out of the fixed schedule: {trades.exchange_import_mw.sum() / 1e6:.2f} TWh "
         f"imports, {trades.exchange_export_mw.sum() / 1e6:.2f} TWh exports over the network's snapshots.",
     ]
+    if limit == "weekly_max":
+        notes.append(
+            f"weekly maximum limit: imports up to {caps.exchange_import_mw.mean():,.0f} MW and exports up to "
+            f"{caps.exchange_export_mw.mean():,.0f} MW on average (observed hourly means "
+            f"{trades.exchange_import_mw.mean():,.0f} and {trades.exchange_export_mw.mean():,.0f} MW)."
+        )
     return ExchangeTradingResult(gateways=gateway_table, steps=pd.DataFrame(rows), notes=notes)
