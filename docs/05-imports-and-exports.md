@@ -78,6 +78,27 @@ The workbook's 24 directional interstate links form 12 ties:
   neighbours only if the model buys and sells in the same hour, within the
   trade limits and in the pattern the shares fix. The default, `allowed`,
   keeps the earlier behaviour.
+
+  A 5-week full unit-commitment test (the weeks and settings of the
+  trade-limit test below, `limit: observed`) showed that the bypass was
+  relieving the 230 kV level of the two-level grid:
+
+  | | `allowed` | `blocked` |
+  |---|---|---|
+  | Power through neighbours, including the exchange relay (GWh) | 574 | 813 |
+  | Net exchange purchase, 10–14 h (MW; observed −1,341) | −3 | +277 |
+  | Median price 10–14 h, 7–13 July: Madurai / Trichy (INR/MWh) | 1,618 / 2,389 | 0 / 6,034 |
+  | Wind and solar curtailed (GWh) | 0.6 | 169 |
+  | Unserved energy, almost all at Villupuram (GWh) | 0 | 13 |
+
+  The Madurai–Trichy 230 kV corridor (917 MW) is at its limit in 86–100% of
+  midday hours in four of the five weeks even with the bypass, while the
+  parallel 400 kV line has room (2,232 of 7,085 MW at 12:00 on 8 July): in the
+  linear power flow the 230 kV path takes its share by impedance. With the
+  block, the south's midday solar and wind is curtailed at Madurai, Trichy's
+  230 kV area runs short, and Villupuram loses the Puducherry path around its
+  transformers. Tamil Nadu buys more at midday, not less, so the default
+  stays `allowed` until the 230 kV representation is reviewed.
 - **Puducherry** has its two ties but no scheduled exchange. With
   pass-through allowed they can still carry power between Villupuram and
   Chennai South, and between Villupuram's 400 kV and 230 kV buses; with
