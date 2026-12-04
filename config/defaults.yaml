@@ -208,7 +208,10 @@ interstate:
   # allowed: power may leave Tamil Nadu into a neighbour and come straight back
   # through another of its ties (each neighbour is one bus, so this bypasses
   # Tamil Nadu's own grid); blocked: each neighbour sends into Tamil Nadu at
-  # most its net scheduled supply plus the exchange purchases delivered to it.
+  # most its net scheduled supply plus the exchange purchases delivered to it,
+  # and with exchange trading the purchases and sales are split over the
+  # neighbours in the fixed gateway shares, so the exchange cannot carry power
+  # from one neighbour to another either.
   pass_through: allowed
 
 ists_re_plants:

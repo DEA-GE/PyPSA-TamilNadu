@@ -132,6 +132,52 @@ def test_blocked_neighbour_no_longer_bypasses_the_internal_link():
     assert blocked.generators_t.p["dear"].to_numpy() == pytest.approx([900.0] * len(SNAPSHOTS))
 
 
+def test_blocked_exchange_cannot_carry_power_between_neighbours(tmp_path):
+    import exchange_trading as et
+
+    def network() -> pypsa.Network:
+        n = pypsa.Network()
+        n.set_snapshots(SNAPSHOTS)
+        n.add("Carrier", ["AC", "coal", "electricity"])
+        for bus, kind in (("A", "TN balancing area"), ("B", "TN balancing area"),
+                          ("N1", "neighbouring state"), ("N2", "neighbouring state")):
+            n.add("Bus", bus, kind=kind, carrier="AC")
+        n.add("Link", "A–B", bus0="A", bus1="B", p_nom=100.0, p_min_pu=-1.0, carrier="AC")
+        for area, neighbour in (("A", "N1"), ("B", "N2")):
+            n.add("Link", f"{area}–{neighbour} (AC tie) →", bus0=area, bus1=neighbour, p_nom=5000.0, efficiency=0.97, carrier="AC")
+            n.add("Link", f"{area}–{neighbour} (AC tie) ←", bus0=neighbour, bus1=area, p_nom=5000.0, efficiency=0.97, carrier="AC")
+            n.add("Load", f"interstate_metered_correction_import_{neighbour.lower()}", bus=neighbour,
+                  carrier="electricity", p_set=0.0)
+        n.add("Generator", "cheap", bus="A", p_nom=3000.0, marginal_cost=100.0, carrier="coal")
+        n.add("Generator", "dear", bus="B", p_nom=3000.0, marginal_cost=5000.0, carrier="coal")
+        n.add("Load", "B load", bus="B", p_set=1000.0)
+        return n
+
+    pd.DataFrame({"timestamp": SNAPSHOTS, "price_inr_per_mwh": 3000.0}).to_csv(tmp_path / "price.csv", index=False)
+    pd.DataFrame({"snapshot": SNAPSHOTS, "exchange_import_mw": 0.0, "exchange_export_mw": 0.0,
+                  "exchange_net_import_mw": 0.0}).to_csv(tmp_path / "trades.csv", index=False)
+    pd.DataFrame({"direction": ["import", "import", "export", "export"], "gateway": ["N1", "N2", "N1", "N2"],
+                  "allocation_share": [0.5, 0.5, 0.5, 0.5]}).to_csv(tmp_path / "shares.csv", index=False)
+    trading = et.validate_section({
+        "enabled": True, "limit": "observed", "price": str(tmp_path / "price.csv"),
+        "trades": str(tmp_path / "trades.csv"), "gateway_shares": str(tmp_path / "shares.csv"),
+        "access_charge_inr_per_mwh": 241.81, "import_steps": [[30000, 0]], "export_steps": [[30000, 0]],
+    })
+    relayed = {}
+    for setting in ("allowed", "blocked"):
+        n = network()
+        et.apply_exchange_trading(n, trading)
+        solve(n, setting)
+        flows = n.links_t.p0
+        relayed[setting] = pd.concat([flows.filter(like="IEX sell via").sum(axis=1),
+                                      flows.filter(like="IEX buy via").sum(axis=1)], axis=1).min(axis=1)
+        if setting == "blocked":
+            assert n.generators_t.p["dear"].to_numpy() == pytest.approx([900.0] * len(SNAPSHOTS))
+    # With free market links the cheap plant reaches B by selling at N1 and buying at N2, with no trade at all.
+    assert relayed["allowed"].min() > 800.0
+    assert relayed["blocked"].max() == pytest.approx(0.0, abs=1e-6)
+
+
 def test_blocked_neighbour_still_delivers_its_schedule_and_purchases():
     # With a strong internal link nothing needs to pass through N: both settings give the same cost.
     costs = {}

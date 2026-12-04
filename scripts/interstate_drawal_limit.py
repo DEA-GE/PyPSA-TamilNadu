@@ -49,6 +49,14 @@ schedule and the exchange purchases routed through it. A solution without
 pass-through always satisfies this; with it, power can still pass through a
 neighbour only up to the exchange trades at that neighbour. A neighbour
 without a schedule (Puducherry) then carries no flow.
+
+With exchange trading on, the market bus links all neighbours, so selling at
+one neighbour and buying at another would carry power between them. With the
+block, purchases and sales are split over the neighbours in the exchange's
+fixed gateway shares (the shares that take the observed trades out of the
+fixed schedule). Power can then move between neighbours only when the model
+buys and sells in the same hour, within the trade limits, and only in the
+pattern the shares fix.
 """
 
 from __future__ import annotations
@@ -69,6 +77,7 @@ LIMITS = ("ttc", "atc", "none")
 PASS_THROUGH = ("allowed", "blocked")
 PASS_THROUGH_KEY = "interstate_pass_through"
 PASS_THROUGH_CONSTRAINT = "neighbour_pass_through"
+GATEWAY_SPLIT_KEY = "exchange_gateway_split"  # written by scripts/exchange_trading.py
 SECTION_KEYS = {"drawal_limit", "transfer_capability", "metered_interchange", "pass_through"}
 DEFAULTS = {
     "pass_through": "allowed",
@@ -278,6 +287,21 @@ def add_pass_through_block(network: pypsa.Network, snapshots: pd.DatetimeIndex) 
             outflow.sel(snapshot=snapshots)
             <= xr.DataArray(supply.to_numpy(), dims=["snapshot"], coords={"snapshot": snapshots}),
             name=f"{PASS_THROUGH_CONSTRAINT}_{bus.lower().replace(' ', '_')}",
+        )
+    # The exchange is one more external node: with free market links it could
+    # take power from one neighbour and hand it to another (sell at one,
+    # buy at the other). Purchases and sales are therefore split over the
+    # neighbours in the exchange's fixed gateway shares.
+    split = (network.meta or {}).get(GATEWAY_SPLIT_KEY) or {}
+    for direction, shares in split.items():
+        names = [name for name in shares if name in links.index]
+        if not names:
+            continue
+        total = link_p.sel({link_dim: names}).sum(link_dim)
+        share = xr.DataArray([float(shares[name]) for name in names], dims=[link_dim], coords={link_dim: names})
+        model.add_constraints(
+            (link_p.sel({link_dim: names}) - share * total).sel(snapshot=snapshots) == 0,
+            name=f"exchange_{direction}_gateway_split",
         )
 
 

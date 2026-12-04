@@ -58,6 +58,7 @@ REVERSAL_PREFIX = "interstate_exchange_observed_trades_"
 IMPORT_CARRIER = "exchange_import"
 EXPORT_CARRIER = "exchange_export"
 LINK_CARRIER = "exchange_access"
+GATEWAY_SPLIT_KEY = "exchange_gateway_split"
 LIMIT_CHOICES = ("headroom", "observed", "weekly_max")
 TRADE_COLUMNS = {"import": "exchange_import_mw", "export": "exchange_export_mw"}
 SECTION_KEYS = {
@@ -267,6 +268,13 @@ def apply_exchange_trading(
         network.add("Load", f"{REVERSAL_PREFIX}{bus.lower().replace(' ', '_')}", bus=bus,
                     carrier="electricity", p_set=reversal)
 
+    # The gateway shares of the market links, for a solve that keeps the
+    # exchange from carrying power between neighbours
+    # (interstate.pass_through: blocked, scripts/interstate_drawal_limit.py).
+    network.meta = {**(network.meta or {}), GATEWAY_SPLIT_KEY: {
+        "buy": {f"{MARKET_BUS} buy via {bus}": float(shares.at[bus, "import"]) for bus in gateways},
+        "sell": {f"{MARKET_BUS} sell via {bus}": float(shares.at[bus, "export"]) for bus in gateways},
+    }}
     limit = settings["limit"]
     caps = None
     if limit == "observed":

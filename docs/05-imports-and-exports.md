@@ -68,8 +68,16 @@ The workbook's 24 directional interstate links form 12 ties:
   negative) plus the exchange purchases delivered to it
   (`scripts/interstate_drawal_limit.py`). A solution without pass-through
   always meets the cap; with it, power can pass through a neighbour only up
-  to the exchange trades at that neighbour. The default, `allowed`, keeps
-  the earlier behaviour.
+  to the exchange trades at that neighbour. With exchange trading on, the
+  market bus links all neighbours, and with only the cap the model moved the
+  bypass there: it sold at the Kerala border and bought at the Andhra
+  Pradesh and Karnataka borders in the same hour (about 1.6 GW at midday in
+  the 5-week test), paying the access charge twice. So the block also splits
+  purchases and sales over the neighbours in the fixed gateway shares that
+  take the observed trades out of the schedule; power can then move between
+  neighbours only if the model buys and sells in the same hour, within the
+  trade limits and in the pattern the shares fix. The default, `allowed`,
+  keeps the earlier behaviour.
 - **Puducherry** has its two ties but no scheduled exchange. With
   pass-through allowed they can still carry power between Villupuram and
   Chennai South, and between Villupuram's 400 kV and 230 kV buses; with
