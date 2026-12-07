@@ -210,7 +210,7 @@ def schedule_maintenance(network: pypsa.Network, elements: pd.DataFrame, norms: 
     return pd.DataFrame(rows)
 
 
-def _secure(mva: pd.DataFrame, substations: pd.Series, mode: str, exempt=()) -> pd.Series:
+def _secure(mva: pd.DataFrame, substations: pd.Series, mode: str, exempt=(), relief_mva=None) -> pd.Series:
     """N-1 secure MVA of an area's in-service units (columns = units) per hour.
 
     Substations in ``exempt`` (``grid.transformer_n_minus_1_exempt``) keep all their units.
@@ -223,7 +223,9 @@ def _secure(mva: pd.DataFrame, substations: pd.Series, mode: str, exempt=()) -> 
     secure = pd.Series(0.0, index=mva.index)
     for substation, members in substations.groupby(substations).groups.items():
         own = mva[list(members)]
-        secure += own.sum(axis=1) if substation in exempt else own.sum(axis=1) - own.max(axis=1)
+        largest = own.max(axis=1)
+        dropped = (largest - largest.clip(upper=(relief_mva or {}).get(substation, 0.0)))
+        secure += own.sum(axis=1) if substation in exempt else own.sum(axis=1) - dropped
     return secure
 
 
@@ -274,6 +276,8 @@ def apply_grid_outages(
     # Transformers: N-1 secure capacity of the units in service.
     mode = _n_minus_1_mode(grid["transformer_n_minus_1"])
     exempt = set(grid.get("transformer_n_minus_1_exempt") or [])
+    power_factor = float(grid.get("transformer_power_factor", GRID_SETTINGS["transformer_power_factor"]))
+    relief = {bus: mw / power_factor for bus, mw in (grid.get("transformer_sps_relief_mw") or {}).items()}
     icts = elements[elements.kind.eq("ict")]
     for name, members in icts.groupby("name"):
         keys = members.key.tolist()
@@ -284,8 +288,8 @@ def apply_grid_outages(
                            index=network.snapshots)
         substations = members.set_index("key").bus
         nominal = float(_secure(pd.DataFrame([rating[keys].to_numpy()], columns=keys), substations, mode,
-                                exempt).iloc[0])
-        secure = _secure(mva, substations, mode, exempt)
+                                exempt, relief).iloc[0])
+        secure = _secure(mva, substations, mode, exempt, relief)
         factor = (secure / nominal).clip(lower=0.0, upper=1.0)
         _derate(network, "Line", name, factor)
         summary.append({"component": "Line", "name": name, "elements": int(sum(key in out for key in keys)),

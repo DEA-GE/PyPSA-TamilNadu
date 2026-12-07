@@ -201,3 +201,22 @@ def test_left_out_pooling_transformers_are_not_mapped_to_the_area(monkeypatch, t
     assert not elements.bus.eq("P1").any()
     limit = n.get_switchable_as_dense("Line", "s_max_pu")["A" + go.ICT_SUFFIX]
     assert limit.eq(0.5).all()
+
+
+def test_sps_relief_keeps_its_share_when_a_unit_is_out(monkeypatch, tmp_path):
+    n, circuits, units = _network()
+    # S1: 315 + 315 + 500 MVA. N-1 with 95 MW relief (100 MVA at pf 0.95): 630 + 100 = 730.
+    # With the 500 MVA unit out: 315 + 100 = 415.
+    record = _record(a={"kind": "ict", "category": "forced", "bus": "S1", "ict_id": 3, "ict_kv": "400/230",
+                        "start": pd.Timestamp("2025-04-02 00:00"), "end": pd.Timestamp("2025-04-02 02:00")})
+    path = tmp_path / "record.csv"
+    record.to_csv(path, index=False)
+    units_path = tmp_path / "units.csv"
+    units.to_csv(units_path, index=False)
+    monkeypatch.setattr("two_level_grid.read_circuits", lambda path: circuits)
+    go.apply_grid_outages(n, {"enabled": True, "grid": "actual", "grid_record": str(path),
+                              "planned": "actual", "forced": "actual"},
+                          {"transformers": str(units_path), "transformer_n_minus_1": "substation",
+                           "transformer_power_factor": 0.95, "transformer_sps_relief_mw": {"S1": 95.0}})
+    limit = n.get_switchable_as_dense("Line", "s_max_pu")["A" + go.ICT_SUFFIX]
+    assert limit["2025-04-02 01:00"] == pytest.approx(0.5 * 415.0 / 730.0)

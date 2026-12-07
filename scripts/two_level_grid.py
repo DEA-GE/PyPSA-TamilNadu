@@ -82,7 +82,8 @@ DEDICATED_KEY = "two_level_dedicated_transformers"
 SECTION_KEYS = {
     "two_level", "circuits", "transformers", "plant_levels",
     "transformer_reactance_pu", "transformer_power_factor", "transformer_n_minus_1",
-    "transformer_n_minus_1_exempt", "reactances", "equivalent", "equivalent_key", "puducherry",
+    "transformer_n_minus_1_exempt", "transformer_sps_relief_mw", "reactances", "equivalent", "equivalent_key",
+    "puducherry",
     "line_length_factor",
 }
 DEFAULTS = {
@@ -94,6 +95,7 @@ DEFAULTS = {
     "transformer_power_factor": 0.95,
     "transformer_n_minus_1": "substation",
     "transformer_n_minus_1_exempt": [],
+    "transformer_sps_relief_mw": {},
     "reactances": "circuits",
     "equivalent": "data/model_inputs/tn_grid_equivalent_FY2025_26.csv",
     "equivalent_key": "mixed",
@@ -131,6 +133,12 @@ def validate_section(section: Mapping[str, Any]) -> None:
         raise TwoLevelGridError("grid.transformer_n_minus_1_exempt must be a list of substation names")
     if exempt and mode != "substation":
         raise TwoLevelGridError("grid.transformer_n_minus_1_exempt needs transformer_n_minus_1: substation")
+    relief = section.get("transformer_sps_relief_mw", {}) or {}
+    if not isinstance(relief, Mapping) or not all(
+            isinstance(k, str) and isinstance(v, (int, float)) and v >= 0 for k, v in relief.items()):
+        raise TwoLevelGridError("grid.transformer_sps_relief_mw must map substation names to MW >= 0")
+    if relief and mode != "substation":
+        raise TwoLevelGridError("grid.transformer_sps_relief_mw needs transformer_n_minus_1: substation")
     for key in ("transformer_reactance_pu", "transformer_power_factor"):
         value = section.get(key, DEFAULTS[key])
         if not isinstance(value, (int, float)) or not 0 < value <= 1:
@@ -234,13 +242,21 @@ def split_ties(network: pypsa.Network, circuits: pd.DataFrame, upper: Mapping[st
 
 
 def transformer_branches(units: pd.DataFrame, areas: list[str], reactance_pu: float, power_factor: float,
-                         n_minus_1: str | bool, exempt: list[str] | tuple = ()) -> pd.DataFrame:
-    """One transformer branch per area: rating, N-1 share and reactance (ohm on 400 kV)."""
+                         n_minus_1: str | bool, exempt: list[str] | tuple = (),
+                         sps_relief_mw: Mapping[str, float] | None = None) -> pd.DataFrame:
+    """One transformer branch per area: rating, N-1 share and reactance (ohm on 400 kV).
+
+    ``sps_relief_mw``: per substation, the load a special protection scheme
+    sheds when one of its transformers trips. The substation may then carry
+    its N-1 secure capacity plus that relief, up to its largest unit.
+    """
     mode = _n_minus_1_mode(n_minus_1)
     units = units[units.kv.isin(ICT_RATIOS) & units.area.isin(areas)]
-    unknown = sorted(set(exempt) - set(units.bus)) if exempt else []
+    relief = dict(sps_relief_mw or {})
+    unknown = sorted((set(exempt) | set(relief)) - set(units.bus)) if (exempt or relief) else []
     if unknown:
-        raise TwoLevelGridError(f"transformer_n_minus_1_exempt names unknown substations {unknown}")
+        raise TwoLevelGridError(f"transformer_n_minus_1_exempt or transformer_sps_relief_mw names unknown "
+                                f"substations {unknown}")
     missing = sorted(set(areas) - set(units.area))
     if missing:
         raise TwoLevelGridError(f"No 400/230 or 400/110 kV transformers listed for {missing}")
@@ -249,8 +265,11 @@ def transformer_branches(units: pd.DataFrame, areas: list[str], reactance_pu: fl
     if mode == "substation":
         by_substation = units.groupby(["area", "bus"]).mva
         largest_unit = by_substation.max()
-        exempt_rows = largest_unit.index.get_level_values("bus").isin(list(exempt))
-        secure = (by_substation.sum() - largest_unit.where(~exempt_rows, 0.0)).groupby(level="area").sum()
+        buses = largest_unit.index.get_level_values("bus")
+        exempt_rows = buses.isin(list(exempt))
+        relief_mva = pd.Series([relief.get(bus, 0.0) / power_factor for bus in buses], index=largest_unit.index)
+        dropped = (largest_unit - relief_mva.clip(upper=largest_unit)).where(~exempt_rows, 0.0)
+        secure = (by_substation.sum() - dropped).groupby(level="area").sum()
     elif mode == "area":
         secure = total - largest
     else:
@@ -329,7 +348,8 @@ def apply_two_level_grid(network: pypsa.Network, settings: Mapping[str, Any] | N
                        "rating_mw": float(own.mva.sum()) * settings["transformer_power_factor"]})
     branches = transformer_branches(units[~units.bus.isin(dedicated)], grid_areas, settings["transformer_reactance_pu"],
                                     settings["transformer_power_factor"], settings["transformer_n_minus_1"],
-                                    settings["transformer_n_minus_1_exempt"] or [])
+                                    settings["transformer_n_minus_1_exempt"] or [],
+                                    settings["transformer_sps_relief_mw"] or {})
     for area, row in branches.iterrows():
         name = f"{area} ICT 400/230+110 kV"
         network.add("Line", name, bus0=upper[area], bus1=area, x=row.x, r=row.r, s_nom=row.s_nom,

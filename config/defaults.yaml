@@ -195,6 +195,13 @@ grid:
   # NNTPP and NLC STG2 (Villupuram) as operated beyond N-1 for up to 77% of a
   # month (data/source/srldc_quarterly_reports_fy2025_26).
   transformer_n_minus_1_exempt: []
+  # Substations (transformer inventory names) with a special protection scheme
+  # that sheds load when one transformer trips: MW of relief. The substation may
+  # carry its N-1 secure capacity plus this relief. NLC TS-II (Neyveli,
+  # Villupuram): about 95 MW since 2022 when one ICT trips while the other is
+  # above 250 MVA (SRPC, 226th OCC); SRPC wants about 200 MW.
+  transformer_sps_relief_mw:
+    NLC STG2: 95
   # Reactances of the corridors and transformer branches: circuits (parallel
   # reactance of each branch's own circuits or units) or equivalent (fitted to
   # the substation-level network, scripts/data_preparation/prepare_grid_equivalent.py;

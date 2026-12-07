@@ -195,3 +195,18 @@ def test_repository_pooling_stations_match_the_inventory():
     assert sorted(named) == ["KARUR PS", "TTGS"]
     for substation in named:
         assert units.bus.eq(substation).sum() >= 2
+
+
+def test_sps_relief_adds_to_the_n_minus_1_limit_up_to_the_largest_unit():
+    units = pd.DataFrame({
+        "area": ["A"] * 4, "bus": ["S1", "S1", "S2", "S2"], "kv": ["400/230"] * 4, "mva": [250.0, 250.0, 500.0, 500.0],
+    })
+    plain = grid.transformer_branches(units, ["A"], 0.125, 0.95, "substation").loc["A"]
+    relief = grid.transformer_branches(units, ["A"], 0.125, 0.95, "substation", sps_relief_mw={"S1": 95.0}).loc["A"]
+    too_much = grid.transformer_branches(units, ["A"], 0.125, 0.95, "substation", sps_relief_mw={"S1": 900.0}).loc["A"]
+
+    assert plain.secure_mva == pytest.approx(750.0)
+    assert relief.secure_mva == pytest.approx(750.0 + 95.0 / 0.95)
+    assert too_much.secure_mva == pytest.approx(1000.0)  # at most the whole substation
+    with pytest.raises(grid.TwoLevelGridError, match="sps_relief"):
+        grid.validate_section({"transformer_n_minus_1": "area", "transformer_sps_relief_mw": {"S1": 95}})
