@@ -534,7 +534,10 @@ Vellore in under 30 h. Most of these hours come from forced outages lasting
 weeks or months: Kayathar ICT-3 (June–October), Sriperumbudur ICT-4
 (August–December), S V Chathram ICT-2, Alamathy ICT-2 and ICT-4, Manali ICT-4.
 NNTPP's lasted six days. Running a substation without an N-1 margin for
-months is a stronger assumption than for a few days.
+months is a stronger assumption than for a few days, but outside Villupuram
+it hardly matters: in the annual LP of 7 December those transformer branches
+were at their limit in 0.1–0.3% of all hours, and in 5–11 of the raised hours
+per area. Villupuram's were at the limit in 154 of its 156 raised hours.
 
 ## Tests
 
