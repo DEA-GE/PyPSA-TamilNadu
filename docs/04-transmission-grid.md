@@ -242,20 +242,112 @@ Prices, coal and gas change by less than 1%, and curtailment stays below
 
 **The area buses explain it.** Each area's 230 kV network is a single bus, so
 the five 230 kV circuits start and end at the same point as the area's
-transformers. With the model's reactances, a transfer from Madurai's 230 kV
-bus to Trichy's sends 37% over the 230 kV corridor (917 MW) and 38% over the
-400 kV corridor (7,085 MW). A transfer from Madurai to Chennai South sends 25%
-over it, and even a transfer between the two 400 kV buses sends 12%. In the
-real grid the solar and wind substations lie tens of kilometres of 230 kV
-line from the corridor's ends (Kamuthi to Karaikudi runs through Kavanur,
-35 + 75 km), and that impedance steers more of their output up through the
-nearby transformers.
+transformers. The substation-level network of the next section shows what
+this does. For a transfer from Madurai's 230 kV substations to Trichy's, the
+real grid also sends about 35–40% over the 230 kV circuits, as the model
+does. But for a transfer from Tirunelveli to Chennai South it sends 11% over
+them, where the model sends 19%. With the hourly flows between the model's
+buses in the 5-week test, the five circuits carry a median of 336 MW in the
+substation network against 615 MW in the model. Karaikudi (PG)–Pudukkottai
+then carries a median of 101 MW and at most 146 MW, never above its 210 MW
+N-1 limit, in line with SRLDC's 80–160 MW.
 
 `grid.transformer_n_minus_1_exempt` (default empty) lists substations whose
 units all count, for substations operated beyond N-1. `[NNTPP, NLC STG2]`
 raises Villupuram's limit from 750 to 1,500 MVA. The record shows the real
 loading above 750 MVA a large part of the time but does not give how far
 above, so the full rating is an upper bound.
+
+## Reactances from the substation network (optional)
+
+`grid.reactances: equivalent` (default `circuits`) gives the corridors and
+transformer branches reactances fitted to the grid substation by substation,
+instead of the parallel reactance of their own circuits. It needs the
+pooling-station plants at 400 kV (`ists_re_plants.enabled`). Ratings stay as
+they are.
+
+**The substation network**
+(`scripts/data_preparation/prepare_tn_substation_network.py`,
+`data/model_inputs/tn_substation_branches_FY2025_26.csv`):
+
+- **Lines:** every 400/765 and 230 kV line in Tamil Nadu from SRLDC's element
+  compendium (May 2023), with the new lines and LILOs of the annual
+  compendiums to March 2026. Lines between areas are the grid workbook's
+  circuits. Impedances come from conductor and length, as in the workbook.
+- **Transformers:** the units of the transformer inventory. The pooling
+  stations' transformers are left out, as in the model.
+- **Areas:** each substation is placed by the lines inside its area, the
+  transformer inventory and the workbook's circuits; 3 need a hint.
+- **Size:** 254 buses (197 at 230 kV, 52 at 400 kV, 5 at 765 kV), 492
+  circuits and 128 transformer units, 13–35 buses at 230 kV per area. Source
+  notes and gaps (230 kV lines built after May 2023, 400 kV yards without a
+  listed line) are in the
+  [README](../data/source/srldc_transmission_elements/README.md#substation-network).
+
+**The fit** (`scripts/data_preparation/prepare_grid_equivalent.py`,
+`data/model_inputs/tn_grid_equivalent_FY2025_26.csv`) computes, for a
+transfer from each of the model's 18 buses, how the flow splits over each
+model branch in the substation network (PTDFs), and finds the branch
+reactances whose PTDFs in the model come closest. A transfer from a model
+bus is spread over its substations by a shift key, because the substations'
+loads are not known (`grid.equivalent_key`):
+
+- `load`: by the OpenStreetMap 110 kV substations nearest to each 230 kV
+  substation;
+- `generation`: by the OpenStreetMap wind turbines and solar plants nearest
+  to each 230 kV substation, scaled to the area's wind and solar capacity,
+  and at 400 kV by the plants connected there;
+- `mixed` (the default): the mean of the two; `uniform`: equal shares.
+
+Share of a transfer on the Madurai–Trichy 230 kV corridor:
+
+| Transfer | Model now | Substation network (range over the keys) | Fitted model (`mixed`) |
+|---|---|---|---|
+| Madurai 230 kV → Trichy 230 kV | 37% | 34–40% | 35% |
+| Madurai 230 kV → Chennai South 230 kV | 25% | 21–23% | 22% |
+| Tirunelveli 230 kV → Chennai South 230 kV | 19% | 11% | 13% |
+| Madurai 400 kV → Trichy 400 kV | 12% | 10% | 7% |
+
+The biggest changes in reactance (`mixed`) are on Tirunelveli's transformers
+(×2.6) and the Madurai–Tirunelveli 230 kV corridor (×2.6), which carry less,
+and on Villupuram's transformers (×0.48), which carry more. The
+Madurai–Trichy 230 kV corridor's reactance changes by ×1.19. With the hourly
+flows of the 5-week test, the fitted model puts a median of 394 MW on the
+corridor, against 336 MW in the substation network and 615 MW now.
+
+**5-week full-UC test** (hourly trade limit, the same settings as above;
+`wtl_observed_pools_weeks`, `ge_equivalent_weeks`,
+`ge_equivalent_exempt_weeks`):
+
+| Measure | Circuits | Equivalent | Equivalent, Villupuram beyond N-1 |
+|---|---|---|---|
+| Madurai–Trichy 230 kV at its limit, all hours / 10–14 h | 31% / 84% | 0.8% / 1.1% | 0.8% / 3.4% |
+| ... July week (SRLDC Karaikudi–Pudukkottai above N-1: 4%) | 62% | 4% | 4% |
+| Madurai–Trichy 230 kV median flow | 616 MW | 396 MW | 418 MW |
+| Villupuram transformers above their N-1 limit (712 MW) | 21–78% by week | 72–100% | 96–100% |
+| Unserved energy | 0.3 GWh (Villupuram, Trichy) | 2.6 GWh (Villupuram) | 0.3 GWh (Erode) |
+| Load-weighted price (IEX 4,178) | 4,303 | 4,621 | 4,344 |
+| Hourly price correlation with IEX / MAE | 0.65 / 1,514 | 0.69 / 1,468 | 0.69 / 1,463 |
+| Flow through neighbours' buses | 557 GWh | 931 GWh | 351 GWh |
+| Coal / gas | 4,934 / 26 GWh | 4,854 / 38 GWh | 4,896 / 27 GWh |
+
+- **The corridor now matches SRLDC.** With the fitted reactances the
+  corridor binds in the July week as often as SRLDC records its weakest
+  circuit above N-1. Spread over the substation network, the run's flows give
+  Karaikudi (PG)–Pudukkottai a median of 103 MW (147 MW in the July week) and
+  at most 200 MW, never above 210 MW.
+- **The stress moves to Villupuram.** The substation network sends more of
+  the north-bound flow down through the Neyveli transformers (NNTPS, NLC
+  TS-II). At the N-1 limit they then bind almost all the time, the model buys
+  around them through Puducherry and sheds 2.6 GWh at Villupuram in the
+  evening. SRLDC records these transformers above N-1 in 4–77% of each
+  month, so the real grid runs them beyond N-1 often, but less often than
+  the fitted model would need (96–100% of hours with the exemption).
+  Puducherry's own 400/230 kV substation, a parallel path into the same
+  230 kV network, is outside the model's AC grid and the substation network.
+- **Single circuits inside an area** are not in the model. The substation
+  network gives KKNPP–TTPS 220 kV a median of 23 MW, where SRLDC records it
+  above 210 MW in 3–29% of January–March.
 
 ## Transmission outages (optional)
 
