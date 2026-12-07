@@ -55,6 +55,7 @@ from .renewables import curtailment_figure, curtailment_monthly
 from .statistics import price_timeseries
 from .storage import storage_annual, storage_monthly
 from .stress import stress_analysis
+from .trade_direction import exchange_trades, trade_direction_figure, trade_direction_tables
 from .validation import boundary_handoff_metrics, chronology_validation, topology_validation
 
 # Runs at least this long get monthly tables, the coal heatmap and the
@@ -81,6 +82,7 @@ def analyze_run(
     observed_monthly: pd.DataFrame | None = None,
     observed_annual: pd.DataFrame | None = None,
     observed_capacity: pd.DataFrame | None = None,
+    observed_trades: pd.DataFrame | None = None,
 ) -> AnalysisBundle:
     """Calculate the common schema plus applicable horizon-specific outputs."""
     balance = energy_balance_timeseries(run)
@@ -180,5 +182,9 @@ def analyze_run(
     if not setters.empty:
         tables |= price_setting_shares(run, setters, exact)
         figures["price_setting"] = price_setting_figure(tables)
+    trades = exchange_trades(run, observed_trades)
+    if trades is not None:
+        tables |= trade_direction_tables(trades, run.weights, monthly=long_run)
+        figures["exchange_direction"] = trade_direction_figure(tables)
     figures["co2"] = co2_figure(tables["co2_monthly"])
     return AnalysisBundle(tables=tables, figures=figures)

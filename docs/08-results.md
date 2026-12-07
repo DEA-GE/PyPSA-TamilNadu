@@ -20,7 +20,7 @@ That script:
    daily comparison plot, rolling solve performance from `window_log.csv`, the
    detailed analysis grouped by topic (system, monthly generation versus
    observed, coal fleet, grid, peak and stress weeks, storage, prices and
-   costs, checks), the full `validation.json`, and the resolved run
+   costs, exchange trades, checks), the full `validation.json`, and the resolved run
    configuration.
 
 The analysis is calculated with PyPSA's `n.statistics` at the electricity
@@ -71,6 +71,7 @@ only), which PyPSA's plots need.
 | Operating costs | `opex` by carrier and cost type (marginal, start-up, shut-down, …) in million INR; `transmission` is the interstate-link charge. Model penalties are listed last and totalled separately from operating cost: unserved energy, `water_balance_adjustment` (the slack that makes reservoirs match measured storage) and the spill tie-break |
 | Marginal prices | `prices` per bus: time- and load-weighted means, percentiles, and hours at the unserved-energy price |
 | Market values | Revenue from supplied energy (`revenue`, output direction) divided by supplied energy, and its ratio to the load-weighted average price; slack generators are left out |
+| Exchange trades | Runs with [exchange trading](05-imports-and-exports.md#exchange-trading-at-iex-prices-optional) only, against Tamil Nadu's observed trades (`data/model_inputs/tn_exchange_trades_FY2025_26.csv`, SRPC REA, all exchange markets). Direction: in hours when the observed net trade is above 100 MW either way, whether the model's net trade has the same sign. Limits: hours when the model buys or sells up to the bounds of its exchange steps (the observed volumes under `limit: observed`). Capacity left to sell: unused output of Tamil Nadu's own coal and diesel units, as online headroom and units available but off, whose marginal cost is below the exchange price less the access charge; gas, bio-power, nuclear and hydro are left out as energy-limited, and start-up costs are ignored. Over the run, by hour of day and by month, with an hourly table; skipped when the observed trades are not the ones the run took out of its fixed schedule |
 | System supply and demand (figure) | `energy_balance` summed over buses: supply stacked by carrier, with demand as a line; the gap between them is storage charging, pumping and transmission losses. Daily means for periods over a month |
 
 Marginal prices come from the solver's duals. Relaxed and LP runs have them

@@ -313,3 +313,15 @@ the traded flows too. The step adders are not fitted to the observed
 volumes: where trading is unconstrained, the model's prices follow the
 exchange price, so a trading run is validated on its traded volumes and coal
 output rather than on prices.
+
+The results report checks the direction of the trades against the observed
+ones ([Results](08-results.md#the-results-report)). In the reference run the
+model trades the observed way in 48% of the hours with a clear observed
+direction (net trade above 100 MW), and buys 2.6 TWh net over the year where
+Tamil Nadu sold 1.9 TWh net. The real state sold up to 1.9 GW net at midday;
+at 9–16h the model reaches its buy limit in 78–88% of the hours, and none of
+its coal is cheap enough to sell at the midday exchange price. At 18–20h it
+reaches its sell limit in 62–79% of the hours, with a median 0.2–0.9 GW of
+coal and diesel left that a sale would pay for, while Tamil Nadu bought. The
+model holds energy back at midday and has more than the real state to sell in
+the evening.

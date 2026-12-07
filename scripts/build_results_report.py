@@ -143,6 +143,17 @@ REPORT_SECTIONS = (
         ),
     ),
     ReportSection(
+        "Exchange trades",
+        figures=(
+            ("exchange_direction", "Exchange trades against the observed: direction, limits and capacity left to sell"),
+        ),
+        tables=(
+            ("exchange_direction_summary", "Exchange trades over the run"),
+            ("exchange_direction_by_hour", "Exchange trades by hour of day"),
+            ("exchange_direction_monthly", "Exchange trades by month"),
+        ),
+    ),
+    ReportSection(
         "Emissions",
         figures=(("co2", "CO2 by month"),),
         tables=(("co2_monthly", "CO2 by month and source (kt)"),),
@@ -197,12 +208,15 @@ def analysis_targets(result_dir: Path) -> list[Path]:
 
 
 def _load_observed(compare_observed: bool) -> dict[str, pd.DataFrame | None]:
-    keys = ("observed_daily", "observed_monthly", "observed_annual", "observed_capacity")
+    keys = (
+        "observed_daily", "observed_monthly", "observed_annual", "observed_capacity", "observed_trades",
+    )
     if not compare_observed:
         return dict.fromkeys(keys)
     from results_analysis import (
         load_observed_annual_generation,
         load_observed_capacity,
+        load_observed_exchange_trades,
         load_observed_generation,
         load_observed_monthly_generation,
     )
@@ -212,6 +226,7 @@ def _load_observed(compare_observed: bool) -> dict[str, pd.DataFrame | None]:
         load_observed_monthly_generation,
         load_observed_annual_generation,
         load_observed_capacity,
+        load_observed_exchange_trades,
     )
     observed: dict[str, pd.DataFrame | None] = {}
     for key, loader in zip(keys, loaders):

@@ -13,6 +13,7 @@ from results_analysis import (
     load_analysis_run,
     load_observed_annual_generation,
     load_observed_capacity,
+    load_observed_exchange_trades,
     load_observed_generation,
     load_observed_monthly_generation,
 )
@@ -33,8 +34,9 @@ def main() -> None:
     observed_monthly = None if args.no_observed else load_observed_monthly_generation()
     observed_annual = None if args.no_observed else load_observed_annual_generation()
     observed_capacity = None if args.no_observed else load_observed_capacity()
+    observed_trades = None if args.no_observed else load_observed_exchange_trades()
     bundle = analyze_run(
-        run, observed, observed_monthly, observed_annual, observed_capacity
+        run, observed, observed_monthly, observed_annual, observed_capacity, observed_trades
     )
 
     print(f"Run type: {run.run_type}")

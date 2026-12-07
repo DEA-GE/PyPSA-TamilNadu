@@ -6,6 +6,7 @@ from .loaders import (
     load_analysis_run,
     load_observed_annual_generation,
     load_observed_capacity,
+    load_observed_exchange_trades,
     load_observed_generation,
     load_observed_monthly_generation,
 )
@@ -19,6 +20,7 @@ __all__ = [
     "load_analysis_run",
     "load_observed_annual_generation",
     "load_observed_capacity",
+    "load_observed_exchange_trades",
     "load_observed_generation",
     "load_observed_monthly_generation",
 ]

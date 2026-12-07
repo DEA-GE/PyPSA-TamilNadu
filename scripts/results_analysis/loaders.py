@@ -266,6 +266,29 @@ def load_observed_monthly_generation() -> pd.DataFrame:
     return observed
 
 
+def load_observed_exchange_trades() -> pd.DataFrame:
+    """Load Tamil Nadu's observed hourly power-exchange trades in FY2025-26 (MW).
+
+    Purchases (``exchange_import_mw``) and sales (``exchange_export_mw``) over
+    all exchange markets (day-ahead, green day-ahead, high-price day-ahead and
+    real-time) from the SRPC REA, as prepared by
+    ``scripts/prepare_exchange_trades.py``: the trades that exchange trading
+    takes out of the fixed interstate schedule.
+    """
+    source = (
+        Path(__file__).resolve().parents[2]
+        / "data"
+        / "model_inputs"
+        / "tn_exchange_trades_FY2025_26.csv"
+    )
+    raw = pd.read_csv(source, parse_dates=["snapshot"], index_col="snapshot")
+    columns = ["exchange_import_mw", "exchange_export_mw"]
+    missing = set(columns) - set(raw.columns)
+    if missing:
+        raise ValueError(f"{source} is missing columns: {sorted(missing)}")
+    return raw[columns].astype(float).sort_index()
+
+
 def load_observed_annual_generation() -> pd.DataFrame:
     """Load authoritative NITI Dashboard annual generation benchmarks."""
     from run_9ba_weekly_days_2025_26 import read_observed_annual_generation
