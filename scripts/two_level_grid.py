@@ -82,7 +82,8 @@ DEDICATED_KEY = "two_level_dedicated_transformers"
 SECTION_KEYS = {
     "two_level", "circuits", "transformers", "plant_levels",
     "transformer_reactance_pu", "transformer_power_factor", "transformer_n_minus_1",
-    "transformer_n_minus_1_exempt", "transformer_sps_relief_mw", "reactances", "equivalent", "equivalent_key",
+    "transformer_n_minus_1_exempt", "transformer_sps_relief_mw", "transformer_forced_outage",
+    "reactances", "equivalent", "equivalent_key",
     "puducherry",
     "line_length_factor",
 }
@@ -96,6 +97,7 @@ DEFAULTS = {
     "transformer_n_minus_1": "substation",
     "transformer_n_minus_1_exempt": [],
     "transformer_sps_relief_mw": {},
+    "transformer_forced_outage": "n_minus_1",
     "reactances": "circuits",
     "equivalent": "data/model_inputs/tn_grid_equivalent_FY2025_26.csv",
     "equivalent_key": "mixed",
@@ -103,6 +105,9 @@ DEFAULTS = {
     "line_length_factor": 1.25,
 }
 N_MINUS_1 = ("substation", "area", "none")
+# After a forced transformer outage (scripts/grid_outages.py): n_minus_1 keeps
+# the N-1 rule on the units left; rating lets them run to their rating.
+FORCED_OUTAGE = ("n_minus_1", "rating")
 REACTANCES = ("circuits", "pypsa_eur", "equivalent")
 PUDUCHERRY_CHOICES = ("link", "ac")
 PUDUCHERRY = "Puducherry"
@@ -139,6 +144,8 @@ def validate_section(section: Mapping[str, Any]) -> None:
         raise TwoLevelGridError("grid.transformer_sps_relief_mw must map substation names to MW >= 0")
     if relief and mode != "substation":
         raise TwoLevelGridError("grid.transformer_sps_relief_mw needs transformer_n_minus_1: substation")
+    if section.get("transformer_forced_outage", DEFAULTS["transformer_forced_outage"]) not in FORCED_OUTAGE:
+        raise TwoLevelGridError(f"grid.transformer_forced_outage must be one of {list(FORCED_OUTAGE)}")
     for key in ("transformer_reactance_pu", "transformer_power_factor"):
         value = section.get(key, DEFAULTS[key])
         if not isinstance(value, (int, float)) or not 0 < value <= 1:

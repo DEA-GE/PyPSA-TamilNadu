@@ -18,10 +18,18 @@ How an outage acts on the model, hour by hour (share of the hour out):
 - **Circuits:** every inter-area line is a group of workbook circuits
   (``line_ids``). An outage takes the circuit's capacity out of the group, so
   the line's ``s_max_pu`` falls by the circuit's share of the group's capacity.
+  When every circuit of the group is out, the line also leaves Kirchhoff's
+  voltage law for those hours (``open_lines_out_of_service``, called from the
+  solves' extra_functionality); otherwise its zero flow would hold the angles
+  at its two ends equal.
 - **Transformers** (two-level grid only): the area's transformer branch is
   rated at its N-1 secure capacity (``grid.transformer_n_minus_1``). A unit
   out of service is taken out before the N-1 rule is applied again, so the
-  secure capacity falls by more than the unit when it was the largest.
+  secure capacity falls by more than the unit when it was the largest. With
+  ``grid.transformer_forced_outage: rating``, a forced outage counts as the
+  contingency itself: while it lasts, the other units of its substation may
+  run to their rating (no further unit is dropped there). Planned outages
+  always keep the N-1 rule. The limit never rises above the intact one.
 - **Interstate ties and HVDC links are left as they are.** Their flows are
   the metered interchange, fixed hour by hour, which already contains the
   effect of their outages; derating them as well would count the outages
@@ -44,6 +52,7 @@ from typing import Any, Mapping
 import numpy as np
 import pandas as pd
 import pypsa
+import xarray as xr
 
 ROOT = Path(__file__).resolve().parents[1]
 GRID_CHOICES = ("none", "actual", "optimise")
@@ -58,6 +67,9 @@ DEDICATED_KEY = "two_level_dedicated_transformers"  # two_level_grid.DEDICATED_K
 # Optimised maintenance: shutdowns start at 09:00, as most recorded shutdowns
 # do (daytime works), on the days with the lowest Tamil Nadu residual load.
 SHUTDOWN_START_HOUR = 9
+KVL_CONSTRAINT = "Kirchhoff-Voltage-Law"  # PyPSA's cycle constraints
+KVL_SCALE = 1e5  # PyPSA scales the cycle constraints' reactances by 1e5
+OPEN_LINE_VARIABLE = "Line-open-angle"
 
 
 class GridOutageError(ValueError):
@@ -210,21 +222,29 @@ def schedule_maintenance(network: pypsa.Network, elements: pd.DataFrame, norms: 
     return pd.DataFrame(rows)
 
 
-def _secure(mva: pd.DataFrame, substations: pd.Series, mode: str, exempt=(), relief_mva=None) -> pd.Series:
+def _secure(mva: pd.DataFrame, substations: pd.Series, mode: str, exempt=(), relief_mva=None,
+            consumed: pd.DataFrame | None = None) -> pd.Series:
     """N-1 secure MVA of an area's in-service units (columns = units) per hour.
 
     Substations in ``exempt`` (``grid.transformer_n_minus_1_exempt``) keep all their units.
+    ``consumed`` (columns = units) is the share of each hour a unit is on forced
+    outage when ``grid.transformer_forced_outage`` is ``rating``: for that share
+    the outage has used its substation's N-1 margin (the area's in ``area``
+    mode), so no further unit is dropped there.
     """
     total = mva.sum(axis=1)
     if mode == "none":
         return total
     if mode == "area":
-        return total - mva.max(axis=1)
+        waived = consumed.max(axis=1) if consumed is not None else 0.0
+        return total - mva.max(axis=1) * (1.0 - waived)
     secure = pd.Series(0.0, index=mva.index)
     for substation, members in substations.groupby(substations).groups.items():
         own = mva[list(members)]
         largest = own.max(axis=1)
         dropped = (largest - largest.clip(upper=(relief_mva or {}).get(substation, 0.0)))
+        if consumed is not None:
+            dropped = dropped * (1.0 - consumed[list(members)].max(axis=1))
         secure += own.sum(axis=1) if substation in exempt else own.sum(axis=1) - dropped
     return secure
 
@@ -278,6 +298,9 @@ def apply_grid_outages(
     exempt = set(grid.get("transformer_n_minus_1_exempt") or [])
     power_factor = float(grid.get("transformer_power_factor", GRID_SETTINGS["transformer_power_factor"]))
     relief = {bus: mw / power_factor for bus, mw in (grid.get("transformer_sps_relief_mw") or {}).items()}
+    forced_out = None
+    if grid.get("transformer_forced_outage", GRID_SETTINGS["transformer_forced_outage"]) == "rating":
+        forced_out = hourly_out(applied[applied.category.eq("forced")], network.snapshots)
     icts = elements[elements.kind.eq("ict")]
     for name, members in icts.groupby("name"):
         keys = members.key.tolist()
@@ -289,7 +312,9 @@ def apply_grid_outages(
         substations = members.set_index("key").bus
         nominal = float(_secure(pd.DataFrame([rating[keys].to_numpy()], columns=keys), substations, mode,
                                 exempt, relief).iloc[0])
-        secure = _secure(mva, substations, mode, exempt, relief)
+        consumed = None if forced_out is None else pd.DataFrame(
+            {key: forced_out[key] if key in forced_out else 0.0 for key in keys}, index=network.snapshots)
+        secure = _secure(mva, substations, mode, exempt, relief, consumed)
         factor = (secure / nominal).clip(lower=0.0, upper=1.0)
         _derate(network, "Line", name, factor)
         summary.append({"component": "Line", "name": name, "elements": int(sum(key in out for key in keys)),
@@ -313,6 +338,49 @@ def _derate(network: pypsa.Network, component: str, name: str, factor: pd.Series
         for attribute in ("p_max_pu", "p_min_pu"):
             current = network.get_switchable_as_dense("Link", attribute)[name]
             getattr(network.links_t, attribute)[name] = current * factor
+
+
+def open_lines_out_of_service(network: pypsa.Network, snapshots: pd.DatetimeIndex) -> None:
+    """extra_functionality hook: a line with every circuit out leaves Kirchhoff's voltage law.
+
+    An outage of all of a line's circuits sets its limit to zero. PyPSA keeps
+    the line in its cycle constraints, so the zero flow also holds the voltage
+    angles at the line's two ends equal: a stiff tie that carries nothing, not
+    an open line. In every hour a line is at zero, a free variable stands in
+    for its flow in each cycle it belongs to (the angle difference across the
+    open line, in the line's own reactance units), which takes the line out of
+    the cycle constraints for that hour. Lines with some circuits left keep
+    their reactance and lose only capacity.
+    """
+    model = network.model
+    if "Line-s" not in model.variables or KVL_CONSTRAINT not in model.constraints:
+        return
+    snapshots = pd.DatetimeIndex(snapshots, name="snapshot")
+    out = network.get_switchable_as_dense("Line", "s_max_pu").reindex(snapshots).le(0.0)
+    if not out.to_numpy().any():
+        return
+    cycles = network.cycle_matrix(apply_weights=True)
+    if cycles.empty or "Line" not in cycles.index.unique("type"):
+        return
+    weights = cycles.loc["Line"]
+    lines = pd.Index([line for line in out.columns[out.any()] if line in weights.index
+                      and weights.loc[line].ne(0).any()], name="name")
+    if not len(lines):
+        return
+    constraint = model.constraints[KVL_CONSTRAINT]
+    if constraint.rhs.sizes.get("cycle") != weights.shape[1]:
+        raise GridOutageError("The cycle basis differs from the one in PyPSA's voltage-law constraints")
+    # Free in the hours the line is out, fixed at zero otherwise (no masked
+    # slots, so every cycle keeps all its terms).
+    bound = xr.DataArray(np.where(out[lines].to_numpy(), np.inf, 0.0), dims=["snapshot", "name"],
+                         coords={"snapshot": snapshots, "name": lines})
+    angle = model.add_variables(lower=-bound, upper=bound, name=OPEN_LINE_VARIABLE)
+    signs = xr.DataArray(weights.loc[lines].to_numpy(), dims=["name", "cycle"],
+                         coords={"name": lines, "cycle": weights.columns})
+    lhs = constraint.lhs + (angle * signs).sum("name") * KVL_SCALE
+    rhs = constraint.rhs
+    model.remove_constraints(KVL_CONSTRAINT)
+    model.add_constraints(lhs == rhs, name=KVL_CONSTRAINT, mask=rhs.notnull())
 
 
 def write_outputs(result: GridOutageResult, output_dir: Path) -> None:

@@ -202,6 +202,14 @@ grid:
   # above 250 MVA (SRPC, 226th OCC); SRPC wants about 200 MW.
   transformer_sps_relief_mw:
     NLC STG2: 95
+  # A transformer on forced outage (outages.grid): n_minus_1 keeps the N-1
+  # rule on the other units of its substation, so losing one more must not
+  # overload the rest; rating treats the outage as the contingency itself and
+  # lets them run to their rating until it is back. Planned outages always keep
+  # the N-1 rule. SRLDC records NLC TS-II above its N-1 limit for 21% of August
+  # 2025 (37% in July, 2% in September), when NNTPP's ICT-2 was on forced
+  # outage for 20% of the month (docs/04-transmission-grid.md).
+  transformer_forced_outage: n_minus_1
   # Reactances of the corridors and transformer branches: circuits (parallel
   # reactance of each branch's own circuits or units) or equivalent (fitted to
   # the substation-level network, scripts/data_preparation/prepare_grid_equivalent.py;

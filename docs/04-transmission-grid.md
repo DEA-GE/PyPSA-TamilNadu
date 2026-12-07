@@ -432,12 +432,35 @@ trip, June–October), Sriperumbudur ICT-2 (replacement, December 2024–May
 **How an outage acts:**
 - **Corridors and interstate ties:** the group of circuits loses the
   circuit's share of its capacity for the share of the hour it is out
-  (`s_max_pu` of a line, `p_max_pu` of both directions of a tie).
+  (`s_max_pu` of a line, `p_max_pu` of both directions of a tie). The
+  circuits left keep the line's reactance.
+- **A line with every circuit out is open.** Its limit is zero, but PyPSA
+  keeps it in Kirchhoff's voltage law, so the zero flow would also hold the
+  voltage angles at its two ends equal: a stiff tie that carries nothing.
+  `open_lines_out_of_service` (in every solve's extra_functionality) adds a
+  free angle difference across the line in those hours, which takes it out of
+  the cycle constraints. Without it, the annual LP of 7 December 2026 shed
+  693 MW at Villupuram on 22 January 2026 at 16:00: the NNTPP–Puducherry
+  400 kV circuit was out, and the locked angles held the Villupuram
+  transformers to 6.9 times the flow through Puducherry's (31 MW, against a
+  limit of 808 MW). About 900 hours of the year have such a line, most of
+  them Chennai South–Vellore (759 h) and Chennai North–Vellore (128 h).
 - **Transformers** (two-level grid only): the unit is removed and the N-1 rule
   (`grid.transformer_n_minus_1`) is applied to the units left. A substation
   with 315, 315 and 500 MVA is secure for 630 MVA; with the 500 MVA unit out,
   for 315 MVA. Grid-India also revises the transfer capability for planned
   transformer outages, so the security rule is kept during them.
+- **Forced transformer outages** (`grid.transformer_forced_outage`):
+  `n_minus_1` (the default) treats them as planned ones. `rating` takes the
+  outage as the contingency itself: while it lasts, the other units of its
+  substation may run to their rating, never above the intact limit. With
+  `n_minus_1`, NNTPP's ICT-2 (forced out 20–26 August 2025) leaves the
+  Villupuram transformers 332 MW instead of 808 MW (one 500 MVA unit, which
+  the N-1 rule drops, and NLC TS-II with its protection scheme), and the
+  annual LP sheds 27 GWh there that week. SRLDC's quarterly report shows NLC
+  TS-II above its N-1 limit for 21% of August (37% in July, 2% in September;
+  the outage covered 20% of August): the Neyveli transformers are run beyond
+  N-1 routinely, during this outage too.
 - **Interstate ties and HVDC links are not derated.** Their flows are the
   metered interchange, fixed hour by hour, which already contains the effect
   of their outages. Derating them too would count the outages twice, and can
@@ -489,6 +512,29 @@ outages mostly at substations with spare N-1 capacity. Prices also move
 slightly in October–March, where the record has no outages: rolling windows
 pass their end state on, so the earlier months' changes carry into the later
 ones.
+
+**Event weeks (7 December 2026).** The two weeks in which the annual LP of 7
+December shed load, solved as selected LP weeks with the same settings
+(reference annual LP, Puducherry in the AC grid, PyPSA-Eur reactances, NLC
+TS-II relief, pass-through charge 1,000 INR/MWh; `results/grid_checks/ge_events_cmd.sh`).
+Values for 18–24 August 2025 / 19–25 January 2026:
+
+| | Lines locked (before) | Open lines | Open lines, forced `rating` |
+|---|---|---|---|
+| Unserved energy, all at Villupuram | 21.4 / 0.7 GWh | 21.4 / 0 GWh | 0 / 0 GWh |
+| Villupuram transformer limit, lowest | 332 / 808 MW | 332 / 808 MW | 808 / 808 MW |
+| Villupuram transformers at the limit | 66% / 0% of hours | 66% / 3% | 22% / 3% |
+| Villupuram price, mean (capped at 10,000) | 7,659 / 4,027 INR/MWh | 7,659 / 3,824 | 4,643 / 3,824 |
+
+Over the year, `rating` raises transformer limits wherever a forced outage
+leaves units at its substation: Chennai South in 4,402 hours (by 347 MW on
+average), Tirunelveli 3,492 h (299 MW), Chennai North 3,255 h (297 MW), Erode
+615 h, Coimbatore 486 h, Villupuram 156 h (461 MW) and Madurai, Trichy and
+Vellore in under 30 h. Most of these hours come from forced outages lasting
+weeks or months: Kayathar ICT-3 (June–October), Sriperumbudur ICT-4
+(August–December), S V Chathram ICT-2, Alamathy ICT-2 and ICT-4, Manali ICT-4.
+NNTPP's lasted six days. Running a substation without an N-1 margin for
+months is a stronger assumption than for a few days.
 
 ## Tests
 

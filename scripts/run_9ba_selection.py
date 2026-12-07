@@ -70,7 +70,7 @@ from generator_outages import (
 )
 from scenario_technologies import apply_technologies, network_fingerprint
 from two_level_grid import apply_two_level_grid
-from grid_outages import apply_grid_outages, write_outputs as write_grid_outage_outputs
+from grid_outages import apply_grid_outages, open_lines_out_of_service, write_outputs as write_grid_outage_outputs
 from hydro_outages import apply_hydro_outages, write_outputs as write_hydro_outage_outputs
 from ists_re_plants import apply_ists_re_plants
 from interstate_drawal_limit import (
@@ -677,6 +677,7 @@ def _solve_peak_week(
             )
         add_transmission_flow_cost(active_network, active_snapshots)
         add_drawal_limit(active_network, active_snapshots)
+        open_lines_out_of_service(active_network, active_snapshots)
 
     report(f"Solving peak week {dates[0].date()} to {dates[-1].date()} ...")
     started = time.perf_counter()
@@ -1157,6 +1158,7 @@ def _solve_selected_weeks(
                         active_network.model.add_constraints(expression <= target + tolerance, name=f"MonthlyHydroStore{label}Upper-{retained_dates[0]:%Y%m%d}")
                 add_transmission_flow_cost(active_network, active_snapshots)
                 add_drawal_limit(active_network, active_snapshots)
+                open_lines_out_of_service(active_network, active_snapshots)
 
             report(
                 f"Solving selected week {position}/{len(starts)}: {start.date()} to "
