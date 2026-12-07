@@ -200,7 +200,10 @@ grid:
   # the substation-level network, scripts/data_preparation/prepare_grid_equivalent.py;
   # needs ists_re_plants.enabled). equivalent_key: how a model bus's injection
   # spreads over its substations in the fit (uniform, load, generation, mixed).
+  # pypsa_eur: as PyPSA-Eur's clustering, each circuit's reactance per km over
+  # the straight distance between the two area buses times line_length_factor.
   reactances: circuits
+  line_length_factor: 1.25
   equivalent: data/model_inputs/tn_grid_equivalent_FY2025_26.csv
   equivalent_key: mixed
   # Puducherry: link keeps it a neighbour joined by controllable ties (power can

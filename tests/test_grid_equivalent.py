@@ -176,3 +176,20 @@ def test_equivalent_reactances_need_puducherry_in_the_grid(tmp_path, monkeypatch
 
     with pytest.raises(grid.TwoLevelGridError, match="puducherry: ac"):
         grid.apply_two_level_grid(n, {**settings, "puducherry": "link"})
+
+
+def test_pypsa_eur_reactances_stretch_circuits_to_the_distance_between_buses(tmp_path, monkeypatch):
+    n, settings = _two_level(tmp_path, monkeypatch, plant=True)
+    n.buses.loc["A", ["x", "y"]] = [78.0, 10.0]
+    n.buses.loc["B", ["x", "y"]] = [78.0, 11.0]  # 111.2 km north
+    monkeypatch.setattr(grid, "read_circuits", lambda path: pd.DataFrame({
+        "kv": [400, 230, 400, 230], "capacity_mw": [1000.0, 300.0, 1000.0, 260.0], "x_ohm": [2.0, 4.0, 3.0, 9.0],
+        "r_ohm": [0.2, 0.4, 0.3, 0.9], "b_siemens": [0.0] * 4, "length_km": [100.0, 50.0, 60.0, 60.0],
+        "level": ["upper", "lower"] * 2}, index=pd.Index(["L1", "L2", "L3", "L4"], name="line_id")))
+
+    grid.apply_two_level_grid(n, {**settings, "reactances": "pypsa_eur", "line_length_factor": 1.25})
+
+    length = 111.19 * 1.25
+    assert n.lines.at["A–B", "x"] == pytest.approx(2.0 * length / 100.0, rel=1e-3)
+    assert n.lines.at["A–B (230 kV)", "x"] == pytest.approx(4.0 * length / 50.0, rel=1e-3)
+    assert n.lines.at["A ICT 400/230+110 kV", "x"] == pytest.approx(grid.BASE_KV**2 * 0.125 / 630.0, rel=1e-3)

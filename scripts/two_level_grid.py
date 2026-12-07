@@ -83,6 +83,7 @@ SECTION_KEYS = {
     "two_level", "circuits", "transformers", "plant_levels",
     "transformer_reactance_pu", "transformer_power_factor", "transformer_n_minus_1",
     "transformer_n_minus_1_exempt", "reactances", "equivalent", "equivalent_key", "puducherry",
+    "line_length_factor",
 }
 DEFAULTS = {
     "two_level": False,
@@ -97,9 +98,10 @@ DEFAULTS = {
     "equivalent": "data/model_inputs/tn_grid_equivalent_FY2025_26.csv",
     "equivalent_key": "mixed",
     "puducherry": "link",
+    "line_length_factor": 1.25,
 }
 N_MINUS_1 = ("substation", "area", "none")
-REACTANCES = ("circuits", "equivalent")
+REACTANCES = ("circuits", "pypsa_eur", "equivalent")
 PUDUCHERRY_CHOICES = ("link", "ac")
 PUDUCHERRY = "Puducherry"
 PUDUCHERRY_KIND = "Puducherry (AC grid)"
@@ -135,6 +137,9 @@ def validate_section(section: Mapping[str, Any]) -> None:
             raise TwoLevelGridError(f"grid.{key} must be a number in (0, 1]")
     if section.get("reactances", DEFAULTS["reactances"]) not in REACTANCES:
         raise TwoLevelGridError(f"grid.reactances must be one of {list(REACTANCES)}")
+    factor = section.get("line_length_factor", DEFAULTS["line_length_factor"])
+    if not isinstance(factor, (int, float)) or factor <= 0:
+        raise TwoLevelGridError("grid.line_length_factor must be a positive number")
     if section.get("puducherry", DEFAULTS["puducherry"]) not in PUDUCHERRY_CHOICES:
         raise TwoLevelGridError(f"grid.puducherry must be one of {list(PUDUCHERRY_CHOICES)}")
     if section.get("equivalent_key", DEFAULTS["equivalent_key"]) not in EQUIVALENT_KEYS:
@@ -340,12 +345,49 @@ def apply_two_level_grid(network: pypsa.Network, settings: Mapping[str, Any] | N
                        "rating_mw": float(network.generators.at[name, "p_nom"]), "circuits": None})
     if dedicated:
         network.meta = {**(network.meta or {}), DEDICATED_KEY: dedicated}
+    if settings["reactances"] == "pypsa_eur":
+        report += pypsa_eur_reactances(network, circuits, settings["line_length_factor"])
     if settings["reactances"] == "equivalent":
         if settings["puducherry"] != "ac":
             raise TwoLevelGridError("grid.reactances: equivalent is fitted with Puducherry in the AC grid "
                                     "(grid.puducherry: ac)")
         report += apply_equivalent(network, settings["equivalent"], settings["equivalent_key"], dedicated)
     return pd.DataFrame(report)
+
+
+def _haversine_km(network: pypsa.Network, bus0: str, bus1: str) -> float:
+    buses = network.buses
+    lon0, lat0, lon1, lat1 = np.radians([buses.at[bus0, "x"], buses.at[bus0, "y"], buses.at[bus1, "x"], buses.at[bus1, "y"]])
+    a = np.sin((lat1 - lat0) / 2) ** 2 + np.cos(lat0) * np.cos(lat1) * np.sin((lon1 - lon0) / 2) ** 2
+    return float(2 * 6371.0 * np.arcsin(np.sqrt(a)))
+
+
+def pypsa_eur_reactances(network: pypsa.Network, circuits: pd.DataFrame, length_factor: float) -> list[dict]:
+    """Corridor reactances as PyPSA-Eur's clustering aggregates lines (pypsa.clustering.spatial.aggregatelines).
+
+    Each circuit keeps its reactance per kilometre but is stretched to the
+    distance between the two buses it joins (straight line between the area
+    buses' coordinates times ``line_length_factor``, 1.25 as in PyPSA-Eur);
+    the corridor takes the parallel combination. Inside an area a substation is
+    on average some distance from the area's centre, which the circuit's own
+    length leaves out; this puts it back. Resistance is scaled the same way;
+    transformer branches keep their units' reactance.
+    """
+    report = []
+    corridors = network.lines[network.lines.line_ids.notna() & ~network.lines.index.str.contains(" ICT ")]
+    for name, line in corridors.iterrows():
+        own = circuits.reindex(_ids(line.line_ids)).dropna(subset=["capacity_mw"])
+        length = _haversine_km(network, line.bus0, line.bus1) * length_factor
+        stretch = length / own.length_km.where(own.length_km > 0)
+        if stretch.isna().any():
+            raise TwoLevelGridError(f"Corridor {name} has circuits without a length")
+        before = float(line.x)
+        network.lines.loc[name, ["x", "r", "length"]] = [_parallel(own.x_ohm * stretch), _parallel(own.r_ohm * stretch),
+                                                          length]
+        report.append({"component": "Line", "name": name, "level": "PyPSA-Eur reactance", "bus0": line.bus0,
+                       "bus1": line.bus1, "rating_mw": None, "circuits": len(own), "x_before": before,
+                       "x_after": float(network.lines.at[name, "x"])})
+    return report
 
 
 def puducherry_lines(network: pypsa.Network, circuits: pd.DataFrame) -> None:
