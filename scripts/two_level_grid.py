@@ -49,6 +49,14 @@ time (model/ stays unchanged):
 
 765/400 kV transformers are not modelled; 765 kV circuits join the 400 kV
 level.
+
+``reactances`` chooses the reactances of the corridors and transformer
+branches: ``circuits`` (the default) uses the parallel reactance of each
+branch's own circuits or units; ``equivalent`` uses the values fitted to the
+substation-level network (``equivalent``, column ``x_<equivalent_key>``;
+scripts/data_preparation/prepare_grid_equivalent.py), which inside an area
+keeps the impedance between substations that one bus per voltage level
+loses. Ratings are unchanged.
 """
 
 from __future__ import annotations
@@ -74,7 +82,7 @@ DEDICATED_KEY = "two_level_dedicated_transformers"
 SECTION_KEYS = {
     "two_level", "circuits", "transformers", "plant_levels",
     "transformer_reactance_pu", "transformer_power_factor", "transformer_n_minus_1",
-    "transformer_n_minus_1_exempt",
+    "transformer_n_minus_1_exempt", "reactances", "equivalent", "equivalent_key",
 }
 DEFAULTS = {
     "two_level": False,
@@ -85,8 +93,15 @@ DEFAULTS = {
     "transformer_power_factor": 0.95,
     "transformer_n_minus_1": "substation",
     "transformer_n_minus_1_exempt": [],
+    "reactances": "circuits",
+    "equivalent": "data/model_inputs/tn_grid_equivalent_FY2025_26.csv",
+    "equivalent_key": "mixed",
 }
 N_MINUS_1 = ("substation", "area", "none")
+REACTANCES = ("circuits", "equivalent")
+EQUIVALENT_KEYS = ("uniform", "load", "generation", "mixed")
+# Pooling stations the substation-network fit leaves out (prepare_grid_equivalent.py).
+EQUIVALENT_DEDICATED = {"TTGS", "KARUR PS"}
 
 
 class TwoLevelGridError(ValueError):
@@ -114,6 +129,10 @@ def validate_section(section: Mapping[str, Any]) -> None:
         value = section.get(key, DEFAULTS[key])
         if not isinstance(value, (int, float)) or not 0 < value <= 1:
             raise TwoLevelGridError(f"grid.{key} must be a number in (0, 1]")
+    if section.get("reactances", DEFAULTS["reactances"]) not in REACTANCES:
+        raise TwoLevelGridError(f"grid.reactances must be one of {list(REACTANCES)}")
+    if section.get("equivalent_key", DEFAULTS["equivalent_key"]) not in EQUIVALENT_KEYS:
+        raise TwoLevelGridError(f"grid.equivalent_key must be one of {list(EQUIVALENT_KEYS)}")
 
 
 def _n_minus_1_mode(value: Any) -> str:
@@ -236,6 +255,8 @@ def transformer_branches(units: pd.DataFrame, areas: list[str], reactance_pu: fl
 
 def plants_on_upper_level(network: pypsa.Network, levels: pd.DataFrame, areas: list[str]) -> pd.Index:
     generators = network.generators[network.generators.bus.isin(areas)]
+    if generators.empty:
+        return pd.Index([])
     pattern = "|".join(f"(?:{p})" for p in levels.loc[levels.level >= UPPER_MIN_KV, "pattern"])
     return generators.index[generators.index.str.contains(pattern, regex=True)]
 
@@ -249,7 +270,7 @@ def dedicated_transformers(network: pypsa.Network, levels: pd.DataFrame, areas: 
     """
     if "dedicated_transformers" not in levels:
         return []
-    generators = network.generators.index[network.generators.bus.isin(areas)]
+    generators = pd.Index(network.generators.index[network.generators.bus.isin(areas)], dtype=object)
     rows = levels[levels.level.ge(UPPER_MIN_KV) & levels.dedicated_transformers.notna()]
     found = set()
     for row in rows.itertuples():
@@ -304,4 +325,32 @@ def apply_two_level_grid(network: pypsa.Network, settings: Mapping[str, Any] | N
                        "rating_mw": float(network.generators.at[name, "p_nom"]), "circuits": None})
     if dedicated:
         network.meta = {**(network.meta or {}), DEDICATED_KEY: dedicated}
+    if settings["reactances"] == "equivalent":
+        report += apply_equivalent(network, settings["equivalent"], settings["equivalent_key"], dedicated)
     return pd.DataFrame(report)
+
+
+def apply_equivalent(network: pypsa.Network, path: str | Path, key: str, dedicated: list[str]) -> list[dict]:
+    """Give corridors and transformer branches the reactances fitted to the substation network.
+
+    The fit (scripts/data_preparation/prepare_grid_equivalent.py) leaves the
+    interstate pooling stations' transformers out, so it needs their plants
+    at 400 kV (``ists_re_plants.enabled``).
+    """
+    if set(dedicated) != EQUIVALENT_DEDICATED:
+        raise TwoLevelGridError(
+            "grid.reactances: equivalent needs the pooling-station plants at 400 kV "
+            f"(ists_re_plants.enabled); transformers left out here: {sorted(dedicated) or 'none'}")
+    table = pd.read_csv(_resolve(path)).set_index("model_branch")
+    column = f"x_{key}"
+    missing = sorted(set(table.index) - set(network.lines.index))
+    unfitted = sorted(set(network.lines.index[network.lines.bus0.isin(network.buses.index[
+        network.buses.kind.isin([TN_KIND, UPPER_KIND])])]) - set(table.index))
+    if missing or unfitted:
+        raise TwoLevelGridError(f"Equivalent reactances do not match the grid: not in the network {missing}, "
+                                f"without a fitted value {unfitted}")
+    before = network.lines.loc[table.index, "x"].copy()
+    network.lines.loc[table.index, "x"] = table[column]
+    return [{"component": "Line", "name": name, "level": "equivalent reactance", "bus0": None, "bus1": None,
+             "rating_mw": None, "circuits": None, "x_before": float(before[name]), "x_after": float(table.at[name, column])}
+            for name in table.index]

@@ -62,6 +62,7 @@ are read only at run time, by the options of the run configuration.
 | Tamil Nadu import limit | `data/source/grid_india_ttc_fy2025_26/transfer_capability_fy2025_26.csv` | Run time, `interstate.drawal_limit` | [Grid](05-imports-and-exports.md#tamil-nadu-import-limit-grid-india) |
 | Transmission outages | `data/source/srldc_system_operation_reports_fy2025_26/` (SRLDC monthly System Operation Reports), `data/source/powergrid_sop_fy2025_26/` (POWERGRID Southern Region-II outage statements); `data/model_inputs/tn_transmission_outages_FY2025_26.csv`, `tn_transmission_outages_unmapped_FY2025_26.csv`, `transmission_maintenance_norms_FY2025_26.csv` | Run time, `outages.grid` (`scripts/grid_outages.py`) | [Grid](04-transmission-grid.md#transmission-outages-optional) |
 | Transformers and plant connection levels | `data/source/srldc_transmission_elements/tn_icts_2026-03.csv`, `tn_plant_connection_levels.csv`; `data/model_inputs/tn_ict_capacity_by_area_FY2025_26.csv` | Run time, `grid.two_level` | [Grid](04-transmission-grid.md#two-voltage-levels-per-balancing-area-optional) |
+| Substation network and fitted reactances | `data/model_inputs/tn_substation_branches_FY2025_26.csv`, `tn_grid_equivalent_FY2025_26.csv` | Run time, `grid.reactances: equivalent` | [Grid](04-transmission-grid.md#reactances-from-the-substation-network-optional) |
 | Exchange trades and prices | `data/model_inputs/tn_exchange_trades_FY2025_26.csv`; `data/source/iex_dam_fy2025_26/iex_dam_tamil_nadu_hourly_fy2025_26.csv` | Run time, `exchange_trading` | [Grid](05-imports-and-exports.md#exchange-trading-at-iex-prices-optional) |
 
 ## File formats
@@ -177,6 +178,8 @@ then rebuild the model.
 | `data/reservoirs/*` | `scripts/scrape_tn_reservoirs.py` | Tamil Nadu Agriculture daily reservoir pages |
 | `data/source/grid_india_ttc_fy2025_26/*.csv` | `scripts/data_preparation/prepare_grid_india_ttc.py` | Grid-India PDFs in that folder |
 | `data/source/srldc_transmission_elements/*`, `tn_ict_capacity_by_area_FY2025_26.csv` | `scripts/data_preparation/prepare_tn_ict_inventory.py` | SRLDC compendiums |
+| `tn_lines_2023-05.csv`, `tn_substations.csv`, `tn_substation_branches_FY2025_26.csv` | `scripts/data_preparation/prepare_tn_substation_network.py` | SRLDC element compendium 2023, annual compendiums, grid workbook |
+| `tn_substation_keys.csv`, `tn_grid_equivalent_FY2025_26.csv` | `scripts/data_preparation/prepare_grid_equivalent.py` | Substation network, OpenStreetMap export, plant inventory |
 | `data/source/powergrid_sop_fy2025_26/*.csv` | `scripts/data_preparation/prepare_powergrid_outages.py` (`--download` fetches the PDFs; needs `pypdf`) | POWERGRID's monthly outage statements filed with CERC |
 | `data/source/srldc_system_operation_reports_fy2025_26/*.csv` | `scripts/data_preparation/prepare_srldc_outages.py` (`--import-from <folder or zip>`; needs `pypdf`) | SRLDC's monthly System Operation Reports |
 | `data/source/srldc_quarterly_reports_fy2025_26/*.csv` | `scripts/data_preparation/prepare_srldc_ict_constraints.py` (`--import-from <folder or zip>`; needs `pypdf`) | SRLDC's quarterly reports |

@@ -195,6 +195,14 @@ grid:
   # NNTPP and NLC STG2 (Villupuram) as operated beyond N-1 for up to 77% of a
   # month (data/source/srldc_quarterly_reports_fy2025_26).
   transformer_n_minus_1_exempt: []
+  # Reactances of the corridors and transformer branches: circuits (parallel
+  # reactance of each branch's own circuits or units) or equivalent (fitted to
+  # the substation-level network, scripts/data_preparation/prepare_grid_equivalent.py;
+  # needs ists_re_plants.enabled). equivalent_key: how a model bus's injection
+  # spreads over its substations in the fit (uniform, load, generation, mixed).
+  reactances: circuits
+  equivalent: data/model_inputs/tn_grid_equivalent_FY2025_26.csv
+  equivalent_key: mixed
 
 
 interstate:
