@@ -56,11 +56,16 @@ line compendium 2023 row 480 ckt 1,line,NLC STG2|230,NLC MINES1|230,230.0,1.2075
 line compendium 2023 row 481 ckt 1,line,NLC STG2|230,NLC MINES2|230,230.0,1.2075662759924386,0.22646442344045367,,,0,compendium 2023 row 481,Villupuram,Villupuram
 line compendium 2023 row 482 ckt 1,line,NNTPP|230,NLC MINES3|230,230.0,1.2075662759924386,0.22646442344045367,,,0,compendium 2023 row 482,Villupuram,Villupuram
 line compendium 2023 row 483 ckt 1,line,NNTPP|230,NLC MINES4|230,230.0,1.2075662759924386,0.22646442344045367,,,0,compendium 2023 row 483,Villupuram,Villupuram
+line compendium 2023 row 487 ckt 1,line,BAHOUR|230,KARAIKAL|230,230.0,156.43172778827977,27.404098298676747,,,0,compendium 2023 row 487,Puducherry,Puducherry
 line compendium 2023 row 488 ckt 1,line,BHAVINI|230,KANCHIPURAM|230,230.0,96.60530207939509,18.117153875236294,,,0,compendium 2023 row 488,Chennai South,Chennai South
 line compendium 2023 row 489 ckt 2,line,BHAVINI|230,KANCHIPURAM|230,230.0,96.60530207939509,18.117153875236294,,,0,compendium 2023 row 489,Chennai South,Chennai South
 line compendium 2023 row 490 ckt 1,line,MAPS|230,BHAVINI|230,230.0,0.332703213610586,0.06049149338374291,,,0,compendium 2023 row 490,Chennai South,Chennai South
 line compendium 2023 row 491 ckt 1,line,SIRUSERI|230,BHAVINI|230,230.0,43.472385935727786,8.152719243856332,,,0,compendium 2023 row 491,Chennai South,Chennai South
 line compendium 2023 row 492 ckt 2,line,SIRUSERI|230,BHAVINI|230,230.0,43.472385935727786,8.152719243856332,,,0,compendium 2023 row 492,Chennai South,Chennai South
+line compendium 2023 row 495 ckt 1,line,PONDY|230,BAHOUR|230,230.0,26.56645807183365,4.982217315689981,,,0,compendium 2023 row 495,Puducherry,Puducherry
+line compendium 2023 row 496 ckt 1,line,PONDY|230,THONDAMANATHAM|230,230.0,4.81328393194707,0.8432030245746692,,,0,compendium 2023 row 496,Puducherry,Puducherry
+line compendium 2023 row 497 ckt 2,line,PONDY|230,THONDAMANATHAM|230,230.0,3.6099629489603027,0.6324022684310019,,,0,compendium 2023 row 497,Puducherry,Puducherry
+line compendium 2023 row 498 ckt 1,line,PONDY|230,VILLIANUR|230,230.0,28.981590623818526,5.435146162570888,,,0,compendium 2023 row 498,Puducherry,Puducherry
 line compendium 2023 row 500 ckt 1,line,ABISHEKAPATTI|230,KAYATHAR 230/110|230,230.0,34.89630850661626,6.113221928166351,,,0,compendium 2023 row 500,Tirunelveli,Tirunelveli
 line compendium 2023 row 501 ckt 1,line,ABISHEKAPATTI|230,SANGANERI|230,230.0,137.1785920604915,24.03128620037807,,,0,compendium 2023 row 501,Tirunelveli,Tirunelveli
 line compendium 2023 row 502 ckt 1,line,ABISHEKAPATTI|230,UDAYATHUR|230,230.0,83.02914782608696,14.545252173913044,,,0,compendium 2023 row 502,Tirunelveli,Tirunelveli
@@ -380,6 +385,7 @@ circuit L0175,line,ALAMATHI|230,MOSUR|230,230,62.79344635160064,11.7761500188966
 circuit L0366,line,MOSUR|230,ATHIPATU|230,230,102.2822835538712,17.9180642721992,270.0,Chennai North–Vellore (230 kV),-1,grid workbook L0366,Vellore,Chennai North
 circuit L0525,line,NORTH CHENNAI PS|765,ARIYALUR|765,765,19.0123904,0.913990144,4208.0,Chennai North–Villupuram,1,grid workbook L0525,Chennai North,Villupuram
 circuit L0527,line,NORTH CHENNAI PS|765,ARIYALUR|765,765,19.0123904,0.913990144,4208.0,Chennai North–Villupuram,1,grid workbook L0527,Chennai North,Villupuram
+circuit L0062,line,S V CHATHRAM|400,PONDY|400,400,42.828,3.843168,1015.0,Chennai South–Puducherry,1,grid workbook L0062,Chennai South,Puducherry
 circuit L0023,line,KALIVANTHAPATU|400,THIRUVALAM-PG|400,400,35.07552,3.2832,1032.0,Chennai South–Vellore,1,grid workbook L0023,Chennai South,Vellore
 circuit L0024,line,KALIVANTHAPATU|400,THIRUVALAM-PG|400,400,35.07552,3.2832,1032.0,Chennai South–Vellore,1,grid workbook L0024,Chennai South,Vellore
 circuit L0291,line,KANCHIPURAM|230,THIRUVALAM-TN|230,230,62.79344635160064,11.77615001889664,260.0,Chennai South–Vellore (230 kV),1,grid workbook L0291,Chennai South,Vellore
@@ -491,6 +497,9 @@ circuit L0003,line,DHARAMAPURI|400,NAGAPATINAM-PS|400,400,52.0522524,2.502328464
 circuit L0004,line,DHARAMAPURI|400,NAGAPATINAM-PS|400,400,52.0522524,2.502328464,1537.0,Vellore–Villupuram,1,grid workbook L0004,Vellore,Villupuram
 circuit L0199,line,ARANI|230,SINGARAPET|230,230,118.3414950472474,22.19351349715136,260.0,Vellore–Villupuram (230 kV),-1,grid workbook L0199,Villupuram,Vellore
 circuit L0454,line,SINGARAPET|230,THIRUVANAMALAI|230,230,134.0398566351475,25.13755100187552,260.0,Vellore–Villupuram (230 kV),1,grid workbook L0454,Vellore,Villupuram
+circuit L0055,line,NNTPP|400,PONDY|400,400,21.912,1.966272,1015.0,Villupuram–Puducherry,1,grid workbook L0055,Villupuram,Puducherry
+circuit L0155,line,NLC STG2|230,KARAIKAL|230,230,122.6887336408197,23.00878542153651,260.0,Villupuram–Puducherry (230 kV),1,grid workbook L0155,Villupuram,Puducherry
+circuit L0156,line,NLC STG2|230,VILLIANUR|230,230,76.07667538751616,14.26725867674016,260.0,Villupuram–Puducherry (230 kV),1,grid workbook L0156,Villupuram,Puducherry
 ICT ALAMATHI 400/110 #1,transformer,ALAMATHI|400,ALAMATHI|230,400/110,100.0,2.5,190.0,Chennai North ICT 400/230+110 kV,1,tn_icts_2026-03.csv,Chennai North,Chennai North
 ICT ALAMATHI 400/110 #2,transformer,ALAMATHI|400,ALAMATHI|230,400/110,100.0,2.5,190.0,Chennai North ICT 400/230+110 kV,1,tn_icts_2026-03.csv,Chennai North,Chennai North
 ICT ALAMATHI 400/230 #3,transformer,ALAMATHI|400,ALAMATHI|230,400/230,63.492063492063494,1.5873015873015874,299.25,Chennai North ICT 400/230+110 kV,1,tn_icts_2026-03.csv,Chennai North,Chennai North
@@ -564,6 +573,9 @@ ICT PALAVADI 400/230 #1,transformer,PALAVADI|400,PALAVADI|230,400/230,63.4920634
 ICT PALAVADI 400/230 #2,transformer,PALAVADI|400,PALAVADI|230,400/230,63.492063492063494,1.5873015873015874,299.25,Vellore ICT 400/230+110 kV,1,tn_icts_2026-03.csv,Vellore,Vellore
 ICT PALAVADI 400/110 #3,transformer,PALAVADI|400,PALAVADI|230,400/110,100.0,2.5,190.0,Vellore ICT 400/230+110 kV,1,tn_icts_2026-03.csv,Vellore,Vellore
 ICT PALAVADI 400/110 #4,transformer,PALAVADI|400,PALAVADI|230,400/110,100.0,2.5,190.0,Vellore ICT 400/230+110 kV,1,tn_icts_2026-03.csv,Vellore,Vellore
+ICT PONDY 400/230 #1,transformer,PONDY|400,PONDY|230,400/230,63.492063492063494,1.5873015873015874,299.25,Puducherry ICT 400/230+110 kV,1,tn_icts_2026-03.csv,Puducherry,Puducherry
+ICT PONDY 400/230 #2,transformer,PONDY|400,PONDY|230,400/230,63.492063492063494,1.5873015873015874,299.25,Puducherry ICT 400/230+110 kV,1,tn_icts_2026-03.csv,Puducherry,Puducherry
+ICT PONDY 400/230 #3,transformer,PONDY|400,PONDY|230,400/230,40.0,1.0,475.0,Puducherry ICT 400/230+110 kV,1,tn_icts_2026-03.csv,Puducherry,Puducherry
 ICT PUGALUR-PG 400/230 #1,transformer,PUGALUR-PG|400,PUGALUR|230,400/230,63.492063492063494,1.5873015873015874,299.25,Trichy ICT 400/230+110 kV,1,tn_icts_2026-03.csv,Trichy,Trichy
 ICT PUGALUR-PG 400/230 #2,transformer,PUGALUR-PG|400,PUGALUR|230,400/230,63.492063492063494,1.5873015873015874,299.25,Trichy ICT 400/230+110 kV,1,tn_icts_2026-03.csv,Trichy,Trichy
 ICT PUGALUR-PG 400/230 #3,transformer,PUGALUR-PG|400,PUGALUR|230,400/230,40.0,1.0,475.0,Trichy ICT 400/230+110 kV,1,tn_icts_2026-03.csv,Trichy,Trichy

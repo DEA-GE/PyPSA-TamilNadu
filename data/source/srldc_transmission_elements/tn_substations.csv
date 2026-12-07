@@ -1,89 +1,89 @@
 substation,area,group_size,candidates,basis,levels
-ALAMATHI,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230;400
-ALANDUR CMRL,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-AMBATUR,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-ARS,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-ATHIPATU,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-BASIN BRIDGE,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-CAUVERY,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-CMRL CENTRAL,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-ENNORE SEZ,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,400
-ETPS,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-GUINDY,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-GUMMIDIPOONDI,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-KAMACHI,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-KILPAUK,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-KILPAUK GIS,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-KORATTUR,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-KOYAMBEDU,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-KOYAMBEDU GIS,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-MAMBALAM,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-MANALI,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230;400
-MYCHELIN,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-MYLAPORE,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-MYLAPORE-GIS,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-NCTPS STG1,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-NCTPS STG2,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230;400
-NCTPS STG3,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,765
-NORTH CHENNAI PS,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,765
-OPG,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-PORUR,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-PULIYANTHOP,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230;400
-RA PURAM,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-SURYA DEV,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-TARAMANI,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-THERVOI KANDIGAI,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-TIRUVERKADU,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-TNEB HQ,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-TONDIARPET,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-VALLUR,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,400
-VYSARPADI,Chennai North,39,Chennai North,NORTH CHENNAI PS: transformer inventory (NORTH CHENNAI PS) | NORTH CHENNAI PS: workbook circuit L0525 | NORTH CHENNAI PS: workbook circuit L0527 | ...,230
-ACHARAPAKKAM,Chennai South,19,Chennai South,KALIVANTHAPATU: transformer inventory (KALIVANTHAPATU) | KALIVANTHAPATU: workbook circuit L0025 | KALIVANTHAPATU: workbook circuit L0026 | ...,230
-BHAVINI,Chennai South,19,Chennai South,KALIVANTHAPATU: transformer inventory (KALIVANTHAPATU) | KALIVANTHAPATU: workbook circuit L0025 | KALIVANTHAPATU: workbook circuit L0026 | ...,230
-ECHUR,Chennai South,19,Chennai South,KALIVANTHAPATU: transformer inventory (KALIVANTHAPATU) | KALIVANTHAPATU: workbook circuit L0025 | KALIVANTHAPATU: workbook circuit L0026 | ...,230
-HYUNDAI,Chennai South,19,Chennai South,KALIVANTHAPATU: transformer inventory (KALIVANTHAPATU) | KALIVANTHAPATU: workbook circuit L0025 | KALIVANTHAPATU: workbook circuit L0026 | ...,230
-KADAPERI,Chennai South,19,Chennai South,KALIVANTHAPATU: transformer inventory (KALIVANTHAPATU) | KALIVANTHAPATU: workbook circuit L0025 | KALIVANTHAPATU: workbook circuit L0026 | ...,230
-KALIVANTHAPATU,Chennai South,19,Chennai South,KALIVANTHAPATU: transformer inventory (KALIVANTHAPATU) | KALIVANTHAPATU: workbook circuit L0025 | KALIVANTHAPATU: workbook circuit L0026 | ...,230;400
-KANCHIPURAM,Chennai South,19,Chennai South,KALIVANTHAPATU: transformer inventory (KALIVANTHAPATU) | KALIVANTHAPATU: workbook circuit L0025 | KALIVANTHAPATU: workbook circuit L0026 | ...,230
-KITZ,Chennai South,19,Chennai South,KALIVANTHAPATU: transformer inventory (KALIVANTHAPATU) | KALIVANTHAPATU: workbook circuit L0025 | KALIVANTHAPATU: workbook circuit L0026 | ...,230
-MAMBAKAM,Chennai South,19,Chennai South,KALIVANTHAPATU: transformer inventory (KALIVANTHAPATU) | KALIVANTHAPATU: workbook circuit L0025 | KALIVANTHAPATU: workbook circuit L0026 | ...,230
-MAPS,Chennai South,19,Chennai South,KALIVANTHAPATU: transformer inventory (KALIVANTHAPATU) | KALIVANTHAPATU: workbook circuit L0025 | KALIVANTHAPATU: workbook circuit L0026 | ...,230
-NOKIA,Chennai South,19,Chennai South,KALIVANTHAPATU: transformer inventory (KALIVANTHAPATU) | KALIVANTHAPATU: workbook circuit L0025 | KALIVANTHAPATU: workbook circuit L0026 | ...,230
-OMEGA,Chennai South,19,Chennai South,KALIVANTHAPATU: transformer inventory (KALIVANTHAPATU) | KALIVANTHAPATU: workbook circuit L0025 | KALIVANTHAPATU: workbook circuit L0026 | ...,230
-ORAGADAM,Chennai South,19,Chennai South,KALIVANTHAPATU: transformer inventory (KALIVANTHAPATU) | KALIVANTHAPATU: workbook circuit L0025 | KALIVANTHAPATU: workbook circuit L0026 | ...,230
-S V CHATHRAM,Chennai South,19,Chennai South,KALIVANTHAPATU: transformer inventory (KALIVANTHAPATU) | KALIVANTHAPATU: workbook circuit L0025 | KALIVANTHAPATU: workbook circuit L0026 | ...,230;400
-SHOLINGANALLUR,Chennai South,19,Chennai South,KALIVANTHAPATU: transformer inventory (KALIVANTHAPATU) | KALIVANTHAPATU: workbook circuit L0025 | KALIVANTHAPATU: workbook circuit L0026 | ...,230;400
-SIRUSERI,Chennai South,19,Chennai South,KALIVANTHAPATU: transformer inventory (KALIVANTHAPATU) | KALIVANTHAPATU: workbook circuit L0025 | KALIVANTHAPATU: workbook circuit L0026 | ...,230
-SP KOVIL,Chennai South,19,Chennai South,KALIVANTHAPATU: transformer inventory (KALIVANTHAPATU) | KALIVANTHAPATU: workbook circuit L0025 | KALIVANTHAPATU: workbook circuit L0026 | ...,230
-SRIPERUMBUDUR,Chennai South,19,Chennai South,KALIVANTHAPATU: transformer inventory (KALIVANTHAPATU) | KALIVANTHAPATU: workbook circuit L0025 | KALIVANTHAPATU: workbook circuit L0026 | ...,230;400
-VEERAPURAM,Chennai South,19,Chennai South,KALIVANTHAPATU: transformer inventory (KALIVANTHAPATU) | KALIVANTHAPATU: workbook circuit L0025 | KALIVANTHAPATU: workbook circuit L0026 | ...,230
-ALIYAR,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230
-ANAIKADAVU,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230;400
-ARASUR,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230
-ARASUR-PG,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230;400
-COIMBATORE,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230
-KADAMPARAI,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230
-KARAMADAI,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230;400
-KARUR PS,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,400
-KARUVALUR,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230
-KUNDAH2,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230
-KUNDAH3,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230
-KUNDAH4,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230
-KURKATHI,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230
-MYWADI,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230;400
-OTHAKALMANDAPAM,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230
-PALLADAM,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230
-PERIYAPATTI,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230
-PONNAPURAM,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230
-PUGALUR HVDC,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,400
-PUSHEP,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230
-RASIPALAYAM,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230;400
-REGEN,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230
-SADAYAPALAYAM,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230
-SUZLON,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230
-THIRUPUR,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230
-THUDIYALUR,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230
-UDUMALPET,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | KARUR PS: transformer inventory (KARUR PS) | KARUR PS: workbook circuit L0520 | ...,230
+ALAMATHI,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230;400
+ALANDUR CMRL,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+AMBATUR,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+ARS,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+ATHIPATU,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+BASIN BRIDGE,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+CAUVERY,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+CMRL CENTRAL,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+ENNORE SEZ,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,400
+ETPS,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+GUINDY,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+GUMMIDIPOONDI,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+KAMACHI,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+KILPAUK,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+KILPAUK GIS,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+KORATTUR,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+KOYAMBEDU,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+KOYAMBEDU GIS,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+MAMBALAM,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+MANALI,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230;400
+MYCHELIN,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+MYLAPORE,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+MYLAPORE-GIS,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+NCTPS STG1,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+NCTPS STG2,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230;400
+NCTPS STG3,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,765
+NORTH CHENNAI PS,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,765
+OPG,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+PORUR,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+PULIYANTHOP,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230;400
+RA PURAM,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+SURYA DEV,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+TARAMANI,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+THERVOI KANDIGAI,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+TIRUVERKADU,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+TNEB HQ,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+TONDIARPET,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+VALLUR,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,400
+VYSARPADI,Chennai North,39,Chennai North,SURYA DEV: workbook circuit L0462 | ENNORE SEZ: workbook circuit L0544 | MANALI: transformer inventory (MANALI) | ...,230
+ACHARAPAKKAM,Chennai South,19,Chennai South,VEERAPURAM: workbook circuit L0505 | VEERAPURAM: workbook circuit L0506 | ECHUR: workbook circuit L0197 | ...,230
+BHAVINI,Chennai South,19,Chennai South,VEERAPURAM: workbook circuit L0505 | VEERAPURAM: workbook circuit L0506 | ECHUR: workbook circuit L0197 | ...,230
+ECHUR,Chennai South,19,Chennai South,VEERAPURAM: workbook circuit L0505 | VEERAPURAM: workbook circuit L0506 | ECHUR: workbook circuit L0197 | ...,230
+HYUNDAI,Chennai South,19,Chennai South,VEERAPURAM: workbook circuit L0505 | VEERAPURAM: workbook circuit L0506 | ECHUR: workbook circuit L0197 | ...,230
+KADAPERI,Chennai South,19,Chennai South,VEERAPURAM: workbook circuit L0505 | VEERAPURAM: workbook circuit L0506 | ECHUR: workbook circuit L0197 | ...,230
+KALIVANTHAPATU,Chennai South,19,Chennai South,VEERAPURAM: workbook circuit L0505 | VEERAPURAM: workbook circuit L0506 | ECHUR: workbook circuit L0197 | ...,230;400
+KANCHIPURAM,Chennai South,19,Chennai South,VEERAPURAM: workbook circuit L0505 | VEERAPURAM: workbook circuit L0506 | ECHUR: workbook circuit L0197 | ...,230
+KITZ,Chennai South,19,Chennai South,VEERAPURAM: workbook circuit L0505 | VEERAPURAM: workbook circuit L0506 | ECHUR: workbook circuit L0197 | ...,230
+MAMBAKAM,Chennai South,19,Chennai South,VEERAPURAM: workbook circuit L0505 | VEERAPURAM: workbook circuit L0506 | ECHUR: workbook circuit L0197 | ...,230
+MAPS,Chennai South,19,Chennai South,VEERAPURAM: workbook circuit L0505 | VEERAPURAM: workbook circuit L0506 | ECHUR: workbook circuit L0197 | ...,230
+NOKIA,Chennai South,19,Chennai South,VEERAPURAM: workbook circuit L0505 | VEERAPURAM: workbook circuit L0506 | ECHUR: workbook circuit L0197 | ...,230
+OMEGA,Chennai South,19,Chennai South,VEERAPURAM: workbook circuit L0505 | VEERAPURAM: workbook circuit L0506 | ECHUR: workbook circuit L0197 | ...,230
+ORAGADAM,Chennai South,19,Chennai South,VEERAPURAM: workbook circuit L0505 | VEERAPURAM: workbook circuit L0506 | ECHUR: workbook circuit L0197 | ...,230
+S V CHATHRAM,Chennai South,19,Chennai South,VEERAPURAM: workbook circuit L0505 | VEERAPURAM: workbook circuit L0506 | ECHUR: workbook circuit L0197 | ...,230;400
+SHOLINGANALLUR,Chennai South,19,Chennai South,VEERAPURAM: workbook circuit L0505 | VEERAPURAM: workbook circuit L0506 | ECHUR: workbook circuit L0197 | ...,230;400
+SIRUSERI,Chennai South,19,Chennai South,VEERAPURAM: workbook circuit L0505 | VEERAPURAM: workbook circuit L0506 | ECHUR: workbook circuit L0197 | ...,230
+SP KOVIL,Chennai South,19,Chennai South,VEERAPURAM: workbook circuit L0505 | VEERAPURAM: workbook circuit L0506 | ECHUR: workbook circuit L0197 | ...,230
+SRIPERUMBUDUR,Chennai South,19,Chennai South,VEERAPURAM: workbook circuit L0505 | VEERAPURAM: workbook circuit L0506 | ECHUR: workbook circuit L0197 | ...,230;400
+VEERAPURAM,Chennai South,19,Chennai South,VEERAPURAM: workbook circuit L0505 | VEERAPURAM: workbook circuit L0506 | ECHUR: workbook circuit L0197 | ...,230
+ALIYAR,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230
+ANAIKADAVU,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230;400
+ARASUR,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230
+ARASUR-PG,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230;400
+COIMBATORE,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230
+KADAMPARAI,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230
+KARAMADAI,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230;400
+KARUR PS,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,400
+KARUVALUR,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230
+KUNDAH2,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230
+KUNDAH3,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230
+KUNDAH4,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230
+KURKATHI,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230
+MYWADI,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230;400
+OTHAKALMANDAPAM,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230
+PALLADAM,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230
+PERIYAPATTI,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230
+PONNAPURAM,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230
+PUGALUR HVDC,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,400
+PUSHEP,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230
+RASIPALAYAM,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230;400
+REGEN,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230
+SADAYAPALAYAM,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230
+SUZLON,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230
+THIRUPUR,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230
+THUDIYALUR,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230
+UDUMALPET,Coimbatore,27,Coimbatore,ARASUR-PG: transformer inventory (ARASUR-PG) | RASIPALAYAM: transformer inventory (RASIPALAYAM) | RASIPALAYAM: workbook circuit L0121 | ...,230
 ANTHIYUR,Erode,21,Erode,MTPS: workbook circuit L0373 | GOBI: workbook circuit L0202 | GOBI: workbook circuit L0237 | ...,230
 DEVIYAKURICHI,Erode,21,Erode,MTPS: workbook circuit L0373 | GOBI: workbook circuit L0202 | GOBI: workbook circuit L0237 | ...,230
 ERODE GIS,Erode,21,Erode,MTPS: workbook circuit L0373 | GOBI: workbook circuit L0202 | GOBI: workbook circuit L0237 | ...,230
@@ -106,128 +106,133 @@ SINGIPURAM,Erode,21,Erode,MTPS: workbook circuit L0373 | GOBI: workbook circuit 
 THINGALUR,Erode,21,Erode,MTPS: workbook circuit L0373 | GOBI: workbook circuit L0202 | GOBI: workbook circuit L0237 | ...,230
 UNJANAI,Erode,21,Erode,MTPS: workbook circuit L0373 | GOBI: workbook circuit L0202 | GOBI: workbook circuit L0237 | ...,230
 VALAYAPATTY,Erode,21,Erode,MTPS: workbook circuit L0373 | GOBI: workbook circuit L0202 | GOBI: workbook circuit L0237 | ...,230
-AGETL,Madurai,16,Madurai,MADURAI-PG: transformer inventory (MADURAI-PG) | MADURAI-PG: workbook circuit L0038 | MADURAI-PG: workbook circuit L0034 | ...,230
-ALAGAR KOVIL,Madurai,16,Madurai,MADURAI-PG: transformer inventory (MADURAI-PG) | MADURAI-PG: workbook circuit L0038 | MADURAI-PG: workbook circuit L0034 | ...,230
-CHECKANURANI,Madurai,16,Madurai,MADURAI-PG: transformer inventory (MADURAI-PG) | MADURAI-PG: workbook circuit L0038 | MADURAI-PG: workbook circuit L0034 | ...,230
-KAMUTHI,Madurai,16,Madurai,MADURAI-PG: transformer inventory (MADURAI-PG) | MADURAI-PG: workbook circuit L0038 | MADURAI-PG: workbook circuit L0034 | ...,230;400
-KARAIKUDI 230/110,Madurai,16,Madurai,MADURAI-PG: transformer inventory (MADURAI-PG) | MADURAI-PG: workbook circuit L0038 | MADURAI-PG: workbook circuit L0034 | ...,230
-KARAIKUDI-PG,Madurai,16,Madurai,MADURAI-PG: transformer inventory (MADURAI-PG) | MADURAI-PG: workbook circuit L0038 | MADURAI-PG: workbook circuit L0034 | ...,230;400
-KAVANUR,Madurai,16,Madurai,MADURAI-PG: transformer inventory (MADURAI-PG) | MADURAI-PG: workbook circuit L0038 | MADURAI-PG: workbook circuit L0034 | ...,230
-KINNIMANGALAM,Madurai,16,Madurai,MADURAI-PG: transformer inventory (MADURAI-PG) | MADURAI-PG: workbook circuit L0038 | MADURAI-PG: workbook circuit L0034 | ...,230
-KSPL,Madurai,16,Madurai,MADURAI-PG: transformer inventory (MADURAI-PG) | MADURAI-PG: workbook circuit L0038 | MADURAI-PG: workbook circuit L0034 | ...,230
-MADURAI-PG,Madurai,16,Madurai,MADURAI-PG: transformer inventory (MADURAI-PG) | MADURAI-PG: workbook circuit L0038 | MADURAI-PG: workbook circuit L0034 | ...,400
-PASUMALAI,Madurai,16,Madurai,MADURAI-PG: transformer inventory (MADURAI-PG) | MADURAI-PG: workbook circuit L0038 | MADURAI-PG: workbook circuit L0034 | ...,230
-RENGANATHAPURAM,Madurai,16,Madurai,MADURAI-PG: transformer inventory (MADURAI-PG) | MADURAI-PG: workbook circuit L0038 | MADURAI-PG: workbook circuit L0034 | ...,230
-SAMAYANALLUR,Madurai,16,Madurai,MADURAI-PG: transformer inventory (MADURAI-PG) | MADURAI-PG: workbook circuit L0038 | MADURAI-PG: workbook circuit L0034 | ...,230
-SEMPATTI,Madurai,16,Madurai,MADURAI-PG: transformer inventory (MADURAI-PG) | MADURAI-PG: workbook circuit L0038 | MADURAI-PG: workbook circuit L0034 | ...,230
+AGETL,Madurai,16,Madurai,PASUMALAI: workbook circuit L0195 | PASUMALAI: workbook circuit L0425 | PASUMALAI: workbook circuit L0428 | ...,230
+ALAGAR KOVIL,Madurai,16,Madurai,PASUMALAI: workbook circuit L0195 | PASUMALAI: workbook circuit L0425 | PASUMALAI: workbook circuit L0428 | ...,230
+CHECKANURANI,Madurai,16,Madurai,PASUMALAI: workbook circuit L0195 | PASUMALAI: workbook circuit L0425 | PASUMALAI: workbook circuit L0428 | ...,230
+KAMUTHI,Madurai,16,Madurai,PASUMALAI: workbook circuit L0195 | PASUMALAI: workbook circuit L0425 | PASUMALAI: workbook circuit L0428 | ...,230;400
+KARAIKUDI 230/110,Madurai,16,Madurai,PASUMALAI: workbook circuit L0195 | PASUMALAI: workbook circuit L0425 | PASUMALAI: workbook circuit L0428 | ...,230
+KARAIKUDI-PG,Madurai,16,Madurai,PASUMALAI: workbook circuit L0195 | PASUMALAI: workbook circuit L0425 | PASUMALAI: workbook circuit L0428 | ...,230;400
+KAVANUR,Madurai,16,Madurai,PASUMALAI: workbook circuit L0195 | PASUMALAI: workbook circuit L0425 | PASUMALAI: workbook circuit L0428 | ...,230
+KINNIMANGALAM,Madurai,16,Madurai,PASUMALAI: workbook circuit L0195 | PASUMALAI: workbook circuit L0425 | PASUMALAI: workbook circuit L0428 | ...,230
+KSPL,Madurai,16,Madurai,PASUMALAI: workbook circuit L0195 | PASUMALAI: workbook circuit L0425 | PASUMALAI: workbook circuit L0428 | ...,230
+MADURAI-PG,Madurai,16,Madurai,PASUMALAI: workbook circuit L0195 | PASUMALAI: workbook circuit L0425 | PASUMALAI: workbook circuit L0428 | ...,400
+PASUMALAI,Madurai,16,Madurai,PASUMALAI: workbook circuit L0195 | PASUMALAI: workbook circuit L0425 | PASUMALAI: workbook circuit L0428 | ...,230
+RENGANATHAPURAM,Madurai,16,Madurai,PASUMALAI: workbook circuit L0195 | PASUMALAI: workbook circuit L0425 | PASUMALAI: workbook circuit L0428 | ...,230
+SAMAYANALLUR,Madurai,16,Madurai,PASUMALAI: workbook circuit L0195 | PASUMALAI: workbook circuit L0425 | PASUMALAI: workbook circuit L0428 | ...,230
+SEMPATTI,Madurai,16,Madurai,PASUMALAI: workbook circuit L0195 | PASUMALAI: workbook circuit L0425 | PASUMALAI: workbook circuit L0428 | ...,230
 THAPAKUNDU,Madurai,1,Madurai,THAPAKUNDU: transformer inventory (THAPAKUNDU) | THAPAKUNDU: workbook circuit L0095 | THAPAKUNDU: workbook circuit L0096,230;400
-THENI,Madurai,16,Madurai,MADURAI-PG: transformer inventory (MADURAI-PG) | MADURAI-PG: workbook circuit L0038 | MADURAI-PG: workbook circuit L0034 | ...,230
-VALATHUR,Madurai,16,Madurai,MADURAI-PG: transformer inventory (MADURAI-PG) | MADURAI-PG: workbook circuit L0038 | MADURAI-PG: workbook circuit L0034 | ...,230
-230KVMAINBUS,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,
-ABISHEKAPATTI,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-AMUDHAPURAM,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-ANUPANKULAM,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-BETAM,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,
-COASTAL,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,400
-CSES,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-GIREL,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,
-GRT,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,
-IND BHARATH,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-IND BHARATH 2,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-KANARPATTI,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230;400
-KAYATHAR 230/110,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-KAYATHAR 400/230/110,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230;400
-KKNPP,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230;400
-KODIKURCHI,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-MILAVITTAN,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-MYTRAH,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,
-NALLAMANAICKENPATTI,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-NELLAI RENEW,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-NLC REFEX,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-NLC SOLAR,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-NTPL,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,400
-ORANGE,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,
-OTTAPIDARAM,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230;400
-RENEW,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-SANGANERI,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-SANGRAPERI,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-SAVASPURAM,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-SEPC,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,400
-SR PUDUR,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-STERLITE,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-THENAMPATTY,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230;400
+THENI,Madurai,16,Madurai,PASUMALAI: workbook circuit L0195 | PASUMALAI: workbook circuit L0425 | PASUMALAI: workbook circuit L0428 | ...,230
+VALATHUR,Madurai,16,Madurai,PASUMALAI: workbook circuit L0195 | PASUMALAI: workbook circuit L0425 | PASUMALAI: workbook circuit L0428 | ...,230
+BAHOUR,Puducherry,5,Puducherry,KARAIKAL: workbook circuit L0155 | PONDY: transformer inventory (PONDY) | PONDY: workbook circuit L0062 | ...,230
+KARAIKAL,Puducherry,5,Puducherry,KARAIKAL: workbook circuit L0155 | PONDY: transformer inventory (PONDY) | PONDY: workbook circuit L0062 | ...,230
+PONDY,Puducherry,5,Puducherry,KARAIKAL: workbook circuit L0155 | PONDY: transformer inventory (PONDY) | PONDY: workbook circuit L0062 | ...,230;400
+THONDAMANATHAM,Puducherry,5,Puducherry,KARAIKAL: workbook circuit L0155 | PONDY: transformer inventory (PONDY) | PONDY: workbook circuit L0062 | ...,230
+VILLIANUR,Puducherry,5,Puducherry,KARAIKAL: workbook circuit L0155 | PONDY: transformer inventory (PONDY) | PONDY: workbook circuit L0062 | ...,230
+230KVMAINBUS,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,
+ABISHEKAPATTI,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+AMUDHAPURAM,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+ANUPANKULAM,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+BETAM,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,
+COASTAL,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,400
+CSES,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+GIREL,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,
+GRT,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,
+IND BHARATH,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+IND BHARATH 2,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+KANARPATTI,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230;400
+KAYATHAR 230/110,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+KAYATHAR 400/230/110,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230;400
+KKNPP,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230;400
+KODIKURCHI,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+MILAVITTAN,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+MYTRAH,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,
+NALLAMANAICKENPATTI,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+NELLAI RENEW,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+NLC REFEX,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+NLC SOLAR,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+NTPL,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,400
+ORANGE,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,
+OTTAPIDARAM,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230;400
+RENEW,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+SANGANERI,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+SANGRAPERI,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+SAVASPURAM,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+SEPC,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,400
+SR PUDUR,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+STERLITE,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+THENAMPATTY,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230;400
 TIRUCHULI,Tirunelveli,1,Tirunelveli,TIRUCHULI: workbook circuit L0284 | TIRUCHULI: workbook circuit L0285 | TIRUCHULI: workbook circuit L0286 | ...,230
-TIRUNELVELI-PG,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,400
-TTGS,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,400
-TTGSNTPC_230,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,
-TTPS,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-TTPS-AUTO,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-TUTICORIN-PS,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,400
-UDANGUDI,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,400
-UDAYATHUR,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-VAGAIKULAM,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-VEERANAM,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-VELAPANERI,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-VILLISERI,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-VIRUDHUNAGAR,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,400;765
-WELSPUN,Tirunelveli,47,Tirunelveli,ABISHEKAPATTI: transformer inventory (TIRUNELVELI-PG) | ABISHEKAPATTI: workbook circuit L0135 | ABISHEKAPATTI: workbook circuit L0136 | ...,230
-ALUNDUR,Trichy,22,Trichy,PUDUKOTAI: workbook circuit L0301 | MANDIPATTI: workbook circuit L0169 | TRICHY-PG: transformer inventory (TRICHY-PG) | ...,230
-EACHANGADU,Trichy,22,Trichy,PUDUKOTAI: workbook circuit L0301 | MANDIPATTI: workbook circuit L0169 | TRICHY-PG: transformer inventory (TRICHY-PG) | ...,230
-JAMBUNATHAPURAM,Trichy,22,Trichy,PUDUKOTAI: workbook circuit L0301 | MANDIPATTI: workbook circuit L0169 | TRICHY-PG: transformer inventory (TRICHY-PG) | ...,230
-KADALANGUDY,Trichy,22,Trichy,PUDUKOTAI: workbook circuit L0301 | MANDIPATTI: workbook circuit L0169 | TRICHY-PG: transformer inventory (TRICHY-PG) | ...,230
-KARAMBAYAM,Trichy,22,Trichy,PUDUKOTAI: workbook circuit L0301 | MANDIPATTI: workbook circuit L0169 | TRICHY-PG: transformer inventory (TRICHY-PG) | ...,230
-KUMBAKONAM,Trichy,22,Trichy,PUDUKOTAI: workbook circuit L0301 | MANDIPATTI: workbook circuit L0169 | TRICHY-PG: transformer inventory (TRICHY-PG) | ...,230
-MANDIPATTI,Trichy,22,Trichy,PUDUKOTAI: workbook circuit L0301 | MANDIPATTI: workbook circuit L0169 | TRICHY-PG: transformer inventory (TRICHY-PG) | ...,230
-NAGAI POWER,Trichy,22,Trichy,PUDUKOTAI: workbook circuit L0301 | MANDIPATTI: workbook circuit L0169 | TRICHY-PG: transformer inventory (TRICHY-PG) | ...,230
-PARUTHIYUR,Trichy,22,Trichy,PUDUKOTAI: workbook circuit L0301 | MANDIPATTI: workbook circuit L0169 | TRICHY-PG: transformer inventory (TRICHY-PG) | ...,230
-PERMBALUR,Trichy,22,Trichy,PUDUKOTAI: workbook circuit L0301 | MANDIPATTI: workbook circuit L0169 | TRICHY-PG: transformer inventory (TRICHY-PG) | ...,230
-POIYUR,Trichy,22,Trichy,PUDUKOTAI: workbook circuit L0301 | MANDIPATTI: workbook circuit L0169 | TRICHY-PG: transformer inventory (TRICHY-PG) | ...,230
-PPNALUR,Trichy,22,Trichy,PUDUKOTAI: workbook circuit L0301 | MANDIPATTI: workbook circuit L0169 | TRICHY-PG: transformer inventory (TRICHY-PG) | ...,230
-PUDUKOTAI,Trichy,22,Trichy,PUDUKOTAI: workbook circuit L0301 | MANDIPATTI: workbook circuit L0169 | TRICHY-PG: transformer inventory (TRICHY-PG) | ...,230
-PUGALUR,Trichy,22,Trichy,PUDUKOTAI: workbook circuit L0301 | MANDIPATTI: workbook circuit L0169 | TRICHY-PG: transformer inventory (TRICHY-PG) | ...,230
-PUGALUR-PG,Trichy,22,Trichy,PUDUKOTAI: workbook circuit L0301 | MANDIPATTI: workbook circuit L0169 | TRICHY-PG: transformer inventory (TRICHY-PG) | ...,400
-SAMAYAPURAM,Trichy,22,Trichy,PUDUKOTAI: workbook circuit L0301 | MANDIPATTI: workbook circuit L0169 | TRICHY-PG: transformer inventory (TRICHY-PG) | ...,230
+TIRUNELVELI-PG,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,400
+TTGS,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,400
+TTGSNTPC_230,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,
+TTPS,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+TTPS-AUTO,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+TUTICORIN-PS,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,400
+UDANGUDI,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,400
+UDAYATHUR,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+VAGAIKULAM,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+VEERANAM,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+VELAPANERI,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+VILLISERI,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+VIRUDHUNAGAR,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,400;765
+WELSPUN,Tirunelveli,47,Tirunelveli,KKNPP: transformer inventory (KKNPP) | SAVASPURAM: workbook circuit L0221 | TTGS: transformer inventory (TTGS) | ...,230
+ALUNDUR,Trichy,22,Trichy,PUGALUR: transformer inventory (PUGALUR-PG) | PUGALUR: workbook circuit L0422 | PUGALUR: workbook circuit L0423 | ...,230
+EACHANGADU,Trichy,22,Trichy,PUGALUR: transformer inventory (PUGALUR-PG) | PUGALUR: workbook circuit L0422 | PUGALUR: workbook circuit L0423 | ...,230
+JAMBUNATHAPURAM,Trichy,22,Trichy,PUGALUR: transformer inventory (PUGALUR-PG) | PUGALUR: workbook circuit L0422 | PUGALUR: workbook circuit L0423 | ...,230
+KADALANGUDY,Trichy,22,Trichy,PUGALUR: transformer inventory (PUGALUR-PG) | PUGALUR: workbook circuit L0422 | PUGALUR: workbook circuit L0423 | ...,230
+KARAMBAYAM,Trichy,22,Trichy,PUGALUR: transformer inventory (PUGALUR-PG) | PUGALUR: workbook circuit L0422 | PUGALUR: workbook circuit L0423 | ...,230
+KUMBAKONAM,Trichy,22,Trichy,PUGALUR: transformer inventory (PUGALUR-PG) | PUGALUR: workbook circuit L0422 | PUGALUR: workbook circuit L0423 | ...,230
+MANDIPATTI,Trichy,22,Trichy,PUGALUR: transformer inventory (PUGALUR-PG) | PUGALUR: workbook circuit L0422 | PUGALUR: workbook circuit L0423 | ...,230
+NAGAI POWER,Trichy,22,Trichy,PUGALUR: transformer inventory (PUGALUR-PG) | PUGALUR: workbook circuit L0422 | PUGALUR: workbook circuit L0423 | ...,230
+PARUTHIYUR,Trichy,22,Trichy,PUGALUR: transformer inventory (PUGALUR-PG) | PUGALUR: workbook circuit L0422 | PUGALUR: workbook circuit L0423 | ...,230
+PERMBALUR,Trichy,22,Trichy,PUGALUR: transformer inventory (PUGALUR-PG) | PUGALUR: workbook circuit L0422 | PUGALUR: workbook circuit L0423 | ...,230
+POIYUR,Trichy,22,Trichy,PUGALUR: transformer inventory (PUGALUR-PG) | PUGALUR: workbook circuit L0422 | PUGALUR: workbook circuit L0423 | ...,230
+PPNALUR,Trichy,22,Trichy,PUGALUR: transformer inventory (PUGALUR-PG) | PUGALUR: workbook circuit L0422 | PUGALUR: workbook circuit L0423 | ...,230
+PUDUKOTAI,Trichy,22,Trichy,PUGALUR: transformer inventory (PUGALUR-PG) | PUGALUR: workbook circuit L0422 | PUGALUR: workbook circuit L0423 | ...,230
+PUGALUR,Trichy,22,Trichy,PUGALUR: transformer inventory (PUGALUR-PG) | PUGALUR: workbook circuit L0422 | PUGALUR: workbook circuit L0423 | ...,230
+PUGALUR-PG,Trichy,22,Trichy,PUGALUR: transformer inventory (PUGALUR-PG) | PUGALUR: workbook circuit L0422 | PUGALUR: workbook circuit L0423 | ...,400
+SAMAYAPURAM,Trichy,22,Trichy,PUGALUR: transformer inventory (PUGALUR-PG) | PUGALUR: workbook circuit L0422 | PUGALUR: workbook circuit L0423 | ...,230
 SPRING-PGLR,Trichy,1,Trichy,"SPRING-PGLR: workbook circuit L0161 | SPRING-PGLR: hint: Workbook circuit L0161 (Erode-Trichy) joins it to Paramathy, which OSM (way/340337148) places in Erode; the plant is the REA seller PGLR_SREPL in Trichy",230
-THANJAVUR,Trichy,22,Trichy,PUDUKOTAI: workbook circuit L0301 | MANDIPATTI: workbook circuit L0169 | TRICHY-PG: transformer inventory (TRICHY-PG) | ...,230
-THIRUVARUR,Trichy,22,Trichy,PUDUKOTAI: workbook circuit L0301 | MANDIPATTI: workbook circuit L0169 | TRICHY-PG: transformer inventory (TRICHY-PG) | ...,230
-THUVAKUDI,Trichy,22,Trichy,PUDUKOTAI: workbook circuit L0301 | MANDIPATTI: workbook circuit L0169 | TRICHY-PG: transformer inventory (TRICHY-PG) | ...,230
-TRICHY,Trichy,22,Trichy,PUDUKOTAI: workbook circuit L0301 | MANDIPATTI: workbook circuit L0169 | TRICHY-PG: transformer inventory (TRICHY-PG) | ...,230
-TRICHY-PG,Trichy,22,Trichy,PUDUKOTAI: workbook circuit L0301 | MANDIPATTI: workbook circuit L0169 | TRICHY-PG: transformer inventory (TRICHY-PG) | ...,400
-VELLALVDUTHI,Trichy,22,Trichy,PUDUKOTAI: workbook circuit L0301 | MANDIPATTI: workbook circuit L0169 | TRICHY-PG: transformer inventory (TRICHY-PG) | ...,230;400
+THANJAVUR,Trichy,22,Trichy,PUGALUR: transformer inventory (PUGALUR-PG) | PUGALUR: workbook circuit L0422 | PUGALUR: workbook circuit L0423 | ...,230
+THIRUVARUR,Trichy,22,Trichy,PUGALUR: transformer inventory (PUGALUR-PG) | PUGALUR: workbook circuit L0422 | PUGALUR: workbook circuit L0423 | ...,230
+THUVAKUDI,Trichy,22,Trichy,PUGALUR: transformer inventory (PUGALUR-PG) | PUGALUR: workbook circuit L0422 | PUGALUR: workbook circuit L0423 | ...,230
+TRICHY,Trichy,22,Trichy,PUGALUR: transformer inventory (PUGALUR-PG) | PUGALUR: workbook circuit L0422 | PUGALUR: workbook circuit L0423 | ...,230
+TRICHY-PG,Trichy,22,Trichy,PUGALUR: transformer inventory (PUGALUR-PG) | PUGALUR: workbook circuit L0422 | PUGALUR: workbook circuit L0423 | ...,400
+VELLALVDUTHI,Trichy,22,Trichy,PUGALUR: transformer inventory (PUGALUR-PG) | PUGALUR: workbook circuit L0422 | PUGALUR: workbook circuit L0423 | ...,230;400
 DHARAMAPURI,Vellore,1,Vellore,DHARAMAPURI: workbook circuit L0063 | DHARAMAPURI: workbook circuit L0064 | DHARAMAPURI: workbook circuit L0005 | ...,400
-GURUPARAPALLY,Vellore,14,Vellore,SINGARAPET: workbook circuit L0373 | SINGARAPET: workbook circuit L0443 | SINGARAPET: workbook circuit L0199 | ...,230
-HOSUR,Vellore,14,Vellore,SINGARAPET: workbook circuit L0373 | SINGARAPET: workbook circuit L0443 | SINGARAPET: workbook circuit L0199 | ...,230
-HOSUR-PG,Vellore,14,Vellore,SINGARAPET: workbook circuit L0373 | SINGARAPET: workbook circuit L0443 | SINGARAPET: workbook circuit L0199 | ...,400
-KARIMANGALAM,Vellore,14,Vellore,SINGARAPET: workbook circuit L0373 | SINGARAPET: workbook circuit L0443 | SINGARAPET: workbook circuit L0199 | ...,230
-MOSUR,Vellore,14,Vellore,SINGARAPET: workbook circuit L0373 | SINGARAPET: workbook circuit L0443 | SINGARAPET: workbook circuit L0199 | ...,230
-PALAVADI,Vellore,14,Vellore,SINGARAPET: workbook circuit L0373 | SINGARAPET: workbook circuit L0443 | SINGARAPET: workbook circuit L0199 | ...,230;400
-SHOOLAGIRI,Vellore,14,Vellore,SINGARAPET: workbook circuit L0373 | SINGARAPET: workbook circuit L0443 | SINGARAPET: workbook circuit L0199 | ...,230
-SINGARAPET,Vellore,14,Vellore,SINGARAPET: workbook circuit L0373 | SINGARAPET: workbook circuit L0443 | SINGARAPET: workbook circuit L0199 | ...,230
-THIRUPATHUR,Vellore,14,Vellore,SINGARAPET: workbook circuit L0373 | SINGARAPET: workbook circuit L0443 | SINGARAPET: workbook circuit L0199 | ...,230
-THIRUVALAM 230/110,Vellore,14,Vellore,SINGARAPET: workbook circuit L0373 | SINGARAPET: workbook circuit L0443 | SINGARAPET: workbook circuit L0199 | ...,230
-THIRUVALAM 400/230,Vellore,14,Vellore,SINGARAPET: workbook circuit L0373 | SINGARAPET: workbook circuit L0443 | SINGARAPET: workbook circuit L0199 | ...,230
+GURUPARAPALLY,Vellore,14,Vellore,THIRUVALAM 400/230: transformer inventory (THIRUVALAM-TN 400/230) | HOSUR-PG: transformer inventory (HOSUR-PG) | HOSUR-PG: workbook circuit L0065 | ...,230
+HOSUR,Vellore,14,Vellore,THIRUVALAM 400/230: transformer inventory (THIRUVALAM-TN 400/230) | HOSUR-PG: transformer inventory (HOSUR-PG) | HOSUR-PG: workbook circuit L0065 | ...,230
+HOSUR-PG,Vellore,14,Vellore,THIRUVALAM 400/230: transformer inventory (THIRUVALAM-TN 400/230) | HOSUR-PG: transformer inventory (HOSUR-PG) | HOSUR-PG: workbook circuit L0065 | ...,400
+KARIMANGALAM,Vellore,14,Vellore,THIRUVALAM 400/230: transformer inventory (THIRUVALAM-TN 400/230) | HOSUR-PG: transformer inventory (HOSUR-PG) | HOSUR-PG: workbook circuit L0065 | ...,230
+MOSUR,Vellore,14,Vellore,THIRUVALAM 400/230: transformer inventory (THIRUVALAM-TN 400/230) | HOSUR-PG: transformer inventory (HOSUR-PG) | HOSUR-PG: workbook circuit L0065 | ...,230
+PALAVADI,Vellore,14,Vellore,THIRUVALAM 400/230: transformer inventory (THIRUVALAM-TN 400/230) | HOSUR-PG: transformer inventory (HOSUR-PG) | HOSUR-PG: workbook circuit L0065 | ...,230;400
+SHOOLAGIRI,Vellore,14,Vellore,THIRUVALAM 400/230: transformer inventory (THIRUVALAM-TN 400/230) | HOSUR-PG: transformer inventory (HOSUR-PG) | HOSUR-PG: workbook circuit L0065 | ...,230
+SINGARAPET,Vellore,14,Vellore,THIRUVALAM 400/230: transformer inventory (THIRUVALAM-TN 400/230) | HOSUR-PG: transformer inventory (HOSUR-PG) | HOSUR-PG: workbook circuit L0065 | ...,230
+THIRUPATHUR,Vellore,14,Vellore,THIRUVALAM 400/230: transformer inventory (THIRUVALAM-TN 400/230) | HOSUR-PG: transformer inventory (HOSUR-PG) | HOSUR-PG: workbook circuit L0065 | ...,230
+THIRUVALAM 230/110,Vellore,14,Vellore,THIRUVALAM 400/230: transformer inventory (THIRUVALAM-TN 400/230) | HOSUR-PG: transformer inventory (HOSUR-PG) | HOSUR-PG: workbook circuit L0065 | ...,230
+THIRUVALAM 400/230,Vellore,14,Vellore,THIRUVALAM 400/230: transformer inventory (THIRUVALAM-TN 400/230) | HOSUR-PG: transformer inventory (HOSUR-PG) | HOSUR-PG: workbook circuit L0065 | ...,230
 THIRUVALAM-PG,Vellore,1,Vellore,THIRUVALAM-PG: transformer inventory (THIRUVALAM-PG) | THIRUVALAM-PG: workbook circuit L0023 | THIRUVALAM-PG: workbook circuit L0024 | ...,400;765
 THIRUVALAM-TN,Vellore,1,Vellore,THIRUVALAM-TN: workbook circuit L0014 | THIRUVALAM-TN: workbook circuit L0015 | THIRUVALAM-TN: workbook circuit L0291,230;400
-THIRUVALAM-TN 400/230,Vellore,14,Vellore,SINGARAPET: workbook circuit L0373 | SINGARAPET: workbook circuit L0443 | SINGARAPET: workbook circuit L0199 | ...,400
-UDDANAPALLI,Vellore,14,Vellore,SINGARAPET: workbook circuit L0373 | SINGARAPET: workbook circuit L0443 | SINGARAPET: workbook circuit L0199 | ...,230
-VINNAMANGALAM,Vellore,14,Vellore,SINGARAPET: workbook circuit L0373 | SINGARAPET: workbook circuit L0443 | SINGARAPET: workbook circuit L0199 | ...,230
+THIRUVALAM-TN 400/230,Vellore,14,Vellore,THIRUVALAM 400/230: transformer inventory (THIRUVALAM-TN 400/230) | HOSUR-PG: transformer inventory (HOSUR-PG) | HOSUR-PG: workbook circuit L0065 | ...,400
+UDDANAPALLI,Vellore,14,Vellore,THIRUVALAM 400/230: transformer inventory (THIRUVALAM-TN 400/230) | HOSUR-PG: transformer inventory (HOSUR-PG) | HOSUR-PG: workbook circuit L0065 | ...,230
+VINNAMANGALAM,Vellore,14,Vellore,THIRUVALAM 400/230: transformer inventory (THIRUVALAM-TN 400/230) | HOSUR-PG: transformer inventory (HOSUR-PG) | HOSUR-PG: workbook circuit L0065 | ...,230
 ARANI,Villupuram,1,Villupuram,ARANI: workbook circuit L0147 | ARANI: workbook circuit L0148 | ARANI: workbook circuit L0197 | ...,230
-ARIYALUR,Villupuram,19,Villupuram,STCMS: workbook circuit L0229 | STCMS: workbook circuit L0465 | THIRUVANAMALAI: workbook circuit L0454 | ...,400;765
-CUDDALORE,Villupuram,19,Villupuram,STCMS: workbook circuit L0229 | STCMS: workbook circuit L0465 | THIRUVANAMALAI: workbook circuit L0454 | ...,230
-ILFS,Villupuram,19,Villupuram,STCMS: workbook circuit L0229 | STCMS: workbook circuit L0465 | THIRUVANAMALAI: workbook circuit L0454 | ...,400
-NAGAPATINAM-PS,Villupuram,19,Villupuram,STCMS: workbook circuit L0229 | STCMS: workbook circuit L0465 | THIRUVANAMALAI: workbook circuit L0454 | ...,400
-NLC MINES1,Villupuram,19,Villupuram,STCMS: workbook circuit L0229 | STCMS: workbook circuit L0465 | THIRUVANAMALAI: workbook circuit L0454 | ...,230
-NLC MINES2,Villupuram,19,Villupuram,STCMS: workbook circuit L0229 | STCMS: workbook circuit L0465 | THIRUVANAMALAI: workbook circuit L0454 | ...,230
-NLC MINES3,Villupuram,19,Villupuram,STCMS: workbook circuit L0229 | STCMS: workbook circuit L0465 | THIRUVANAMALAI: workbook circuit L0454 | ...,230
-NLC MINES4,Villupuram,19,Villupuram,STCMS: workbook circuit L0229 | STCMS: workbook circuit L0465 | THIRUVANAMALAI: workbook circuit L0454 | ...,230
-NLC STG1,Villupuram,19,Villupuram,STCMS: workbook circuit L0229 | STCMS: workbook circuit L0465 | THIRUVANAMALAI: workbook circuit L0454 | ...,230
-NLC STG1 EXP,Villupuram,19,Villupuram,STCMS: workbook circuit L0229 | STCMS: workbook circuit L0465 | THIRUVANAMALAI: workbook circuit L0454 | ...,400
-NLC STG2,Villupuram,19,Villupuram,STCMS: workbook circuit L0229 | STCMS: workbook circuit L0465 | THIRUVANAMALAI: workbook circuit L0454 | ...,230;400
-NLC STG2 EXP,Villupuram,19,Villupuram,STCMS: workbook circuit L0229 | STCMS: workbook circuit L0465 | THIRUVANAMALAI: workbook circuit L0454 | ...,400
-NLC TNEB,Villupuram,19,Villupuram,STCMS: workbook circuit L0229 | STCMS: workbook circuit L0465 | THIRUVANAMALAI: workbook circuit L0454 | ...,230
-NNTPP,Villupuram,19,Villupuram,STCMS: workbook circuit L0229 | STCMS: workbook circuit L0465 | THIRUVANAMALAI: workbook circuit L0454 | ...,230;400
-SANKARAPURAM,Villupuram,19,Villupuram,STCMS: workbook circuit L0229 | STCMS: workbook circuit L0465 | THIRUVANAMALAI: workbook circuit L0454 | ...,230
-STCMS,Villupuram,19,Villupuram,STCMS: workbook circuit L0229 | STCMS: workbook circuit L0465 | THIRUVANAMALAI: workbook circuit L0454 | ...,230
-THIRUVANAMALAI,Villupuram,19,Villupuram,STCMS: workbook circuit L0229 | STCMS: workbook circuit L0465 | THIRUVANAMALAI: workbook circuit L0454 | ...,230
-ULUNDURPET,Villupuram,19,Villupuram,STCMS: workbook circuit L0229 | STCMS: workbook circuit L0465 | THIRUVANAMALAI: workbook circuit L0454 | ...,230
-VILLUPURAM,Villupuram,19,Villupuram,STCMS: workbook circuit L0229 | STCMS: workbook circuit L0465 | THIRUVANAMALAI: workbook circuit L0454 | ...,230
+ARIYALUR,Villupuram,19,Villupuram,NLC TNEB: workbook circuit L0231 | NLC TNEB: workbook circuit L0267 | NLC STG2 EXP: workbook circuit L0060 | ...,400;765
+CUDDALORE,Villupuram,19,Villupuram,NLC TNEB: workbook circuit L0231 | NLC TNEB: workbook circuit L0267 | NLC STG2 EXP: workbook circuit L0060 | ...,230
+ILFS,Villupuram,19,Villupuram,NLC TNEB: workbook circuit L0231 | NLC TNEB: workbook circuit L0267 | NLC STG2 EXP: workbook circuit L0060 | ...,400
+NAGAPATINAM-PS,Villupuram,19,Villupuram,NLC TNEB: workbook circuit L0231 | NLC TNEB: workbook circuit L0267 | NLC STG2 EXP: workbook circuit L0060 | ...,400
+NLC MINES1,Villupuram,19,Villupuram,NLC TNEB: workbook circuit L0231 | NLC TNEB: workbook circuit L0267 | NLC STG2 EXP: workbook circuit L0060 | ...,230
+NLC MINES2,Villupuram,19,Villupuram,NLC TNEB: workbook circuit L0231 | NLC TNEB: workbook circuit L0267 | NLC STG2 EXP: workbook circuit L0060 | ...,230
+NLC MINES3,Villupuram,19,Villupuram,NLC TNEB: workbook circuit L0231 | NLC TNEB: workbook circuit L0267 | NLC STG2 EXP: workbook circuit L0060 | ...,230
+NLC MINES4,Villupuram,19,Villupuram,NLC TNEB: workbook circuit L0231 | NLC TNEB: workbook circuit L0267 | NLC STG2 EXP: workbook circuit L0060 | ...,230
+NLC STG1,Villupuram,19,Villupuram,NLC TNEB: workbook circuit L0231 | NLC TNEB: workbook circuit L0267 | NLC STG2 EXP: workbook circuit L0060 | ...,230
+NLC STG1 EXP,Villupuram,19,Villupuram,NLC TNEB: workbook circuit L0231 | NLC TNEB: workbook circuit L0267 | NLC STG2 EXP: workbook circuit L0060 | ...,400
+NLC STG2,Villupuram,19,Villupuram,NLC TNEB: workbook circuit L0231 | NLC TNEB: workbook circuit L0267 | NLC STG2 EXP: workbook circuit L0060 | ...,230;400
+NLC STG2 EXP,Villupuram,19,Villupuram,NLC TNEB: workbook circuit L0231 | NLC TNEB: workbook circuit L0267 | NLC STG2 EXP: workbook circuit L0060 | ...,400
+NLC TNEB,Villupuram,19,Villupuram,NLC TNEB: workbook circuit L0231 | NLC TNEB: workbook circuit L0267 | NLC STG2 EXP: workbook circuit L0060 | ...,230
+NNTPP,Villupuram,19,Villupuram,NLC TNEB: workbook circuit L0231 | NLC TNEB: workbook circuit L0267 | NLC STG2 EXP: workbook circuit L0060 | ...,230;400
+SANKARAPURAM,Villupuram,19,Villupuram,NLC TNEB: workbook circuit L0231 | NLC TNEB: workbook circuit L0267 | NLC STG2 EXP: workbook circuit L0060 | ...,230
+STCMS,Villupuram,19,Villupuram,NLC TNEB: workbook circuit L0231 | NLC TNEB: workbook circuit L0267 | NLC STG2 EXP: workbook circuit L0060 | ...,230
+THIRUVANAMALAI,Villupuram,19,Villupuram,NLC TNEB: workbook circuit L0231 | NLC TNEB: workbook circuit L0267 | NLC STG2 EXP: workbook circuit L0060 | ...,230
+ULUNDURPET,Villupuram,19,Villupuram,NLC TNEB: workbook circuit L0231 | NLC TNEB: workbook circuit L0267 | NLC STG2 EXP: workbook circuit L0060 | ...,230
+VILLUPURAM,Villupuram,19,Villupuram,NLC TNEB: workbook circuit L0231 | NLC TNEB: workbook circuit L0267 | NLC STG2 EXP: workbook circuit L0060 | ...,230

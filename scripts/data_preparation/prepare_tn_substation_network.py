@@ -62,6 +62,8 @@ BRANCHES = ROOT / "data" / "model_inputs" / "tn_substation_branches_FY2025_26.cs
 
 TN_AREAS = ("Chennai North", "Chennai South", "Coimbatore", "Erode", "Madurai", "Tirunelveli", "Trichy",
             "Vellore", "Villupuram")
+# Puducherry is part of the AC grid (grid.puducherry: ac): its lines and transformers count like an area's.
+GRID_AREAS = TN_AREAS + ("Puducherry",)
 VOLTAGES = {"765", "400", "230", "220", "110"}
 TOWERS = {"S/C", "D/C", "M/C", "Q/C"}
 HEADER = {"Transmission Line Details", "Sno.", "Owner", "Voltage", "(kV)", "From Bus", "To Bus", "ID Tower",
@@ -73,7 +75,7 @@ MIN_LENGTH_KM = 1.0  # lines listed with 0 km (links inside a plant or substatio
 # Owners of lines inside Tamil Nadu (a row "A+B" counts if one of them is here).
 # Names repeat across states (RENEW, SUZLON), so only these rows are followed.
 TN_OWNERS = {"TANTRANSCO", "TANGEDCO", "PGCIL", "NTPL", "NLC", "COASTAL", "ILFS", "NPCIL", "BETAM", "MYTRAH",
-             "ORANGE", "GRT", "SPRING-PGLR", "TTGS_JSW", "TTGS_NTPC"}
+             "ORANGE", "GRT", "SPRING-PGLR", "TTGS_JSW", "TTGS_NTPC", "PONDY"}
 # Different spellings of one substation in the line list, the grid workbook and
 # the transformer inventory.
 ALIASES = {
@@ -167,7 +169,7 @@ def read_workbook_circuits(path: Path = WORKBOOK) -> pd.DataFrame:
     """The grid workbook's circuits between areas and to other states, with the compendium row of each."""
     circuits = pd.read_excel(path, sheet_name="circuits")
     circuits["sno"] = pd.to_numeric(circuits.source.str.extract(r"row (\d+)$")[0], errors="coerce")
-    circuits["tie"] = ~(circuits.ba_from.isin(TN_AREAS) & circuits.ba_to.isin(TN_AREAS))
+    circuits["tie"] = ~(circuits.ba_from.isin(GRID_AREAS) & circuits.ba_to.isin(GRID_AREAS))
     circuits["frm"] = circuits.frm.map(canonical)
     circuits["to"] = circuits["to"].map(canonical)
     return circuits
@@ -231,7 +233,7 @@ def tamil_nadu_substations(lines: pd.DataFrame, circuits: pd.DataFrame, yards: p
     row that is a workbook tie does not lead on; any other row from a Tamil
     Nadu substation ends in Tamil Nadu.
     """
-    tn_units = units[units.area.isin(TN_AREAS)]
+    tn_units = units[units.area.isin(GRID_AREAS)]
     known = set(yards.loc[yards.substation.isin(tn_units.bus), ["upper", "lower"]].stack())
     inside = ~circuits.tie
     known |= set(circuits.loc[inside, "frm"]) | set(circuits.loc[inside, "to"])
@@ -290,11 +292,11 @@ def assign_areas(internal: pd.DataFrame, circuits: pd.DataFrame, yards: pd.DataF
     area_of_unit = units.drop_duplicates("bus").set_index("bus").area
     for row in yards.itertuples():
         area = area_of_unit.get(row.substation)
-        if area in TN_AREAS:
+        if area in GRID_AREAS:
             for name in {row.upper, row.lower} & substations:
                 evidence[name].append(({area}, f"transformer inventory ({row.substation})"))
     for row in circuits.itertuples():
-        pair = {row.ba_from, row.ba_to} & set(TN_AREAS)
+        pair = {row.ba_from, row.ba_to} & set(GRID_AREAS)
         for name in (row.frm, row.to):
             if name in substations:
                 evidence[name].append((pair, f"workbook circuit {row.line_id}"))
@@ -307,7 +309,7 @@ def assign_areas(internal: pd.DataFrame, circuits: pd.DataFrame, yards: pd.DataF
         members[groups.find(name)].append(name)
     rows = []
     for root, names in members.items():
-        allowed, basis = set(TN_AREAS), []
+        allowed, basis = set(GRID_AREAS), []
         for name in names:
             for areas, why in evidence.get(name, []):
                 allowed &= areas
@@ -453,7 +455,7 @@ def build_branches(internal: pd.DataFrame, circuits: pd.DataFrame, units: pd.Dat
                      "rating_mw": row.capacity_mw, "model_branch": label, "sign": sign,
                      "source": f"grid workbook {row.line_id}"})
     yard = yards.set_index("substation")
-    for unit in units[units.area.isin(TN_AREAS)].itertuples():
+    for unit in units[units.area.isin(GRID_AREAS)].itertuples():
         if unit.bus in dedicated:
             continue
         x = TRANSFORMER_REACTANCE_PU * 400.0**2 / unit.mva
@@ -518,6 +520,10 @@ def main() -> None:
     dedicated = set(pd.read_csv(ROOT / "data" / "source" / "srldc_transmission_elements" /
                                 "tn_plant_connection_levels.csv").dedicated_transformers.dropna())
     model_lines = pd.read_csv(ROOT / "model" / "lines.csv", index_col="name")
+    links = pd.read_csv(ROOT / "model" / "links.csv", index_col="name")
+    ties = links[links.bus1.eq("Puducherry") & links.index.str.endswith(" →")]
+    ties = ties.set_axis(ties.index.str.replace(" (AC tie) →", "", regex=False))  # as two_level_grid.puducherry_lines
+    model_lines = pd.concat([model_lines, ties[["bus0", "bus1", "line_ids"]]])
     branches = build_branches(internal, circuits, units, yards, area, dedicated, model_lines)
     connected = main_island(branches)
     dropped = sorted((set(branches.bus0) | set(branches.bus1)) - set(connected.bus0) - set(connected.bus1))

@@ -104,24 +104,30 @@ def _two_level(tmp_path, monkeypatch, plant: bool) -> tuple[pypsa.Network, dict]
     n.set_snapshots(pd.date_range("2025-04-01", periods=2, freq="h"))
     for name in ("A", "B"):
         n.add("Bus", name, v_nom=400.0, kind=grid.TN_KIND, carrier="AC")
+    n.add("Bus", "Puducherry", v_nom=400.0, kind="neighbouring state", carrier="AC")
     n.add("Line", "A–B", bus0="A", bus1="B", x=1.0, r=0.1, s_nom=1300.0, s_max_pu=0.7, line_ids="L1 L2")
+    for name, bus0, bus1 in (("B–Puducherry (AC tie) →", "B", "Puducherry"), ("B–Puducherry (AC tie) ←", "Puducherry", "B")):
+        n.add("Link", name, bus0=bus0, bus1=bus1, p_nom=1300.0, efficiency=0.97, marginal_cost=241.81, carrier="AC",
+              line_ids="L3 L4")
     if plant:
         n.add("Generator", "ists_re_plant__pool_wind", bus="A", p_nom=100.0)
-    circuits = pd.DataFrame({"line_id": ["L1", "L2"], "kv": [400, 230], "capacity_mw": [1000.0, 300.0],
-                             "x_ohm": [2.0, 4.0], "r_ohm": [0.2, 0.4], "b_siemens": [0.0, 0.0]}).set_index("line_id")
-    monkeypatch.setattr(grid, "read_circuits", lambda path: circuits.assign(level=["upper", "lower"]))
-    units = pd.DataFrame({"area": ["A", "A", "B", "B", "A", "A", "A"],
-                          "bus": ["S1", "S1", "S2", "S2", "TTGS", "TTGS", "KARUR PS"], "kv": ["400/230"] * 7,
-                          "ict_id": [1, 2, 1, 2, 1, 2, 1], "mva": [315.0] * 7})
+    circuits = pd.DataFrame({"line_id": ["L1", "L2", "L3", "L4"], "kv": [400, 230, 400, 230],
+                             "capacity_mw": [1000.0, 300.0, 1000.0, 260.0], "x_ohm": [2.0, 4.0, 3.0, 9.0],
+                             "r_ohm": [0.2, 0.4, 0.3, 0.9], "b_siemens": [0.0] * 4}).set_index("line_id")
+    monkeypatch.setattr(grid, "read_circuits", lambda path: circuits.assign(level=["upper", "lower"] * 2))
+    units = pd.DataFrame({"area": ["A", "A", "B", "B", "A", "A", "A", "Puducherry", "Puducherry"],
+                          "bus": ["S1", "S1", "S2", "S2", "TTGS", "TTGS", "KARUR PS", "PONDY", "PONDY"],
+                          "kv": ["400/230"] * 9, "ict_id": [1, 2, 1, 2, 1, 2, 1, 1, 2], "mva": [315.0] * 9})
     levels = pd.DataFrame({"pattern": ["^ists_re_plant__pool_"], "level": [400], "plant": ["pool"], "basis": ["test"],
                            "dedicated_transformers": ["TTGS;KARUR PS"]})
-    table = pd.DataFrame({"model_branch": ["A–B", "A–B (230 kV)", "A ICT 400/230+110 kV", "B ICT 400/230+110 kV"],
-                          "x_mixed": [2.5, 9.0, 7.0, 8.0]})
+    table = pd.DataFrame({"model_branch": ["A–B", "A–B (230 kV)", "A ICT 400/230+110 kV", "B ICT 400/230+110 kV",
+                                           "B–Puducherry", "B–Puducherry (230 kV)", "Puducherry ICT 400/230+110 kV"],
+                          "x_mixed": [2.5, 9.0, 7.0, 8.0, 4.0, 12.0, 20.0]})
     units.to_csv(tmp_path / "units.csv", index=False)
     levels.to_csv(tmp_path / "levels.csv", index=False)
     table.to_csv(tmp_path / "equivalent.csv", index=False)
     return n, {"two_level": True, "transformers": str(tmp_path / "units.csv"), "plant_levels": str(tmp_path / "levels.csv"),
-               "reactances": "equivalent", "equivalent": str(tmp_path / "equivalent.csv")}
+               "reactances": "equivalent", "equivalent": str(tmp_path / "equivalent.csv"), "puducherry": "ac"}
 
 
 def test_equivalent_reactances_replace_the_circuit_values(tmp_path, monkeypatch):
@@ -130,7 +136,7 @@ def test_equivalent_reactances_replace_the_circuit_values(tmp_path, monkeypatch)
     report = grid.apply_two_level_grid(n, settings)
 
     assert n.lines.loc[["A–B", "A–B (230 kV)", "A ICT 400/230+110 kV"], "x"].tolist() == [2.5, 9.0, 7.0]
-    assert report.level.eq("equivalent reactance").sum() == 4
+    assert report.level.eq("equivalent reactance").sum() == 7
 
 
 def test_equivalent_reactances_need_the_pooling_plants_at_400kV(tmp_path, monkeypatch):
@@ -149,3 +155,24 @@ def test_repository_equivalent_covers_every_model_branch():
     assert set(table.model_branch) == set(branches.model_branch.dropna()) - {""}
     for key in grid.EQUIVALENT_KEYS:
         assert table[f"x_{key}"].gt(0).all()
+
+
+def test_puducherry_joins_the_ac_grid_with_its_transformers(tmp_path, monkeypatch):
+    n, settings = _two_level(tmp_path, monkeypatch, plant=True)
+    settings = {**settings, "reactances": "circuits"}
+
+    grid.apply_two_level_grid(n, settings)
+
+    assert not n.links.index.str.contains("Puducherry").any()
+    lines = n.lines
+    assert lines.loc["B–Puducherry", ["bus0", "bus1", "s_nom", "x"]].tolist() == ["B 400kV", "Puducherry 400kV", 1000.0, 3.0]
+    assert lines.loc["B–Puducherry (230 kV)", ["bus0", "bus1", "s_nom"]].tolist() == ["B", "Puducherry", 260.0]
+    assert lines.loc["Puducherry ICT 400/230+110 kV", "s_max_pu"] == pytest.approx(0.5)  # N-1 of 2 x 315 MVA
+    assert n.buses.loc[["Puducherry", "Puducherry 400kV"], "kind"].eq(grid.PUDUCHERRY_KIND).all()
+
+
+def test_equivalent_reactances_need_puducherry_in_the_grid(tmp_path, monkeypatch):
+    n, settings = _two_level(tmp_path, monkeypatch, plant=True)
+
+    with pytest.raises(grid.TwoLevelGridError, match="puducherry: ac"):
+        grid.apply_two_level_grid(n, {**settings, "puducherry": "link"})

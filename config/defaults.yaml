@@ -203,6 +203,11 @@ grid:
   reactances: circuits
   equivalent: data/model_inputs/tn_grid_equivalent_FY2025_26.csv
   equivalent_key: mixed
+  # Puducherry: link keeps it a neighbour joined by controllable ties (power can
+  # pass through it at will); ac makes it part of the AC grid with a 400 kV and a
+  # 230 kV bus, its Pondy 400/230 kV transformers and its four circuits to
+  # Tamil Nadu as lines. reactances: equivalent needs ac.
+  puducherry: link
 
 
 interstate:

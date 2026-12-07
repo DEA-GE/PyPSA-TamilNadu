@@ -82,7 +82,7 @@ DEDICATED_KEY = "two_level_dedicated_transformers"
 SECTION_KEYS = {
     "two_level", "circuits", "transformers", "plant_levels",
     "transformer_reactance_pu", "transformer_power_factor", "transformer_n_minus_1",
-    "transformer_n_minus_1_exempt", "reactances", "equivalent", "equivalent_key",
+    "transformer_n_minus_1_exempt", "reactances", "equivalent", "equivalent_key", "puducherry",
 }
 DEFAULTS = {
     "two_level": False,
@@ -96,9 +96,13 @@ DEFAULTS = {
     "reactances": "circuits",
     "equivalent": "data/model_inputs/tn_grid_equivalent_FY2025_26.csv",
     "equivalent_key": "mixed",
+    "puducherry": "link",
 }
 N_MINUS_1 = ("substation", "area", "none")
 REACTANCES = ("circuits", "equivalent")
+PUDUCHERRY_CHOICES = ("link", "ac")
+PUDUCHERRY = "Puducherry"
+PUDUCHERRY_KIND = "Puducherry (AC grid)"
 EQUIVALENT_KEYS = ("uniform", "load", "generation", "mixed")
 # Pooling stations the substation-network fit leaves out (prepare_grid_equivalent.py).
 EQUIVALENT_DEDICATED = {"TTGS", "KARUR PS"}
@@ -131,6 +135,8 @@ def validate_section(section: Mapping[str, Any]) -> None:
             raise TwoLevelGridError(f"grid.{key} must be a number in (0, 1]")
     if section.get("reactances", DEFAULTS["reactances"]) not in REACTANCES:
         raise TwoLevelGridError(f"grid.reactances must be one of {list(REACTANCES)}")
+    if section.get("puducherry", DEFAULTS["puducherry"]) not in PUDUCHERRY_CHOICES:
+        raise TwoLevelGridError(f"grid.puducherry must be one of {list(PUDUCHERRY_CHOICES)}")
     if section.get("equivalent_key", DEFAULTS["equivalent_key"]) not in EQUIVALENT_KEYS:
         raise TwoLevelGridError(f"grid.equivalent_key must be one of {list(EQUIVALENT_KEYS)}")
 
@@ -294,6 +300,15 @@ def apply_two_level_grid(network: pypsa.Network, settings: Mapping[str, Any] | N
         network.add("Bus", upper[area], v_nom=bus.v_nom, x=bus.x, y=bus.y, carrier=bus.carrier, kind=UPPER_KIND)
 
     circuits = read_circuits(settings["circuits"])
+    grid_areas = list(areas)
+    if settings["puducherry"] == "ac":
+        puducherry_lines(network, circuits)
+        bus = network.buses.loc[PUDUCHERRY]
+        upper[PUDUCHERRY] = PUDUCHERRY + UPPER_SUFFIX
+        network.buses.loc[PUDUCHERRY, "kind"] = PUDUCHERRY_KIND
+        network.add("Bus", upper[PUDUCHERRY], v_nom=bus.v_nom, x=bus.x, y=bus.y, carrier=bus.carrier,
+                    kind=PUDUCHERRY_KIND)
+        grid_areas.append(PUDUCHERRY)
     report = split_corridors(network, circuits, upper) + split_ties(network, circuits, upper)
 
     units = pd.read_csv(_resolve(settings["transformers"]))
@@ -307,7 +322,7 @@ def apply_two_level_grid(network: pypsa.Network, settings: Mapping[str, Any] | N
         report.append({"component": "Transformer", "name": substation, "level": "pooling station, left out",
                        "bus0": None, "bus1": None, "circuits": len(own),
                        "rating_mw": float(own.mva.sum()) * settings["transformer_power_factor"]})
-    branches = transformer_branches(units[~units.bus.isin(dedicated)], areas, settings["transformer_reactance_pu"],
+    branches = transformer_branches(units[~units.bus.isin(dedicated)], grid_areas, settings["transformer_reactance_pu"],
                                     settings["transformer_power_factor"], settings["transformer_n_minus_1"],
                                     settings["transformer_n_minus_1_exempt"] or [])
     for area, row in branches.iterrows():
@@ -326,8 +341,37 @@ def apply_two_level_grid(network: pypsa.Network, settings: Mapping[str, Any] | N
     if dedicated:
         network.meta = {**(network.meta or {}), DEDICATED_KEY: dedicated}
     if settings["reactances"] == "equivalent":
+        if settings["puducherry"] != "ac":
+            raise TwoLevelGridError("grid.reactances: equivalent is fitted with Puducherry in the AC grid "
+                                    "(grid.puducherry: ac)")
         report += apply_equivalent(network, settings["equivalent"], settings["equivalent_key"], dedicated)
     return pd.DataFrame(report)
+
+
+def puducherry_lines(network: pypsa.Network, circuits: pd.DataFrame) -> None:
+    """Replace the controllable ties to Puducherry by AC lines of the same circuits.
+
+    The built network makes Puducherry a neighbour joined by pairs of one-way
+    links, without load, so power could pass through it at will. As AC lines
+    (rating = sum of circuits, ``s_max_pu`` 0.7 as for the corridors, parallel
+    reactance) the flow follows the impedances; split_corridors then splits
+    them by voltage like any corridor.
+    """
+    links = network.links
+    ties = links[(links.bus0.eq(PUDUCHERRY) | links.bus1.eq(PUDUCHERRY)) & links.carrier.eq("AC")]
+    for base, pair in ties.groupby(ties.index.str.replace(r" [→←]$", "", regex=True)):
+        outward = pair[pair.bus1.eq(PUDUCHERRY)]
+        if outward.empty:
+            raise TwoLevelGridError(f"Tie {base} has no link towards Puducherry")
+        tie = outward.iloc[0]
+        own = circuits.reindex(_ids(tie.get("line_ids"))).dropna(subset=["capacity_mw"])
+        if own.empty:
+            raise TwoLevelGridError(f"Tie {base} has no rated circuits in the workbook")
+        network.remove("Link", pair.index)
+        name = base.replace(" (AC tie)", "")
+        network.add("Line", name, bus0=tie.bus0, bus1=PUDUCHERRY, x=_parallel(own.x_ohm), r=_parallel(own.r_ohm),
+                    b=float(own.b_siemens.fillna(0).sum()), s_nom=float(own.capacity_mw.sum()), s_max_pu=0.7,
+                    length=float(tie.get("length", 0.0) or 0.0), carrier="AC", line_ids=" ".join(own.index))
 
 
 def apply_equivalent(network: pypsa.Network, path: str | Path, key: str, dedicated: list[str]) -> list[dict]:
@@ -345,7 +389,7 @@ def apply_equivalent(network: pypsa.Network, path: str | Path, key: str, dedicat
     column = f"x_{key}"
     missing = sorted(set(table.index) - set(network.lines.index))
     unfitted = sorted(set(network.lines.index[network.lines.bus0.isin(network.buses.index[
-        network.buses.kind.isin([TN_KIND, UPPER_KIND])])]) - set(table.index))
+        network.buses.kind.isin([TN_KIND, UPPER_KIND, PUDUCHERRY_KIND])])]) - set(table.index))
     if missing or unfitted:
         raise TwoLevelGridError(f"Equivalent reactances do not match the grid: not in the network {missing}, "
                                 f"without a fitted value {unfitted}")
