@@ -54,6 +54,7 @@ GRID_DEFAULTS = {
 }
 ICT_SUFFIX = " ICT 400/230+110 kV"
 ICT_RATIOS = ("400/230", "400/110")
+DEDICATED_KEY = "two_level_dedicated_transformers"  # two_level_grid.DEDICATED_KEY
 # Optimised maintenance: shutdowns start at 09:00, as most recorded shutdowns
 # do (daytime works), on the days with the lowest Tamil Nadu residual load.
 SHUTDOWN_START_HOUR = 9
@@ -135,7 +136,10 @@ def modelled_elements(network: pypsa.Network, circuits: pd.DataFrame, units: pd.
                                  "component": component, "name": name, "line_id": line_id})
     ict_lines = network.lines.index[network.lines.index.str.endswith(ICT_SUFFIX)]
     areas = {name[: -len(ICT_SUFFIX)]: name for name in ict_lines}
-    for unit in units[units.kv.isin(ICT_RATIOS) & units.area.isin(areas)].itertuples():
+    # Pooling-station transformers that the two-level grid left out of the
+    # area branches (their plants sit at 400 kV and run on metered output).
+    left_out = list((network.meta or {}).get(DEDICATED_KEY, []))
+    for unit in units[units.kv.isin(ICT_RATIOS) & units.area.isin(areas) & ~units.bus.isin(left_out)].itertuples():
         rows.append({"kind": "ict", "key": f"{unit.bus}#{unit.kv}#{int(unit.ict_id)}", "pole": None, "share": 1.0,
                      "component": "Line", "name": areas[unit.area], "bus": unit.bus, "ict_id": int(unit.ict_id),
                      "ict_kv": unit.kv})

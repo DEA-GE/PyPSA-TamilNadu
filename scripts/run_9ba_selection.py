@@ -1725,14 +1725,8 @@ def _run_selection(
             f"Rooftop solar left out: removed {len(removed_rooftop)} generators "
             f"({removed_rooftop.sum():,.1f} MW rated); the demand is net of rooftop output."
         )
-    with profiler.phase("apply_two_level_grid"):
-        grid_report = apply_two_level_grid(base_network, grid)
-    if not grid_report.empty:
-        counts = grid_report.groupby(["component", "level"]).size()
-        report(
-            "Two-level grid: "
-            + ", ".join(f"{count} {component} ({level})" for (component, level), count in counts.items())
-        )
+    # The interstate plants come before the two-level grid, which moves the
+    # plants of the interstate pooling stations to the 400 kV buses.
     with profiler.phase("apply_ists_re_plants"):
         plant_report = apply_ists_re_plants(base_network, ists_re_plants)
     seasonal_report = plant_report.attrs.get("wind_seasonal")
@@ -1748,6 +1742,14 @@ def _run_selection(
             + ", ".join(f"{technology} {mw:,.0f} MW" for technology, mw
                         in plant_report.groupby("technology").capacity_mw.sum().items())
             + " taken out of the area fleets"
+        )
+    with profiler.phase("apply_two_level_grid"):
+        grid_report = apply_two_level_grid(base_network, grid)
+    if not grid_report.empty:
+        counts = grid_report.groupby(["component", "level"]).size()
+        report(
+            "Two-level grid: "
+            + ", ".join(f"{count} {component} ({level})" for (component, level), count in counts.items())
         )
     with profiler.phase("apply_outages"):
         outage_result = apply_outages(

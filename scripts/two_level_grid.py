@@ -35,7 +35,17 @@ time (model/ stays unchanged):
   Its reactance is
   ``transformer_reactance_pu`` on each unit's own rating, in parallel;
 - plants that connect at 400 or 765 kV (data/source/srldc_transmission_elements/
-  tn_plant_connection_levels.csv) move to the upper bus.
+  tn_plant_connection_levels.csv) move to the upper bus;
+- interstate renewable pooling stations: the wind and solar plants on the
+  230 kV collection bus of an interstate pooling station (Tuticorin-II GIS and
+  Karur PS) reach the 400 kV grid only through the station's own
+  transformers, as no state 230 kV line ends at that bus. Where such plants
+  are in the network (``ists_re_plants.enabled``, which must run first), they
+  move to the upper bus and the station's transformers (the row's
+  ``dedicated_transformers``) leave the area's transformer branch; their own
+  limit is not modelled. Without the plants the transformers stay in the
+  branch, because the plants' capacity is then part of the area fleets at the
+  lower bus.
 
 765/400 kV transformers are not modelled; 765 kV circuits join the 400 kV
 level.
@@ -58,6 +68,9 @@ TN_KIND = "TN balancing area"
 UPPER_MIN_KV = 320  # 320 kV VSC HVDC, 400 kV, 765 kV and ±800 kV
 ICT_RATIOS = ("400/230", "400/110")
 BASE_KV = 400.0  # the workbook gives all impedances in ohm on a 400 kV base
+# network.meta key: substations whose transformers left the area branches
+# (they serve only plants moved to the upper bus); grid_outages skips them.
+DEDICATED_KEY = "two_level_dedicated_transformers"
 SECTION_KEYS = {
     "two_level", "circuits", "transformers", "plant_levels",
     "transformer_reactance_pu", "transformer_power_factor", "transformer_n_minus_1",
@@ -227,6 +240,24 @@ def plants_on_upper_level(network: pypsa.Network, levels: pd.DataFrame, areas: l
     return generators.index[generators.index.str.contains(pattern, regex=True)]
 
 
+def dedicated_transformers(network: pypsa.Network, levels: pd.DataFrame, areas: list[str]) -> list[str]:
+    """Substations whose transformers serve only plants that move to the upper bus, where those plants exist.
+
+    ``dedicated_transformers`` holds the substation names (ICT inventory, ``;``
+    between several) of a row's pooling station; the row counts only when its
+    pattern matches a generator at a lower bus.
+    """
+    if "dedicated_transformers" not in levels:
+        return []
+    generators = network.generators.index[network.generators.bus.isin(areas)]
+    rows = levels[levels.level.ge(UPPER_MIN_KV) & levels.dedicated_transformers.notna()]
+    found = set()
+    for row in rows.itertuples():
+        if generators.str.contains(row.pattern, regex=True).any():
+            found.update(name.strip() for name in str(row.dedicated_transformers).split(";") if name.strip())
+    return sorted(found)
+
+
 def apply_two_level_grid(network: pypsa.Network, settings: Mapping[str, Any] | None) -> pd.DataFrame:
     """Rebuild the Tamil Nadu grid with two voltage levels; returns a component report (empty when off)."""
     settings = {**DEFAULTS, **(settings or {})}
@@ -245,7 +276,17 @@ def apply_two_level_grid(network: pypsa.Network, settings: Mapping[str, Any] | N
     report = split_corridors(network, circuits, upper) + split_ties(network, circuits, upper)
 
     units = pd.read_csv(_resolve(settings["transformers"]))
-    branches = transformer_branches(units, areas, settings["transformer_reactance_pu"],
+    levels = pd.read_csv(_resolve(settings["plant_levels"]))
+    dedicated = dedicated_transformers(network, levels, areas)
+    unknown = sorted(set(dedicated) - set(units.bus))
+    if unknown:
+        raise TwoLevelGridError(f"dedicated_transformers names unknown substations {unknown}")
+    for substation in dedicated:
+        own = units[units.bus.eq(substation) & units.kv.isin(ICT_RATIOS)]
+        report.append({"component": "Transformer", "name": substation, "level": "pooling station, left out",
+                       "bus0": None, "bus1": None, "circuits": len(own),
+                       "rating_mw": float(own.mva.sum()) * settings["transformer_power_factor"]})
+    branches = transformer_branches(units[~units.bus.isin(dedicated)], areas, settings["transformer_reactance_pu"],
                                     settings["transformer_power_factor"], settings["transformer_n_minus_1"],
                                     settings["transformer_n_minus_1_exempt"] or [])
     for area, row in branches.iterrows():
@@ -255,11 +296,12 @@ def apply_two_level_grid(network: pypsa.Network, settings: Mapping[str, Any] | N
         report.append({"component": "Line", "name": name, "level": "transformer", "bus0": upper[area], "bus1": area,
                        "rating_mw": row.s_nom * row.s_max_pu, "circuits": int(row.units)})
 
-    levels = pd.read_csv(_resolve(settings["plant_levels"]))
     moved = plants_on_upper_level(network, levels, areas)
     network.generators.loc[moved, "bus"] = network.generators.loc[moved, "bus"].map(upper)
     for name in moved:
         report.append({"component": "Generator", "name": name, "level": "upper",
                        "bus0": network.generators.at[name, "bus"], "bus1": None,
                        "rating_mw": float(network.generators.at[name, "p_nom"]), "circuits": None})
+    if dedicated:
+        network.meta = {**(network.meta or {}), DEDICATED_KEY: dedicated}
     return pd.DataFrame(report)

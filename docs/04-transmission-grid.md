@@ -112,6 +112,22 @@ the Tamil Nadu grid at run time:
   Every one of the 37 substations has at least two units.
 - **Plants:** units connected at 400/765 kV (12.8 GW,
   `tn_plant_connection_levels.csv`) move to the upper bus.
+- **Interstate pooling stations:** with `ists_re_plants.enabled`, the
+  interstate wind and solar plants of Tuticorin-II GIS (TTGS; 2,165 MW) and
+  Karur PS (570 MW) also move to the upper bus. Their 230 kV collection
+  buses have no state line: in the element compendium and the annual
+  compendiums since, every 230 kV line at these two stations goes to a wind
+  or solar plant. Their output reaches the grid only through the stations'
+  own 400/230 kV transformers (TTGS 5×500 MVA, Karur PS 2×500 MVA), which
+  therefore leave the area's transformer branch. Tirunelveli's N-1 limit
+  falls from 5.5 to 3.6 GW, Coimbatore's from 4.6 to 4.1 GW. The stations'
+  own limit is not modelled: the Tuticorin plants' output was above TTGS's
+  N-1 capacity (1.9 GW) in 3 hours of the year. Without `ists_re_plants` the
+  plants are part of the area fleets at the lower bus, and the transformers
+  stay in the branch. All other wind and solar plants connect at 230 kV or
+  below, including the large ones at state 400 kV substations (Adani's 648 MW
+  at Kamuthi, for example), whose 230 kV buses also carry state lines
+  ([README](../data/source/srldc_transmission_elements/README.md#connection-levels-of-wind-and-solar-plants)).
 
 ICT capacity on 31 March 2026 (MVA), from the SRLDC element compendium of
 2023 and the annual compendiums since
@@ -199,12 +215,41 @@ A dash means the line is not listed that quarter. The real line's monthly
 median loading is about 80–160 MW (40–75% of its N-1 limit), in the same
 direction as the model's flow (Madurai to Trichy). So the corridor is a real
 stress point, but the model holds it at its limit far more often, above all
-in the solar hours. In the model, all of the south's solar and wind sits at
-the 230 kV area buses (Madurai 4.0 GW solar and 1.2 GW wind; Tirunelveli
-6.1 GW solar and 6.5 GW wind), and in the linear power flow the 230 kV
-corridor takes a share of the Madurai-to-Trichy flow out of proportion to
-its capacity: at 12:00 on 8 July it carried 909 MW, at its limit, while the
-parallel 400 kV line carried 2,232 of 7,085 MW.
+in the solar hours. In the linear power flow the 230 kV corridor takes a
+share of the Madurai-to-Trichy flow out of proportion to its capacity: at
+12:00 on 8 July it carried 909 MW, at its limit, while the parallel 400 kV
+line carried 1,186 of 7,085 MW.
+
+**Where the wind and solar plants connect does not explain it.** The
+element compendium and the annual compendiums since place every Tamil Nadu
+wind and solar plant at 230 kV or below, except the interstate plants of the
+Tuticorin-II GIS and Karur pooling stations, which now move to 400 kV (see
+the bullet on interstate pooling stations above). The 5-week full-UC test
+(`wtl_observed_weeks` against `wtl_observed_pools_weeks`, hourly trade
+limit) barely moves the corridor:
+
+| Madurai–Trichy 230 kV | Plants at 230 kV | Pooling-station plants at 400 kV |
+|---|---|---|
+| Hours at the limit | 32% | 31% |
+| 10–14 h at the limit | 85% | 84% |
+| Median flow | 639 MW | 616 MW |
+| July week, hours at the limit | 68% | 62% |
+
+Prices, coal and gas change by less than 1%, and curtailment stays below
+1 GWh. The test adds 0.3 GWh of unserved energy at 19:00 on 13 April
+(Villupuram and Trichy), where one coal unit fewer is committed, within the
+1% MIP gap.
+
+**The area buses explain it.** Each area's 230 kV network is a single bus, so
+the five 230 kV circuits start and end at the same point as the area's
+transformers. With the model's reactances, a transfer from Madurai's 230 kV
+bus to Trichy's sends 37% over the 230 kV corridor (917 MW) and 38% over the
+400 kV corridor (7,085 MW). A transfer from Madurai to Chennai South sends 25%
+over it, and even a transfer between the two 400 kV buses sends 12%. In the
+real grid the solar and wind substations lie tens of kilometres of 230 kV
+line from the corridor's ends (Kamuthi to Karaikudi runs through Kavanur,
+35 + 75 km), and that impedance steers more of their output up through the
+nearby transformers.
 
 `grid.transformer_n_minus_1_exempt` (default empty) lists substations whose
 units all count, for substations operated beyond N-1. `[NNTPP, NLC STG2]`

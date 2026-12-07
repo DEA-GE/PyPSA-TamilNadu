@@ -175,7 +175,11 @@ grid:
   circuits: data/model_inputs/TN_9BA_with_interconnectors_pypsa_FY2025-26.xlsx
   # Transformer units with balancing area (prepare_tn_ict_inventory.py).
   transformers: data/source/srldc_transmission_elements/tn_icts_2026-03.csv
-  # Generator-name patterns of plants connected at 400/765 kV.
+  # Generator-name patterns of plants connected at 400/765 kV. It includes the
+  # interstate wind and solar plants (ists_re_plants.enabled) of the Tuticorin-II
+  # GIS and Karur pooling stations: their 230 kV collection bus reaches the
+  # grid only through the station's own transformers, which then leave the
+  # area's transformer branch (column dedicated_transformers).
   plant_levels: data/source/srldc_transmission_elements/tn_plant_connection_levels.csv
   # Transformer reactance on each unit's own rating (typical 400/230 kV ICT).
   transformer_reactance_pu: 0.125

@@ -9,7 +9,9 @@ network they are part of the area wind and solar fleets and follow the area
 profiles.
 
 With ``ists_re_plants.enabled`` each plant becomes its own generator on the
-lower bus of its pooling station's area, with ``p_max_pu`` = its output /
+lower bus of its pooling station's area (with ``grid.two_level``, the grid
+then moves the Tuticorin and Karur plants to the area's 400 kV bus, see
+``two_level_grid.py``), with ``p_max_pu`` = its output /
 its capacity (it can still be curtailed), and the area's wind or solar fleet
 (rooftop excluded) is reduced by the same capacity, pro rata to its
 generators' ratings. Every other generator keeps its profile. ``basis``
