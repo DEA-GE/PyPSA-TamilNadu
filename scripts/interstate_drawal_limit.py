@@ -47,7 +47,11 @@ neighbour bus and hour,
 so a neighbour delivers at most what it supplies itself: its net contracted
 schedule and the exchange purchases routed through it. A solution without
 pass-through always satisfies this; with it, power can still pass through a
-neighbour only up to the exchange trades at that neighbour. A neighbour
+neighbour only up to the exchange trades at that neighbour. With
+``pass_through: charged`` the same excess is allowed but costs
+``pass_through_charge_inr_per_mwh`` per MWh: a wheeling charge for crossing
+the neighbour's own network (hurdle rate), which leaves the physical loop
+flows that pay for themselves and stops the free shortcut. A neighbour
 without a schedule (Puducherry) then carries no flow.
 
 With exchange trading on, the market bus links all neighbours, so selling at
@@ -74,13 +78,16 @@ ROOT = Path(__file__).resolve().parents[1]
 META_KEY = "interstate_drawal_limit"
 CONSTRAINT = "tamil_nadu_drawal_limit"
 LIMITS = ("ttc", "atc", "none")
-PASS_THROUGH = ("allowed", "blocked")
+PASS_THROUGH = ("allowed", "blocked", "charged")
+PASS_THROUGH_CHARGE_KEY = "interstate_pass_through_charge"
 PASS_THROUGH_KEY = "interstate_pass_through"
 PASS_THROUGH_CONSTRAINT = "neighbour_pass_through"
 GATEWAY_SPLIT_KEY = "exchange_gateway_split"  # written by scripts/exchange_trading.py
-SECTION_KEYS = {"drawal_limit", "transfer_capability", "metered_interchange", "pass_through"}
+SECTION_KEYS = {"drawal_limit", "transfer_capability", "metered_interchange", "pass_through",
+                "pass_through_charge_inr_per_mwh"}
 DEFAULTS = {
     "pass_through": "allowed",
+    "pass_through_charge_inr_per_mwh": 1000.0,
     "drawal_limit": "ttc",
     "transfer_capability": "data/source/grid_india_ttc_fy2025_26/transfer_capability_fy2025_26.csv",
     "metered_interchange": "data/model_inputs/tn_metered_interchange_FY2025_26.csv",
@@ -117,6 +124,9 @@ def validate_section(section: Mapping[str, Any] | None) -> dict[str, Any]:
     section["pass_through"] = str(section["pass_through"]).strip().lower()
     if section["pass_through"] not in PASS_THROUGH:
         raise DrawalLimitError(f"interstate.pass_through must be one of {list(PASS_THROUGH)}")
+    charge = section["pass_through_charge_inr_per_mwh"]
+    if not isinstance(charge, (int, float)) or charge < 0:
+        raise DrawalLimitError("interstate.pass_through_charge_inr_per_mwh must be a number >= 0")
     return section
 
 
@@ -203,12 +213,14 @@ def apply_drawal_limit(network: pypsa.Network, settings: Mapping[str, Any] | Non
     if settings is None:
         return pd.DataFrame()
     settings = validate_section(settings)
-    if settings["pass_through"] == "blocked":
+    if settings["pass_through"] in ("blocked", "charged"):
         stored = (network.storage_units.bus.isin(neighbour_buses(network)).any()
                   or network.stores.bus.isin(neighbour_buses(network)).any())
         if stored:
-            raise DrawalLimitError("interstate.pass_through: blocked does not support storage at neighbour buses")
-        network.meta = {**(network.meta or {}), PASS_THROUGH_KEY: "blocked"}
+            raise DrawalLimitError(f"interstate.pass_through: {settings['pass_through']} does not support "
+                                   "storage at neighbour buses")
+        network.meta = {**(network.meta or {}), PASS_THROUGH_KEY: settings["pass_through"],
+                        PASS_THROUGH_CHARGE_KEY: float(settings["pass_through_charge_inr_per_mwh"])}
     if settings["drawal_limit"] == "none":
         return pd.DataFrame()
     into, out = ties(network)
@@ -240,6 +252,8 @@ def tag(network: pypsa.Network) -> str | None:
         parts.append(f"drawal-{meta[META_KEY]['drawal_limit']}")
     if meta.get(PASS_THROUGH_KEY) == "blocked":
         parts.append("no-pass-through")
+    if meta.get(PASS_THROUGH_KEY) == "charged":
+        parts.append(f"pass-through-{meta.get(PASS_THROUGH_CHARGE_KEY, 0):g}")
     return "+".join(parts) or None
 
 
@@ -260,9 +274,11 @@ def scheduled_supply_mw(network: pypsa.Network, bus: str, snapshots: pd.Datetime
 def add_pass_through_block(network: pypsa.Network, snapshots: pd.DatetimeIndex) -> None:
     """Each neighbour sends into Tamil Nadu at most its own net scheduled supply
     plus what is delivered to it from outside Tamil Nadu (exchange purchases)."""
-    if (network.meta or {}).get(PASS_THROUGH_KEY) != "blocked":
+    mode = (network.meta or {}).get(PASS_THROUGH_KEY)
+    if mode not in ("blocked", "charged"):
         return
     snapshots = pd.DatetimeIndex(snapshots)
+    charged = []
     into, _ = ties(network)
     links = network.links
     tn = set(network.buses.index[network.buses.kind.astype(str).isin(TN_KINDS)])
@@ -283,11 +299,22 @@ def add_pass_through_block(network: pypsa.Network, snapshots: pd.DatetimeIndex) 
         if len(generators):
             outflow = outflow - generator_p.sel({generator_dim: generators}).sum(generator_dim)
         supply = scheduled_supply_mw(network, bus, snapshots)
+        label = bus.lower().replace(" ", "_")
+        excess = 0
+        if mode == "charged":
+            excess = model.add_variables(lower=0, coords=[snapshots], name=f"{PASS_THROUGH_CONSTRAINT}_mw_{label}")
+            charged.append(excess)
         model.add_constraints(
-            outflow.sel(snapshot=snapshots)
+            outflow.sel(snapshot=snapshots) - excess
             <= xr.DataArray(supply.to_numpy(), dims=["snapshot"], coords={"snapshot": snapshots}),
-            name=f"{PASS_THROUGH_CONSTRAINT}_{bus.lower().replace(' ', '_')}",
+            name=f"{PASS_THROUGH_CONSTRAINT}_{label}",
         )
+    if charged:
+        charge = float((network.meta or {}).get(PASS_THROUGH_CHARGE_KEY, 0.0))
+        weight = xr.DataArray(network.snapshot_weightings.objective.reindex(snapshots).to_numpy(), dims=["snapshot"],
+                              coords={"snapshot": snapshots})
+        cost = sum((charge * weight * variable).sum() for variable in charged)
+        model.add_objective(model.objective.expression + cost, overwrite=True)
     # The exchange is one more external node: with free market links it could
     # take power from one neighbour and hand it to another (sell at one,
     # buy at the other). Purchases and sales are therefore split over the

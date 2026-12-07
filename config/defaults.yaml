@@ -202,7 +202,7 @@ grid:
   # spreads over its substations in the fit (uniform, load, generation, mixed).
   # pypsa_eur: as PyPSA-Eur's clustering, each circuit's reactance per km over
   # the straight distance between the two area buses times line_length_factor.
-  reactances: circuits
+  reactances: pypsa_eur
   line_length_factor: 1.25
   equivalent: data/model_inputs/tn_grid_equivalent_FY2025_26.csv
   equivalent_key: mixed
@@ -210,7 +210,7 @@ grid:
   # pass through it at will); ac makes it part of the AC grid with a 400 kV and a
   # 230 kV bus, its Pondy 400/230 kV transformers and its four circuits to
   # Tamil Nadu as lines. reactances: equivalent needs ac.
-  puducherry: link
+  puducherry: ac
 
 
 interstate:
@@ -231,8 +231,11 @@ interstate:
   # most its net scheduled supply plus the exchange purchases delivered to it,
   # and with exchange trading the purchases and sales are split over the
   # neighbours in the fixed gateway shares, so the exchange cannot carry power
-  # from one neighbour to another either.
+  # from one neighbour to another either. charged: the same excess is allowed
+  # but costs pass_through_charge_inr_per_mwh (a wheeling charge across the
+  # neighbour's own network, as the hurdle rates of production cost models).
   pass_through: allowed
+  pass_through_charge_inr_per_mwh: 1000
 
 ists_re_plants:
   # The interstate-connected wind and solar plants at Tuticorin, Karur and

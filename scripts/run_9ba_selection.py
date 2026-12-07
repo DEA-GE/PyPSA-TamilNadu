@@ -1861,6 +1861,11 @@ def _run_selection(
             "Neighbour pass-through blocked: each neighbour sends into Tamil Nadu at most its net "
             "scheduled supply plus the exchange purchases delivered to it."
         )
+    if (base_network.meta or {}).get(PASS_THROUGH_KEY) == "charged":
+        report(
+            "Neighbour pass-through charged: power a neighbour sends into Tamil Nadu beyond its net scheduled "
+            f"supply and exchange purchases costs {base_network.meta.get('interstate_pass_through_charge', 0):,.0f} INR/MWh."
+        )
     # Lets resumable modes reject checkpoints solved with a different network.
     # The energy-target policy is not visible in the network data when targets
     # are only released, so a non-default policy extends the fingerprint.

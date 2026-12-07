@@ -112,8 +112,9 @@ def two_area_network(internal_mw: float, scheduled_supply: float = 0.0, market: 
     return n
 
 
-def solve(n: pypsa.Network, pass_through: str) -> float:
-    drawal.apply_drawal_limit(n, {"drawal_limit": "none", "pass_through": pass_through})
+def solve(n: pypsa.Network, pass_through: str, charge: float = 1000.0) -> float:
+    drawal.apply_drawal_limit(n, {"drawal_limit": "none", "pass_through": pass_through,
+                                  "pass_through_charge_inr_per_mwh": charge})
     status, _ = n.optimize(solver_name="highs", extra_functionality=drawal.add_drawal_limit)
     assert status == "ok"
     return float(n.objective)
@@ -189,3 +190,17 @@ def test_blocked_neighbour_still_delivers_its_schedule_and_purchases():
         assert (into_tn <= 300.0 + bought + 1e-6).all()
         assert bought.min() > 600.0  # the 50 INR/MWh exchange supplies B
     assert costs["blocked"] == pytest.approx(costs["allowed"])
+
+
+def test_charged_pass_through_runs_only_when_it_pays_for_the_charge():
+    # Bypassing the 100 MW link saves 5000 - 100/0.97^2 per MWh at B: a 1,000 charge still pays,
+    # a 6,000 charge does not.
+    cheap = two_area_network(internal_mw=100.0)
+    solve(cheap, "charged", charge=1000.0)
+    assert drawal.tag(cheap) == "pass-through-1000"
+    assert drawal.pass_through_mw(cheap)["N"].min() > 800.0
+    dear = two_area_network(internal_mw=100.0)
+    solve(dear, "charged", charge=6000.0)
+    assert drawal.pass_through_mw(dear)["N"].max() == pytest.approx(0.0, abs=1e-6)
+    with pytest.raises(drawal.DrawalLimitError, match="charge"):
+        drawal.validate_section({"pass_through": "charged", "pass_through_charge_inr_per_mwh": -1})
