@@ -106,12 +106,39 @@ The workbook's 24 directional interstate links form 12 ties:
   linear power flow the 230 kV path takes its share by impedance. With the
   block, the south's midday solar and wind is curtailed at Madurai, Trichy's
   230 kV area runs short, and Villupuram loses the Puducherry path around its
-  transformers. Tamil Nadu buys more at midday, not less, so the default
-  stays `allowed` until the 230 kV representation is reviewed.
+  transformers. Tamil Nadu buys more at midday, not less, so the block did
+  not become the default.
+
+  The 230 kV representation has since been reviewed
+  ([Transmission grid](04-transmission-grid.md#reactances-of-the-corridors)):
+  PyPSA-Eur reactances bring the corridor close to SRLDC's record, Puducherry
+  is part of the AC grid, and the NLC TS-II protection scheme raises
+  Villupuram's transformer limit. With these, the charge works where the
+  block did not. 5-week test (`ge_pud_pypsaeur_weeks`, `ge_charge250_weeks`,
+  `ge_charge1000_weeks`, `ge_charge3000_weeks`, without the protection
+  scheme):
+
+  | Charge (INR/MWh) | none | 250 | 1,000 | 3,000 |
+  |---|---|---|---|---|
+  | Power from neighbours beyond their schedule (GWh) | 919 | 835 | 630 | 200 |
+  | Load-weighted price (IEX 4,178) | 4,517 | 4,600 | 4,678 | 4,837 |
+  | Hourly correlation with IEX / MAE | 0.68 / 1,449 | 0.68 / 1,490 | 0.72 / 1,433 | 0.74 / 1,429 |
+  | Gas (GWh) | 29 | 35 | 48 | 60 |
+  | Unserved energy, Villupuram (GWh) | 1.3 | 4.6 | 4.9 | 4.5 |
+
+  Most of what is left goes through Andhra Pradesh (195 of 200 GWh at
+  3,000), where it relieves Villupuram and Chennai. With the protection
+  scheme, the charge of 1,000 cuts the excess from 406 to 275 GWh and
+  unserved energy is 0.6 GWh (the table in [Transmission grid](04-transmission-grid.md#two-voltage-levels-per-balancing-area-optional)).
+  The higher charge correlates better with IEX because the price rises in
+  the hours where Tamil Nadu has to buy; IEX is a check here, not a target.
 - **Puducherry** has its two ties but no scheduled exchange. With
-  pass-through allowed they can still carry power between Villupuram and
-  Chennai South, and between Villupuram's 400 kV and 230 kV buses; with
-  `pass_through: blocked` they carry none.
+  `grid.puducherry: ac` (the default) they are AC lines and Puducherry is a
+  bus of the grid ([Transmission grid](04-transmission-grid.md#two-voltage-levels-per-balancing-area-optional)),
+  so the flow through it follows the impedances and no pass-through rule
+  applies. With `link` and pass-through allowed, the ties can carry power
+  between Villupuram and Chennai South, and between Villupuram's 400 kV and
+  230 kV buses, at will; with `pass_through: blocked` they carry none.
 
 ## Interstate exchange: a fixed schedule
 

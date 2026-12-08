@@ -128,6 +128,18 @@ the Tamil Nadu grid at run time:
   below, including the large ones at state 400 kV substations (Adani's 648 MW
   at Kamuthi, for example), whose 230 kV buses also carry state lines
   ([README](../data/source/srldc_transmission_elements/README.md#connection-levels-of-wind-and-solar-plants)).
+- **Puducherry** (`grid.puducherry`): `ac` (the default since 7 December
+  2026) makes Puducherry part of the AC grid. It gets a 400 kV and a 230 kV
+  bus, its Pondy 400/230 kV transformers (2×315 + 500 MVA, N-1 limit 598 MW)
+  as a branch, and its four circuits to Tamil Nadu as lines: NNTPP–Pondy and
+  S V Chathram–Pondy at 400 kV, NLC TS-II–Karaikal and NLC TS-II–Villianur at
+  230 kV. `link` keeps it a neighbour bus joined by controllable ties.
+  Puducherry has no load or schedule in the model, so either way it only
+  carries power through. As links the model can route that power at will: in
+  the reference annual LP it sent about 500 MW through Puducherry into
+  Villupuram's 230 kV bus, around the Villupuram transformers, for most of
+  NNTPP's transformer outage in August 2025. As lines, Puducherry takes its
+  share by impedance.
 
 ICT capacity on 31 March 2026 (MVA), from the SRLDC element compendium of
 2023 and the annual compendiums since
@@ -258,13 +270,86 @@ raises Villupuram's limit from 750 to 1,500 MVA. The record shows the real
 loading above 750 MVA a large part of the time but does not give how far
 above, so the full rating is an upper bound.
 
-## Reactances from the substation network (optional)
+`grid.transformer_sps_relief_mw` (default `NLC STG2: 95`) lets a substation
+with a special protection scheme carry its N-1 secure capacity plus the load
+the scheme sheds when one of its transformers trips. At NLC TS-II the scheme
+sheds about 95 MW when one ICT trips while the other is above 250 MVA (since
+2022; SRPC, 226th OCC meeting, where SRPC asks for about 200 MW). Villupuram's
+limit rises from 712 to 808 MW. The 5-week test (full UC, hourly trade limit,
+Puducherry in the AC grid, PyPSA-Eur reactances; `ge_pud_pypsaeur_weeks`,
+`ge_sps_weeks`, `ge_charge1000_weeks`, `ge_sps_charge1000_weeks`):
 
-`grid.reactances: equivalent` (default `circuits`) gives the corridors and
-transformer branches reactances fitted to the grid substation by substation,
-instead of the parallel reactance of their own circuits. It needs the
-pooling-station plants at 400 kV (`ists_re_plants.enabled`). Ratings stay as
-they are.
+| | No relief | Relief | No relief, pass-through charged | Relief, pass-through charged |
+|---|---|---|---|---|
+| Villupuram transformers at the limit | 64% of hours | 39% | 62% | 37% |
+| Unserved energy, Villupuram | 1.3 GWh | 0.4 GWh | 4.9 GWh | 0.6 GWh |
+| Power from neighbours beyond their schedule | 919 GWh | 406 GWh | 630 GWh | 275 GWh |
+| Load-weighted price (IEX 4,178) | 4,517 | 4,259 | 4,678 | 4,375 |
+| Hourly correlation with IEX / MAE | 0.68 / 1,449 | 0.65 / 1,481 | 0.72 / 1,433 | 0.68 / 1,462 |
+| Gas | 29 GWh | 24 GWh | 48 GWh | 30 GWh |
+
+The charge is 1,000 INR/MWh ([Imports and exports](05-imports-and-exports.md)).
+With the relief the model runs the Villupuram transformers above 712 MW in
+70–71% of the April week's hours (SRLDC: NNTPS 77%, NLC TS-II 43% of April),
+82–86% of the late April–May week (May: 35%, 41%), 90% of the July week (50%,
+37%), 17–18% of the October week (6%, 4%) and 29–30% of the February week
+(29%, 4%).
+
+## Reactances of the corridors
+
+`grid.reactances` sets the reactances of the two-level grid's corridors.
+Ratings stay as they are.
+
+- `pypsa_eur` (the default since 7 December 2026): as PyPSA-Eur's clustering
+  aggregates lines (`pypsa.clustering.spatial.aggregatelines`). Each circuit
+  keeps its reactance per kilometre but is stretched to the straight-line
+  distance between the two area buses times `grid.line_length_factor` (1.25,
+  PyPSA-Eur's value); the corridor takes the parallel combination. Resistance
+  is scaled the same way; transformer branches keep their units' reactance.
+- `circuits`: the parallel reactance of each corridor's own circuits, at
+  their own lengths.
+- `equivalent`: reactances fitted to the substation-level network (below),
+  for the transformer branches too. It is a fit to one network state rather
+  than a method, and with Puducherry in the AC grid it sheds 62 GWh at
+  Villupuram in the 5-week test, so it is kept for comparison only.
+
+**Why stretch the circuits.** A corridor's circuits join substations near
+the area boundary, but in the model they join the two area buses, where the
+area's load and generation sit. A short circuit's own length leaves out the
+way from its ends to the rest of each area, so short circuits draw too much
+of the flow. The Madurai–Trichy 230 kV circuits are 49–105 km long and its
+400 kV circuits 98–160 km; the area buses are 128 km apart (160 km with the
+factor). Stretched, the 230 kV corridor's reactance rises ×2.2 (17.4 to
+38.7 Ω) and the 400 kV corridor's ×1.2 (5.3 to 6.5 Ω). The largest changes
+are on corridors of short circuits between distant area buses:
+Coimbatore–Trichy ×7.0 (two 37 km circuits, area buses 207 km apart),
+Erode–Trichy ×4.7, Chennai South–Vellore 230 kV ×3.9. The 400 kV corridors
+from Chennai into Villupuram fall to ×0.7.
+
+**5-week test** (full UC, hourly trade limit; `wtl_observed_pools_weeks`,
+`ge_pud_weeks`, `ge_pud_equivalent_weeks`, `ge_pud_pypsaeur_weeks`):
+
+| Measure | Puducherry `link`, `circuits` | `ac`, `circuits` | `ac`, `equivalent` | `ac`, `pypsa_eur` |
+|---|---|---|---|---|
+| Madurai–Trichy 230 kV at its limit, all hours / 10–14 h | 31% / 84% | 33% / 85% | 0% / 0% | 3.2% / 11% |
+| ... July week (SRLDC Karaikudi–Pudukkottai above N-1: 4%) | 62% | 65% | 0% | 12% |
+| ... median flow | 616 MW | 683 MW | 411 MW | 407 MW |
+| Villupuram transformers at their limit | 64% | 46% | 89% | 64% |
+| Unserved energy, Villupuram | 0.3 GWh | 0.4 GWh | 62 GWh | 1.3 GWh |
+| Load-weighted price (IEX 4,178) | 4,303 | 4,337 | 5,436 | 4,517 |
+| Hourly correlation with IEX / MAE | 0.65 / 1,514 | 0.67 / 1,451 | 0.67 / 1,796 | 0.68 / 1,449 |
+| Power in and out through the same neighbour | 557 GWh | 1,000 GWh | 1,177 GWh | 964 GWh |
+| Gas | 26 GWh | 27 GWh | 92 GWh | 29 GWh |
+
+With Puducherry in the AC grid, the power the model moved through Puducherry
+moves to Andhra Pradesh and Karnataka; the pass-through charge
+([Imports and exports](05-imports-and-exports.md)) reduces it.
+
+### The substation network and the fitted equivalent
+
+The `equivalent` option and the checks above rest on a substation-level
+model of Tamil Nadu's grid. It needs the pooling-station plants at 400 kV
+(`ists_re_plants.enabled`).
 
 **The substation network**
 (`scripts/data_preparation/prepare_tn_substation_network.py`,
@@ -279,9 +364,10 @@ they are.
 - **Areas:** each substation is placed by the lines inside its area, the
   transformer inventory and the workbook's circuits; 3 need a hint.
 - **Size:** 254 buses (197 at 230 kV, 52 at 400 kV, 5 at 765 kV), 492
-  circuits and 128 transformer units, 13–35 buses at 230 kV per area. Source
-  notes and gaps (230 kV lines built after May 2023, 400 kV yards without a
-  listed line) are in the
+  circuits and 128 transformer units, 13–35 buses at 230 kV per area. With
+  Puducherry (Pondy 400/230 kV, Bahour, Karaikal, Thondamanatham, Villianur)
+  it has 260 buses, 501 circuits and 131 units. Source notes and gaps (230 kV
+  lines built after May 2023, 400 kV yards without a listed line) are in the
   [README](../data/source/srldc_transmission_elements/README.md#substation-network).
 
 **The fit** (`scripts/data_preparation/prepare_grid_equivalent.py`,
@@ -315,7 +401,8 @@ Madurai–Trichy 230 kV corridor's reactance changes by ×1.19. With the hourly
 flows of the 5-week test, the fitted model puts a median of 394 MW on the
 corridor, against 336 MW in the substation network and 615 MW now.
 
-**5-week full-UC test** (hourly trade limit, the same settings as above;
+**5-week full-UC test of the first fit**, before Puducherry was in the AC
+grid (hourly trade limit, the same settings as above;
 `wtl_observed_pools_weeks`, `ge_equivalent_weeks`,
 `ge_equivalent_exempt_weeks`):
 
@@ -344,7 +431,9 @@ corridor, against 336 MW in the substation network and 615 MW now.
   month, so the real grid runs them beyond N-1 often, but less often than
   the fitted model would need (96–100% of hours with the exemption).
   Puducherry's own 400/230 kV substation, a parallel path into the same
-  230 kV network, is outside the model's AC grid and the substation network.
+  230 kV network, was then outside the AC grid and the substation network.
+  Refitted with Puducherry (`grid.puducherry: ac`), the equivalent sheds
+  62 GWh at Villupuram (table above).
 - **Single circuits inside an area** are not in the model. The substation
   network gives KKNPP–TTPS 220 kV a median of 23 MW, where SRLDC records it
   above 210 MW in 3–29% of January–March.
