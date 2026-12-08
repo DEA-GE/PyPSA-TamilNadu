@@ -17,9 +17,15 @@ The main limitations across the model. Each chapter lists its own
 - **Interstate exchange.** The exchange is a fixed schedule by default, and
   20.8 TWh of REA imports cannot be attributed to a plant; the metered
   correction fixes the total, not the routes.
-- **Costs.** State and private coal stations use FY2023-24 charges, several
-  stations use proxies, and diesel and the run-of-river and Suruliyar hydro
-  units use placeholders.
+- **Costs.** The NLC stations and Vallur use their monthly FY2025-26
+  charges, and ITPCL and Coastal Energen their PPA rates from July 2025
+  (April–June is an estimate). The state stations, SEPC and TAQA use NITI
+  ICED's FY2024-25 variable costs, a year before the modelled one. North
+  Chennai TPS-III and the small private plants use proxies, the latter
+  SEPC's FY2023-24 charge. The gas stations use TNERC's FY2023-24 true-up or
+  older approvals. Diesel and the run-of-river and Suruliyar hydro units use
+  placeholders ([Coal and lignite](technologies/coal-and-lignite.md#marginal-costs),
+  [Oil and gas](technologies/nuclear-gas-diesel-bio.md#oil-and-gas)).
 - **Foresight.** Every solve knows its inputs (demand, weather, outages) in
   advance.
 - **Grid.** Linearised AC power flow without reactive power, approximate

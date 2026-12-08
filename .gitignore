@@ -40,3 +40,6 @@ results/*
 
 # Snakemake workflow state
 .snakemake/
+
+# Presentation decks are binary and built locally from the reference run.
+/docs/presentation/
