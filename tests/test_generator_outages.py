@@ -391,3 +391,25 @@ def test_coal_comparisons_add_back_auxiliary_consumption(tmp_path):
                          index=pd.DatetimeIndex(["2025-04-01"], name="date"))
     gross = gross_coal_for_comparison(daily)
     assert gross.loc["2025-04-01", ["coal", "comparable_total"]].tolist() == [107.0, 157.0]
+
+
+def test_must_run_plants_produce_their_availability_every_hour(tmp_path):
+    network = _network()
+    network.generators.at["coal_a", "marginal_cost"] = 20_000.0  # dearer than gas: idle on cost
+    network.generators.loc[["coal_a", "coal_b"], "ramp_limit_up"] = 0.5  # the outage needs a 0.92 step
+    network.generators.loc[["coal_a", "coal_b"], "ramp_limit_down"] = 0.5
+    settings = _files(tmp_path, [_row("coal_a", DAYS[1], "planned")])
+    aux = pd.read_csv(settings["auxiliary"]).assign(plant_name=["Plant A", "Plant B"])
+    aux.to_csv(settings["auxiliary"], index=False)
+
+    result = apply_outages(network, {**settings, "must_run": ["Plant A"]})
+    network.optimize(solver_name="highs")
+
+    # coal_a is the dearest unit, yet runs at its availability (0.92 x 100 MW), off on its planned day.
+    p = network.generators_t.p
+    assert not network.generators.at["coal_a", "committable"]
+    assert p["coal_a"]["2025-04-01"].tolist() == pytest.approx([92.0] * 24)
+    assert p["coal_a"]["2025-04-02"].abs().max() < 1e-6
+    assert any("Must-run" in note for note in result.notes)
+    with pytest.raises(OutageError, match="must_run"):
+        apply_outages(_network(), {**settings, "must_run": ["Plant X"]})

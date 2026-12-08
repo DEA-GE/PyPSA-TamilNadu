@@ -128,7 +128,7 @@ FORCED_CHOICES = ("none", "actual", "sampled")
 SECTION_KEYS = {
     "enabled", "base_availability", "partial_derating", "central_availability", "resolution",
     "planned", "forced", "seed", "record", "auxiliary", "capability", "declared_capacity",
-    "declared_units", "maintenance_schedule", *NUCLEAR_DEFAULTS, *GRID_DEFAULTS, *HYDRO_DEFAULTS,
+    "declared_units", "maintenance_schedule", "must_run", *NUCLEAR_DEFAULTS, *GRID_DEFAULTS, *HYDRO_DEFAULTS,
 }
 ALWAYS_IMPOSED = ("commissioning", "commercial")
 KINDS = ("planned", "forced", "commercial", "commissioning", "reserve_shutdown")
@@ -192,6 +192,10 @@ def validate_section(section: Mapping[str, Any]) -> dict[str, Any]:
         if not settings.get(key):
             raise OutageError(f"outages.{key} must name a CSV file")
         settings[key] = str(settings[key])
+    must_run = settings.get("must_run") or []
+    if not isinstance(must_run, (list, tuple)) or not all(isinstance(name, str) for name in must_run):
+        raise OutageError("outages.must_run must be a list of plant names (plant_name in outages.auxiliary)")
+    settings["must_run"] = list(must_run)
     schedule = settings.get("maintenance_schedule")
     if schedule is not None:
         if settings["planned"] != "optimise":
@@ -709,6 +713,24 @@ def apply_outages(
         availability, p_min_scale = smooth_availability(availability, commissioned, settings["resolution"])
         notes.append(f"Availability averaged per {'month' if settings['resolution'] == 'monthly' else 'year'}.")
     _set_availability(network, units, base, availability, p_min_scale)
+    if settings["must_run"]:
+        plants = pd.read_csv(_resolve(settings["auxiliary"])).set_index("component").plant_name
+        unknown = sorted(set(settings["must_run"]) - set(plants))
+        if unknown:
+            raise OutageError(f"outages.must_run: plants not in {settings['auxiliary']}: {unknown}")
+        flat = units[plants.reindex(units).isin(settings["must_run"]).to_numpy()]
+        # Must-run units produce their available output in every hour: no
+        # commitment decision, minimum output equal to the availability, and
+        # no ramp limits (an outage would otherwise need a faster ramp than
+        # allowed and make the hour infeasible).
+        network.generators.loc[flat, "committable"] = False
+        for attribute in ("ramp_limit_up", "ramp_limit_down"):
+            if attribute in network.generators:
+                network.generators.loc[flat, attribute] = np.nan
+        network.generators.loc[flat, "p_min_pu"] = network.generators.loc[flat, "p_max_pu"]
+        _set_series(network, "p_min_pu", availability.reindex(index=network.snapshots, columns=flat, fill_value=0.0))
+        notes.append(f"Must-run at availability: {len(flat)} units of {', '.join(settings['must_run'])} "
+                     f"({network.generators.loc[flat, 'p_nom'].sum():,.0f} MW).")
     if settings["base_availability"] == "net_of_auxiliary":
         # Coal dispatch is ex-bus; comparisons with observed (gross)
         # generation add this auxiliary consumption back (coal_own_use).

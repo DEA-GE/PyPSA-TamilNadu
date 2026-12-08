@@ -455,6 +455,22 @@ generation add the auxiliary consumption back: the runner's daily table has a
 add to coal, and the report's generation tables show it as `own_use_gwh`. All
 other results (dispatch, energy balance, costs) stay net.
 
+**Must-run plants (optional).** `outages.must_run` lists plants (by
+`plant_name` in `coal_auxiliary_consumption.csv`) whose units run at their
+hourly availability in every hour: they are not committable, their minimum
+output equals their availability and their ramp limits are dropped (an
+outage step would otherwise make the unit infeasible). The list is empty by
+default. NITI ICED's FY2025-26 output of the four NLC lignite stations
+(Neyveli (New) TPP /Neyveli Extension, Neyveli (EXT) TPS I and II, Neyveli
+TPS II; 13 units, 1,770 MW) is 100–124% of their modelled availability,
+while unit commitment loads them at 57–77% at midday. A test over the 12
+selected weeks (full unit commitment, interstate flows fixed) with the
+lignite stations must-run changed little: coal output rose from 127 to 129
+GWh/day (NITI net about 164), Tamil Nadu's midday (12–14 h) net exchange
+sale rose from about 360 to 530 MW (observed about 1,850), and the mean
+error of the free interstate flow fell from 710 to 676 MW. The extra lignite
+displaces other coal rather than raising exports.
+
 Each run with outages writes `coal_unit_availability.csv` (per unit:
 availability source, auxiliary consumption, capability or station factor, base
 availability, hours out by kind, mean availability), and

@@ -333,6 +333,12 @@ outages:
   # Random seed of the sampled forced outages; each unit has its own stream,
   # so every scenario with the same seed gets the same outages.
   seed: 1
+  # Coal plants (plant_name in the auxiliary table) that run at their
+  # availability in every hour: not committable, minimum output equal to the
+  # hourly availability. NITI ICED's FY2025-26 output of the NLC lignite
+  # stations (Neyveli (New) TPP /Neyveli Extension, Neyveli (EXT) TPS I and II,
+  # Neyveli TPS II) is 100-124% of their modelled availability.
+  must_run: []
   # Outage record, auxiliary consumption and demonstrated capability, from
   # scripts/prepare_coal_outages.py.
   record: data/model_inputs/coal_unit_outages_FY2025_26.csv
