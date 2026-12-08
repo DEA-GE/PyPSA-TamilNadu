@@ -59,6 +59,7 @@ from run_profiling import (
     report,
 )
 from run_9ba_weekly_days_2025_26 import MODEL_DIR
+from generator_outages import add_coal_energy_floor
 from grid_outages import open_lines_out_of_service
 from interstate_drawal_limit import add_drawal_limit
 from transmission_assumptions import (
@@ -1028,6 +1029,7 @@ def run_annual_no_uc(
         _timed("transmission_flow_cost", add_transmission_flow_cost, active_network, active_snapshots)
         _timed("drawal_limit", add_drawal_limit, active_network, active_snapshots)
         _timed("open_lines", open_lines_out_of_service, active_network, active_snapshots)
+        _timed("coal_energy_floor", add_coal_energy_floor, active_network, active_snapshots)
 
     report(
         f"Solving annual no-UC LP: {snapshots[0].date()} to {snapshots[-1].date()} "
@@ -1413,6 +1415,7 @@ def run_rolling_year(
                 _timed("transmission_flow_cost", add_transmission_flow_cost, n, s)
                 _timed("drawal_limit", add_drawal_limit, n, s)
                 _timed("open_lines", open_lines_out_of_service, n, s)
+                _timed("coal_energy_floor", add_coal_energy_floor, n, s, [committed])
                 _timed("measured_storage", _add_exact_measured_storage, n, s, measured_store_targets)
                 if unit_commitment == "relaxed":
                     _timed("relaxed_boundary", _add_relaxed_boundary_constraints, n, previous)

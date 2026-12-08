@@ -39,6 +39,7 @@ from period_energy_targets import (
     drop_native_energy_targets,
     period_target_deviation_mwh,
 )
+from generator_outages import add_coal_energy_floor
 from grid_outages import open_lines_out_of_service
 from interstate_drawal_limit import add_drawal_limit
 from transmission_assumptions import (
@@ -460,6 +461,7 @@ def solve_day(
         add_transmission_flow_cost(active_network, active_snapshots)
         add_drawal_limit(active_network, active_snapshots)
         open_lines_out_of_service(active_network, active_snapshots)
+        add_coal_energy_floor(active_network, active_snapshots)
 
     # A positive down_time_before already defines these units as initially off;
     # p_init is redundant in that case and PyPSA explicitly ignores it.

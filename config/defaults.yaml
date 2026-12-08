@@ -339,6 +339,16 @@ outages:
   # stations (Neyveli (New) TPP /Neyveli Extension, Neyveli (EXT) TPS I and II,
   # Neyveli TPS II) is 100-124% of their modelled availability.
   must_run: []
+  # Coal plants (plant_name in the auxiliary table) that must produce at least
+  # their observed energy (station_generation, net of auxiliary use, at most
+  # 95% of their available energy) in each Monday-to-Sunday week, or each
+  # rolling window's committed days; the model chooses the hours. Mettur and
+  # Coastal Energen (Muthiara TPP) ran far more in FY2025-26 than their
+  # charges place them in the merit order.
+  energy_floor: []
+  # Daily station generation (gross) from the CEA daily generation report,
+  # scripts/data_preparation/prepare_cea_hydro_gas_outages.py.
+  station_generation: data/model_inputs/tn_coal_station_daily_generation_FY2025_26.csv
   # Outage record, auxiliary consumption and demonstrated capability, from
   # scripts/prepare_coal_outages.py.
   record: data/model_inputs/coal_unit_outages_FY2025_26.csv

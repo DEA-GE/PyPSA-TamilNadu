@@ -63,6 +63,7 @@ from hydro_water_values import apply_hydro_energy_policy
 from rooftop_solar import apply_rooftop_solar
 from exchange_trading import apply_exchange_trading
 from generator_outages import (
+    add_coal_energy_floor,
     apply_outages,
     coal_own_use,
     gross_coal_for_comparison,
@@ -678,6 +679,7 @@ def _solve_peak_week(
         add_transmission_flow_cost(active_network, active_snapshots)
         add_drawal_limit(active_network, active_snapshots)
         open_lines_out_of_service(active_network, active_snapshots)
+        add_coal_energy_floor(active_network, active_snapshots)
 
     report(f"Solving peak week {dates[0].date()} to {dates[-1].date()} ...")
     started = time.perf_counter()
@@ -1159,6 +1161,7 @@ def _solve_selected_weeks(
                 add_transmission_flow_cost(active_network, active_snapshots)
                 add_drawal_limit(active_network, active_snapshots)
                 open_lines_out_of_service(active_network, active_snapshots)
+                add_coal_energy_floor(active_network, active_snapshots)
 
             report(
                 f"Solving selected week {position}/{len(starts)}: {start.date()} to "

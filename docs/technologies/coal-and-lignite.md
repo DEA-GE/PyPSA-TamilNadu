@@ -471,6 +471,23 @@ sale rose from about 360 to 530 MW (observed about 1,850), and the mean
 error of the free interstate flow fell from 710 to 676 MW. The extra lignite
 displaces other coal rather than raising exports.
 
+**Weekly energy floor (optional).** `outages.energy_floor` lists plants that
+must produce at least their observed energy in each Monday-to-Sunday week
+(each window's seven committed days in rolling runs); the model chooses the
+hours. The observed energy is the station's daily generation in CEA's Daily
+Generation Report, Sub-Report 2
+(`data/model_inputs/tn_coal_station_daily_generation_FY2025_26.csv`, from
+`data/source/cea_dgr_fy2025_26/`), net of the plant's auxiliary consumption,
+and at most 95% of the plant's available energy in the period, so that
+start-ups and minimum up and down times leave it reachable. A shortfall
+variable at 30,000 INR/MWh keeps a window feasible if unit commitment still
+cannot reach it. The list is empty by default. It is meant for plants that run
+far more than their energy charge explains. In FY2025-26 Mettur generated
+7.0 TWh net of auxiliary use and Coastal Energen (Muthiara TPP) 4.7 TWh; an
+annual LP (no unit commitment, outages on, December 2026) dispatched 1.1 and
+2.2 TWh. The floor's shadow price lowers the
+plants' effective cost in the solve, so it also changes prices.
+
 Each run with outages writes `coal_unit_availability.csv` (per unit:
 availability source, auxiliary consumption, capability or station factor, base
 availability, hours out by kind, mean availability), and

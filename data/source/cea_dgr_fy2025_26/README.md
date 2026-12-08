@@ -24,8 +24,18 @@ unlike grid-india.in) and writes Tamil Nadu's hydro and gas station rows to
 `data/model_inputs/tn_hydro_gas_station_outages_FY2025_26.csv` (`date`,
 `type`, `station`, `capacity_mw`, `generation_mu`, `outage_mw`).
 `scripts/hydro_outages.py` uses the hydro rows (`outages.hydro: actual`).
+The coal and lignite station rows (gross daily generation) go to
+`data/model_inputs/tn_coal_station_daily_generation_FY2025_26.csv`, with the
+model plant of each station (`plant_name`), for `outages.energy_floor`.
+`--pdf-dir` reads the reports from another folder.
 
 ## Checks
+
+- Coal stations: the FY2025-26 sum of the daily generation matches NITI
+  ICED's monthly plant generation within 0.3% for every plant except North
+  Chennai (8,376 against 8,502 GWh, -1.5%); Mettur and Muthiara agree month
+  by month within 4 GWh. North Chennai is split into stages 1-3 from November
+  2025 and Mettur TPS-II is spelt two ways; both are mapped to one plant.
 
 - Kadamparai (4 × 100 MW): 300 MW under outage on 9 July 2025, matching the
   SRLDC System Operation Reports (unit 2 out 3 April–22 October 2025 with a

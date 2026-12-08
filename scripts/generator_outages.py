@@ -89,6 +89,21 @@ run (``run_9ba_selection``). The REA export reservations keep their fixed
 schedules. ``none`` leaves nuclear as in earlier runs (static availability and
 the daily energy target). The SRPC declared capacity and the NITI nuclear
 generation are kept for validation (``scripts/validate_nuclear_availability.py``).
+
+**Must-run plants** (``must_run``): the units of the listed plants run at their
+hourly availability (not committable, ``p_min_pu`` = ``p_max_pu``, no ramp
+limits).
+
+**Weekly energy floor** (``energy_floor``): the listed plants must produce at
+least their observed energy in each period: each Monday-to-Sunday week in
+annual and selected-week solves, each window's committed days in rolling runs
+(``add_coal_energy_floor``, called from the runners' extra_functionality). The
+observed energy is the CEA daily generation report's station generation
+(``station_generation``, gross), net of the plant's auxiliary consumption under
+``net_of_auxiliary``, and at most ``ENERGY_FLOOR_AVAILABLE_SHARE`` of the
+plant's available energy in the period. A shortfall variable priced at
+``ENERGY_FLOOR_SHORTFALL_COST`` keeps the solve feasible when unit commitment
+cannot reach the floor. The model chooses the hours.
 """
 
 from __future__ import annotations
@@ -112,6 +127,13 @@ DEFAULT_AUXILIARY = "data/model_inputs/coal_auxiliary_consumption.csv"
 DEFAULT_CAPABILITY = "data/model_inputs/coal_unit_capability_FY2025_26.csv"
 DEFAULT_DECLARED = "data/model_inputs/central_station_declared_capacity_FY2025_26.csv"
 DEFAULT_DECLARED_UNITS = "data/model_inputs/central_station_units.csv"
+DEFAULT_STATION_GENERATION = "data/model_inputs/tn_coal_station_daily_generation_FY2025_26.csv"
+ENERGY_FLOOR_META = "coal_energy_floor"
+# The floor is at most this share of the plant's available energy in the
+# period, so that start-up and minimum up/down times leave it reachable.
+ENERGY_FLOOR_AVAILABLE_SHARE = 0.95
+# INR per MWh of floor shortfall (above any coal or exchange price).
+ENERGY_FLOOR_SHORTFALL_COST = 30_000.0
 NUCLEAR_CHOICES = ("record", "none")
 NUCLEAR_DEFAULTS = {
     "nuclear": "record",
@@ -128,7 +150,7 @@ FORCED_CHOICES = ("none", "actual", "sampled")
 SECTION_KEYS = {
     "enabled", "base_availability", "partial_derating", "central_availability", "resolution",
     "planned", "forced", "seed", "record", "auxiliary", "capability", "declared_capacity",
-    "declared_units", "maintenance_schedule", "must_run", *NUCLEAR_DEFAULTS, *GRID_DEFAULTS, *HYDRO_DEFAULTS,
+    "declared_units", "maintenance_schedule", "must_run", "energy_floor", "station_generation", *NUCLEAR_DEFAULTS, *GRID_DEFAULTS, *HYDRO_DEFAULTS,
 }
 ALWAYS_IMPOSED = ("commissioning", "commercial")
 KINDS = ("planned", "forced", "commercial", "commissioning", "reserve_shutdown")
@@ -196,12 +218,99 @@ def validate_section(section: Mapping[str, Any]) -> dict[str, Any]:
     if not isinstance(must_run, (list, tuple)) or not all(isinstance(name, str) for name in must_run):
         raise OutageError("outages.must_run must be a list of plant names (plant_name in outages.auxiliary)")
     settings["must_run"] = list(must_run)
+    energy_floor = settings.get("energy_floor") or []
+    if not isinstance(energy_floor, (list, tuple)) or not all(isinstance(name, str) for name in energy_floor):
+        raise OutageError("outages.energy_floor must be a list of plant names (plant_name in outages.auxiliary)")
+    settings["energy_floor"] = list(energy_floor)
+    settings["station_generation"] = str(settings.get("station_generation") or DEFAULT_STATION_GENERATION)
     schedule = settings.get("maintenance_schedule")
     if schedule is not None:
         if settings["planned"] != "optimise":
             raise OutageError("outages.maintenance_schedule is used only with outages.planned: optimise")
         settings["maintenance_schedule"] = str(schedule)
     return settings
+
+
+def energy_floor_spec(
+    plants: list[str],
+    units: pd.Index,
+    auxiliary_path: str | Path,
+    station_path: str | Path,
+    *,
+    net: bool = True,
+) -> dict[str, Any]:
+    """Units and observed daily energy (MWh, net of auxiliary use when ``net``) of each floor plant."""
+    table = pd.read_csv(_resolve(auxiliary_path)).set_index("component")
+    unknown = sorted(set(plants) - set(table.plant_name))
+    if unknown:
+        raise OutageError(f"outages.energy_floor: plants not in {auxiliary_path}: {unknown}")
+    observed = pd.read_csv(_resolve(station_path), parse_dates=["date"])
+    missing = sorted(set(plants) - set(observed.plant_name.dropna()))
+    if missing:
+        raise OutageError(f"outages.energy_floor: plants not in {station_path}: {missing}")
+    spec: dict[str, Any] = {"plants": {}}
+    for plant in plants:
+        rows = table[table.plant_name.eq(plant)]
+        members = [unit for unit in rows.index if unit in units]
+        if not members:
+            raise OutageError(f"outages.energy_floor: no unit of {plant} is in the network")
+        auxiliary = (rows.auxiliary_consumption_pct * rows.capacity_mw).sum() / rows.capacity_mw.sum()
+        daily = observed[observed.plant_name.eq(plant)].groupby("date").generation_mu.sum() * 1e3
+        if net:
+            daily = daily * (1.0 - auxiliary / 100.0)
+        spec["plants"][plant] = {
+            "units": members,
+            "daily_mwh": {f"{day:%Y-%m-%d}": float(value) for day, value in daily.items()},
+        }
+    return spec
+
+
+def add_coal_energy_floor(
+    network: pypsa.Network,
+    snapshots: pd.DatetimeIndex,
+    periods: list[pd.DatetimeIndex] | None = None,
+) -> None:
+    """extra_functionality hook: each floor plant produces at least its observed energy per period.
+
+    ``periods`` are the snapshot sets with one floor each (a rolling window's
+    committed days); by default each Monday-to-Sunday week of ``snapshots``.
+    """
+    spec = (network.meta or {}).get(ENERGY_FLOOR_META)
+    if not spec:
+        return
+    snapshots = pd.DatetimeIndex(snapshots)
+    if periods is None:
+        monday = snapshots.normalize() - pd.to_timedelta(snapshots.dayofweek, unit="D")
+        periods = [snapshots[monday == week] for week in monday.unique()]
+    model = network.model
+    dispatch = model["Generator-p"]
+    dimension = next(d for d in dispatch.dims if d != "snapshot")
+    weights = network.snapshot_weightings.generators
+    p_max_pu = network.get_switchable_as_dense("Generator", "p_max_pu", snapshots)
+    for plant, entry in spec["plants"].items():
+        members = [unit for unit in entry["units"] if unit in network.generators.index]
+        daily = pd.Series(entry["daily_mwh"], dtype=float)
+        daily.index = pd.to_datetime(daily.index)
+        capacity = network.generators.loc[members, "p_nom"]
+        for period in periods:
+            period = pd.DatetimeIndex(period)
+            hours = weights.reindex(period)
+            day_hours = hours.groupby(period.normalize()).sum()
+            observed = float((daily.reindex(day_hours.index).fillna(0.0) * day_hours / 24.0).sum())
+            available = float((p_max_pu.loc[period, members].mul(capacity, axis=1).sum(axis=1) * hours).sum())
+            floor = min(observed, ENERGY_FLOOR_AVAILABLE_SHARE * available)
+            if floor <= 0.0:
+                continue
+            weight = xr.DataArray(hours.to_numpy(), dims="snapshot", coords={"snapshot": period})
+            name = f"CoalEnergyFloor-{_slug(plant)}-{period[0]:%Y%m%d%H}"
+            shortfall = model.add_variables(lower=0.0, name=f"{name}-shortfall")
+            energy = (dispatch.sel({dimension: members, "snapshot": period}) * weight).sum()
+            model.add_constraints(energy + shortfall >= floor, name=name)
+            model.objective = model.objective + ENERGY_FLOOR_SHORTFALL_COST * shortfall
+
+
+def _slug(text: str) -> str:
+    return "".join(c if c.isalnum() else "_" for c in text.lower()).strip("_")
 
 
 def _resolve(path: str | Path) -> Path:
@@ -731,6 +840,16 @@ def apply_outages(
         _set_series(network, "p_min_pu", availability.reindex(index=network.snapshots, columns=flat, fill_value=0.0))
         notes.append(f"Must-run at availability: {len(flat)} units of {', '.join(settings['must_run'])} "
                      f"({network.generators.loc[flat, 'p_nom'].sum():,.0f} MW).")
+    if settings["energy_floor"]:
+        floor = energy_floor_spec(
+            settings["energy_floor"], units, settings["auxiliary"], settings["station_generation"],
+            net=settings["base_availability"] == "net_of_auxiliary",
+        )
+        network.meta = {**(network.meta or {}), ENERGY_FLOOR_META: floor}
+        notes.append(
+            "Weekly energy floor at observed (CEA daily generation report) output: "
+            + ", ".join(f"{plant} ({len(entry['units'])} units)" for plant, entry in floor["plants"].items()) + "."
+        )
     if settings["base_availability"] == "net_of_auxiliary":
         # Coal dispatch is ex-bus; comparisons with observed (gross)
         # generation add this auxiliary consumption back (coal_own_use).

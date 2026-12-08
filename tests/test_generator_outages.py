@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from generator_outages import (  # noqa: E402
     OutageError,
+    add_coal_energy_floor,
     allocate_declared,
     apply_outages,
     forced_outage_parameters,
@@ -413,3 +414,34 @@ def test_must_run_plants_produce_their_availability_every_hour(tmp_path):
     assert any("Must-run" in note for note in result.notes)
     with pytest.raises(OutageError, match="must_run"):
         apply_outages(_network(), {**settings, "must_run": ["Plant X"]})
+
+
+@pytest.mark.parametrize(
+    ("daily_mu", "periods", "expected_mwh"),
+    [
+        (1.0, None, 4 * 920.0),  # observed net energy: 1 GWh/day x (1 - 8% auxiliary)
+        (1.0, "first two days", 2 * 920.0),  # a rolling window's committed days
+        (5.0, None, 0.95 * 92.0 * 96),  # capped at 95% of the available energy
+    ],
+)
+def test_energy_floor_makes_a_dear_plant_produce_its_observed_energy(tmp_path, daily_mu, periods, expected_mwh):
+    network = _network()
+    network.generators.at["coal_a", "marginal_cost"] = 20_000.0  # dearer than gas: idle on cost
+    settings = _files(tmp_path, [])
+    aux = pd.read_csv(settings["auxiliary"]).assign(plant_name=["Plant A", "Plant B"], capacity_mw=100.0)
+    aux.to_csv(settings["auxiliary"], index=False)
+    stations = tmp_path / "stations.csv"
+    pd.DataFrame({"date": DAYS.strftime("%Y-%m-%d"), "station": "PLANT A TPS", "plant_name": "Plant A",
+                  "generation_mu": daily_mu}).to_csv(stations, index=False)
+
+    result = apply_outages(network, {**settings, "energy_floor": ["Plant A"], "station_generation": str(stations)})
+    windows = [HOURS[:48]] if periods else None
+    network.optimize(solver_name="highs", extra_functionality=lambda n, s: add_coal_energy_floor(n, s, windows))
+
+    produced = network.generators_t.p["coal_a"]
+    assert produced.sum() == pytest.approx(expected_mwh, rel=1e-6)
+    if periods:
+        assert produced.iloc[48:].abs().max() < 1e-6
+    assert any("energy floor" in note for note in result.notes)
+    with pytest.raises(OutageError, match="energy_floor"):
+        apply_outages(_network(), {**settings, "energy_floor": ["Plant X"], "station_generation": str(stations)})
