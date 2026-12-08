@@ -465,3 +465,28 @@ evening average. Midday prices do not change. So the model's own fleet can
 cover most of the evening at less than the contract price, where Tamil Nadu
 contracted the power ahead of the season (its summer 2025 contracts ran from
 1 February to 31 May; see the README of the CERC data).
+
+**Price and hours.** The same 12 weeks with other prices for the evening
+imports (`bil_flat4000_12w` … `bil_flat7000_12w`, `bil_rtc_12w`) and with
+every hour's T-GNA imports dispatchable at the round-the-clock contract price
+(`bil_allhours_rtc_12w`, `bilateral_hours: [0, 24]`):
+
+| Evening price of the imports (INR/MWh) | fixed | 4,000 | 5,000 | 6,000 | 7,000 | RTC (4,600–6,440) | peak (8,110–9,790) | all hours, RTC |
+|---|---|---|---|---|---|---|---|---|
+| Evening volume bought | 100% | 63% | 39% | 25% | 24% | 28% | 21% | 33% |
+| Price 18–24 h (IEX 6,456) | 4,961 | 5,018 | 5,395 | 5,821 | 6,260 | 5,735 | 6,882 | 5,807 |
+| Price 10–14 h (IEX 1,877) | 3,320 | 3,323 | 3,343 | 3,370 | 3,370 | 3,371 | 3,371 | 3,716 |
+| Hourly correlation with IEX / MAE | 0.54 / 1,685 | 0.56 / 1,684 | 0.60 / 1,681 | 0.64 / 1,647 | 0.68 / 1,592 | 0.63 / 1,654 | 0.70 / 1,526 | 0.59 / 1,827 |
+| Coal (GWh; NITI 15,307 gross) | 10,602 | 10,971 | 11,212 | 11,308 | 11,313 | 11,299 | 11,314 | 12,458 |
+
+Even at 4,000 INR/MWh, about the cost of the dearest coal unit the model
+runs in the evening, the model buys only 63% of the evening volume. Above
+6,000 it buys about a quarter, the energy it is short of in the April and May
+weeks, and in those hours the contract price sets the evening price: the
+better evening fit comes from that. The model's evening coal has 800–4,700 MW
+to spare in the fixed run, while the real fleet's average output (NITI, gross)
+was about as high as the model's available capacity. Making the midday
+imports optional as well raises the midday price further (3,716): Tamil Nadu
+took its round-the-clock contracts at midday and sold its surplus on the
+exchange, which a model that can back coal down freely at midday does not
+reproduce.
