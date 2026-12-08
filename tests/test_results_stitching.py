@@ -58,6 +58,16 @@ def test_missing_time_series_takes_the_checkpoint_static_value():
     assert stitched.generators_t.p_max_pu["solar_1"].tolist() == [0.4, 0.2, 0.7, 0.7]
 
 
+def test_time_series_present_in_some_checkpoints_only_are_stitched():
+    first, second = _windows()
+    second.lines_t["open-angle"] = pd.DataFrame({"Erode-Salem": [0.0, 0.3]}, index=second.snapshots)
+
+    stitched = stitch_networks([first, second])
+
+    assert stitched.lines_t["open-angle"]["Erode-Salem"].iloc[2:].tolist() == [0.0, 0.3]
+    assert stitched.lines_t["open-angle"]["Erode-Salem"].iloc[:2].isna().all()
+
+
 def test_checkpoints_with_different_components_are_refused():
     first, second = _windows()
     second.add("Generator", "extra", bus="Erode", carrier="coal", p_nom=1.0)

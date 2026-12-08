@@ -69,9 +69,16 @@ def _stitched_dynamic(
     """Concatenate one time-series attribute over the checkpoints.
 
     A component without a time series in one checkpoint takes that
-    checkpoint's static value there, as PyPSA itself would.
+    checkpoint's static value there, as PyPSA itself would. An attribute
+    that only some checkpoints have (a custom variable such as the open-line
+    angle, solved only in windows with lines out) is empty in the others.
     """
-    frames = [network.components[component].dynamic[attribute] for network in networks]
+    frames = [
+        network.components[component].dynamic[attribute]
+        if attribute in network.components[component].dynamic
+        else pd.DataFrame(index=network.snapshots)
+        for network in networks
+    ]
     columns = pd.Index([])
     for frame in frames:
         columns = columns.union(frame.columns, sort=False)
@@ -117,7 +124,10 @@ def stitch_networks(
     stitched.set_snapshots(snapshots)
     stitched.snapshot_weightings = weightings.reindex(snapshots)
     for component in stitched.components:
-        for attribute in list(component.dynamic):
+        attributes = list(dict.fromkeys(
+            attribute for network in networks for attribute in network.components[component.name].dynamic
+        ))
+        for attribute in attributes:
             frame = _stitched_dynamic(networks, component.name, attribute, snapshots)
             if frame is not None:
                 component.dynamic[attribute] = frame
