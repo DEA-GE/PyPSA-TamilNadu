@@ -419,3 +419,49 @@ the traded flows too. The step adders are not fitted to the observed
 volumes: where trading is unconstrained, the model's prices follow the
 exchange price, so a trading run is validated on its traded volumes and coal
 output rather than on prices.
+
+## Bilateral purchases (optional)
+
+Tamil Nadu buys power for the evening through short-term bilateral contracts
+(T-GNA in SRPC's composite schedule): 12.1 TWh in FY2025-26, 4.9 TWh of it
+between 18:00 and 24:00, the evening block of its short-term tenders
+(`data/model_inputs/tn_bilateral_trades_FY2025_26.csv`, from
+`scripts/prepare_exchange_trades.py`). In the fixed schedule these imports
+cost nothing at the margin, so their price, about 8–10 INR/kWh in the
+evening, never sets a price in the model. CERC's monthly reports put peak
+contracts through traders at 8,110–9,790 INR/MWh in every month of the year
+(`data/source/cerc_short_term_market_fy2025_26`). CERC counts 5.7 TWh of
+short-term bilateral purchases by Tamil Nadu, less than the T-GNA imports:
+not every T-GNA import is a traded contract.
+
+`exchange_trading.bilateral: dispatchable` (default `fixed`; needs
+`exchange_trading.enabled`) takes the observed bilateral imports in
+`bilateral_hours` (default 18–24 h) out of the fixed schedule, as the
+exchange trades are, and lets the model buy them back on a `Bilateral` bus:
+up to the observed MW of each hour, at the month's CERC peak-contract price
+(`bilateral_price_column: trader_peak`), with the same short-term charge,
+interstate loss and gateway shares as exchange purchases. The rest of the
+T-GNA imports stays fixed.
+
+**12-week LP test** (8 December 2026): one week a month, reference annual LP
+settings with the defaults of 8 December (`bil_fixed_12w`,
+`bil_dispatch_12w`):
+
+| | `fixed` | `dispatchable` | Observed |
+|---|---|---|---|
+| Price, all hours (INR/MWh) | 4,246 | 4,774 | IEX 3,957 |
+| Price, 18–24 h | 4,961 | 6,882 | IEX 6,456; CERC peak contracts 8,980 |
+| Price, 10–14 h | 3,320 | 3,371 | IEX 1,877 |
+| Hourly correlation with IEX / MAE | 0.54 / 1,685 | 0.70 / 1,526 | |
+| Bilateral imports, 18–24 h | 1,117 GWh (fixed) | 236 GWh | 1,117 GWh |
+| Coal | 10,602 GWh | 11,314 GWh | |
+| Unserved energy | 0 | 0 | |
+
+At the contract price the model buys 21% of the evening volume Tamil Nadu
+bought: 59% in the April week, 44% in May, 9–33% from June to December and
+0–2% from January to March. It runs its own coal instead (+7%), and the
+evening price rises to the cost of the units it then needs, close to IEX's
+evening average. Midday prices do not change. So the model's own fleet can
+cover most of the evening at less than the contract price, where Tamil Nadu
+contracted the power ahead of the season (its summer 2025 contracts ran from
+1 February to 31 May; see the README of the CERC data).

@@ -40,6 +40,19 @@ of the week the state trades, up to volumes it actually traded that week.
 
 The network must use the metered interchange basis (the default build): the
 transaction-only basis does not contain the exchange trades.
+
+Bilateral purchases (``bilateral``): Tamil Nadu's short-term bilateral
+imports (T-GNA in SRPC's composite schedule, ``bilateral_trades``) are part
+of the fixed schedule, so their contract price never sets a price in the
+model. ``dispatchable`` takes the observed bilateral imports in the hours
+``bilateral_hours`` (default 18-24 h, the evening block of Tamil Nadu's
+short-term tenders) out of the fixed schedule the same way, and adds a
+``Bilateral`` bus with one-way buy links (the same access charge and gateway
+shares as exchange purchases) and a supply up to the observed MW of each
+hour, at the month's contract price (``bilateral_price``, column
+``bilateral_price_column``: CERC's monthly sale price of peak-hour contracts
+through traders, all India, by default). The model then buys that power only
+when it needs it at that price.
 """
 
 from __future__ import annotations
@@ -61,9 +74,20 @@ LINK_CARRIER = "exchange_access"
 GATEWAY_SPLIT_KEY = "exchange_gateway_split"
 LIMIT_CHOICES = ("headroom", "observed", "weekly_max")
 TRADE_COLUMNS = {"import": "exchange_import_mw", "export": "exchange_export_mw"}
+BILATERAL_CHOICES = ("fixed", "dispatchable")
+BILATERAL_BUS = "Bilateral"
+BILATERAL_CARRIER = "bilateral_import"
+BILATERAL_REVERSAL_PREFIX = "interstate_bilateral_observed_purchases_"
+BILATERAL_DEFAULTS = {
+    "bilateral": "fixed",
+    "bilateral_trades": "data/model_inputs/tn_bilateral_trades_FY2025_26.csv",
+    "bilateral_hours": [18, 24],
+    "bilateral_price": "data/source/cerc_short_term_market_fy2025_26/cerc_short_term_market_monthly_fy2025_26.csv",
+    "bilateral_price_column": "trader_peak",
+}
 SECTION_KEYS = {
     "enabled", "limit", "price", "trades", "gateway_shares", "access_charge_inr_per_mwh",
-    "import_steps", "export_steps",
+    "import_steps", "export_steps", *BILATERAL_DEFAULTS,
 }
 
 
@@ -126,7 +150,43 @@ def validate_section(section: Mapping[str, Any]) -> dict[str, Any]:
     settings["access_charge_inr_per_mwh"] = float(charge)
     settings["import_steps"] = _validate_steps("import_steps", settings.get("import_steps"))
     settings["export_steps"] = _validate_steps("export_steps", settings.get("export_steps"))
+    settings = {**BILATERAL_DEFAULTS, **settings}
+    settings["bilateral"] = str(settings["bilateral"]).strip().lower()
+    if settings["bilateral"] not in BILATERAL_CHOICES:
+        raise ExchangeTradingError(f"exchange_trading.bilateral must be one of {list(BILATERAL_CHOICES)}")
+    hours = settings["bilateral_hours"]
+    if (not isinstance(hours, (list, tuple)) or len(hours) != 2
+            or not all(isinstance(h, int) and not isinstance(h, bool) for h in hours)
+            or not 0 <= hours[0] < hours[1] <= 24):
+        raise ExchangeTradingError("exchange_trading.bilateral_hours must be [start, end] hours, 0 <= start < end <= 24")
+    settings["bilateral_hours"] = [int(h) for h in hours]
+    for key in ("bilateral_trades", "bilateral_price", "bilateral_price_column"):
+        if not settings.get(key):
+            raise ExchangeTradingError(f"exchange_trading.{key} must be set")
+        settings[key] = str(settings[key])
     return settings
+
+
+def read_bilateral(settings: Mapping[str, Any], snapshots: pd.DatetimeIndex) -> pd.DataFrame:
+    """Observed bilateral imports in the bilateral hours (MW) and their monthly contract price (INR/MWh)."""
+    frame = pd.read_csv(_resolve(settings["bilateral_trades"]), parse_dates=["snapshot"], index_col="snapshot")
+    if "bilateral_import_mw" not in frame:
+        raise ExchangeTradingError(f"{settings['bilateral_trades']}: no bilateral_import_mw column")
+    volume = frame["bilateral_import_mw"].reindex(snapshots)
+    if volume.isna().any():
+        raise ExchangeTradingError(f"{settings['bilateral_trades']}: no trades for {int(volume.isna().sum())} snapshot(s)")
+    start, end = settings["bilateral_hours"]
+    hour = pd.DatetimeIndex(snapshots).hour
+    volume = volume.where((hour >= start) & (hour < end), 0.0).astype(float)
+    prices = pd.read_csv(_resolve(settings["bilateral_price"]), index_col="month")
+    column = settings["bilateral_price_column"]
+    if column not in prices:
+        raise ExchangeTradingError(f"{settings['bilateral_price']}: no column {column!r}")
+    price = prices[column].reindex(pd.DatetimeIndex(snapshots).strftime("%Y-%m"))
+    if price.isna().any():
+        raise ExchangeTradingError(f"{settings['bilateral_price']}: no {column} for {int(price.isna().sum())} snapshot(s)")
+    return pd.DataFrame({"volume_mw": volume.to_numpy(), "price_inr_per_mwh": price.to_numpy(dtype=float)},
+                        index=snapshots)
 
 
 def read_price(path: str | Path, snapshots: pd.DatetimeIndex) -> pd.Series:
@@ -271,10 +331,37 @@ def apply_exchange_trading(
     # The gateway shares of the market links, for a solve that keeps the
     # exchange from carrying power between neighbours
     # (interstate.pass_through: blocked, scripts/interstate_drawal_limit.py).
-    network.meta = {**(network.meta or {}), GATEWAY_SPLIT_KEY: {
+    split = {
         "buy": {f"{MARKET_BUS} buy via {bus}": float(shares.at[bus, "import"]) for bus in gateways},
         "sell": {f"{MARKET_BUS} sell via {bus}": float(shares.at[bus, "export"]) for bus in gateways},
-    }}
+    }
+    bilateral_notes = []
+    if settings.get("bilateral", "fixed") == "dispatchable":
+        bilateral = read_bilateral(settings, snapshots)
+        if BILATERAL_BUS in network.buses.index:
+            raise ExchangeTradingError(f"The network already has a {BILATERAL_BUS} bus")
+        if BILATERAL_CARRIER not in network.carriers.index:
+            network.add("Carrier", BILATERAL_CARRIER, nice_name="bilateral import")
+        extra = {"kind": "bilateral contracts"} if "kind" in network.buses else {}
+        network.add("Bus", BILATERAL_BUS, carrier="AC", x=float(xy.x), y=float(xy.y), **extra)
+        for bus in gateways:
+            network.add("Link", f"{BILATERAL_BUS} buy via {bus}", bus0=BILATERAL_BUS, bus1=bus, carrier=LINK_CARRIER,
+                        p_nom=access[bus], efficiency=1.0, marginal_cost=charge)
+            network.add("Load", f"{BILATERAL_REVERSAL_PREFIX}{bus.lower().replace(' ', '_')}", bus=bus,
+                        carrier="electricity", p_set=bilateral.volume_mw * shares.at[bus, "import"])
+        size = max(float(bilateral.volume_mw.max()), 1.0)
+        network.add("Generator", BILATERAL_CARRIER, bus=BILATERAL_BUS, carrier=BILATERAL_CARRIER, p_nom=size,
+                    committable=False, p_max_pu=bilateral.volume_mw / size, p_min_pu=0.0,
+                    marginal_cost=bilateral.price_inr_per_mwh)
+        split["bilateral_buy"] = {f"{BILATERAL_BUS} buy via {bus}": float(shares.at[bus, "import"]) for bus in gateways}
+        start, end = settings["bilateral_hours"]
+        active = bilateral.volume_mw.gt(0)
+        bilateral_notes.append(
+            f"bilateral purchases {start:02d}-{end:02d} h dispatchable: {bilateral.volume_mw.sum() / 1e6:.2f} TWh "
+            f"taken out of the fixed schedule, up to the observed MW at {settings['bilateral_price_column']} "
+            f"{bilateral.price_inr_per_mwh[active].min():,.0f}-{bilateral.price_inr_per_mwh[active].max():,.0f} INR/MWh."
+        )
+    network.meta = {**(network.meta or {}), GATEWAY_SPLIT_KEY: split}
     limit = settings["limit"]
     caps = None
     if limit == "observed":
@@ -314,4 +401,5 @@ def apply_exchange_trading(
             f"{caps.exchange_export_mw.mean():,.0f} MW on average (observed hourly means "
             f"{trades.exchange_import_mw.mean():,.0f} and {trades.exchange_export_mw.mean():,.0f} MW)."
         )
+    notes.extend(bilateral_notes)
     return ExchangeTradingResult(gateways=gateway_table, steps=pd.DataFrame(rows), notes=notes)

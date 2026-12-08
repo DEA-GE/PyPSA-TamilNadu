@@ -174,3 +174,53 @@ def test_decreasing_adders_are_rejected():
             "gateway_shares": "s.csv", "access_charge_inr_per_mwh": 0.0,
             "import_steps": [[500, 1000], [500, 0]], "export_steps": [[500, 0]],
         })
+
+
+def bilateral_settings(tmp_path: Path, volume: list[float], price: float) -> dict:
+    """No exchange trades (observed limit, nothing observed); bilateral imports dispatchable in hours 1-2."""
+    settings = write_inputs(tmp_path, [3000] * 3, [0] * 3, [0] * 3)
+    pd.DataFrame({"snapshot": SNAPSHOTS, "bilateral_import_mw": volume}).to_csv(tmp_path / "bilateral.csv", index=False)
+    pd.DataFrame({"month": ["2025-04"], "trader_peak": [price]}).to_csv(tmp_path / "cerc.csv", index=False)
+    return et.validate_section({**settings, "limit": "observed", "import_steps": [[500, 0]], "export_steps": [[500, 0]],
+                                "bilateral": "dispatchable", "bilateral_trades": str(tmp_path / "bilateral.csv"),
+                                "bilateral_hours": [1, 3], "bilateral_price": str(tmp_path / "cerc.csv")})
+
+
+def test_dispatchable_bilateral_imports_leave_the_fixed_schedule_in_their_hours(tmp_path):
+    n = toy_network()
+    settings = bilateral_settings(tmp_path, [400.0, 400.0, 300.0], 9000.0)
+
+    result = et.apply_exchange_trading(n, settings)
+
+    # Hour 0 is outside the bilateral hours: its import stays fixed.
+    assert n.loads_t.p_set[et.BILATERAL_REVERSAL_PREFIX + "kerala"].tolist() == [0.0, 400.0, 300.0]
+    assert n.generators.at[et.BILATERAL_CARRIER, "p_nom"] == 400.0
+    assert n.generators_t.p_max_pu[et.BILATERAL_CARRIER].tolist() == [0.0, 1.0, 0.75]
+    assert n.generators_t.marginal_cost[et.BILATERAL_CARRIER].tolist() == [9000.0] * 3
+    assert n.links.at["Bilateral buy via Kerala", "marginal_cost"] == 241.81
+    assert n.meta[et.GATEWAY_SPLIT_KEY]["bilateral_buy"] == {"Bilateral buy via Kerala": 1.0}
+    assert any("bilateral purchases 01-03 h" in note for note in result.notes)
+
+
+@pytest.mark.parametrize("coal_cost, bought", [(4000.0, [0.0, 0.0, 0.0]), (12000.0, [0.0, 400.0, 300.0])])
+def test_model_buys_bilateral_power_only_when_it_needs_it_at_the_contract_price(tmp_path, coal_cost, bought):
+    n = toy_network()
+    n.generators.at["coal", "marginal_cost"] = coal_cost
+    et.apply_exchange_trading(n, bilateral_settings(tmp_path, [400.0, 400.0, 300.0], 9000.0))
+
+    status, _ = n.optimize(solver_name="highs")
+
+    assert status == "ok"
+    assert n.generators_t.p[et.BILATERAL_CARRIER].tolist() == pytest.approx(bought, abs=1e-6)
+
+
+def test_bilateral_defaults_keep_the_schedule_fixed(tmp_path):
+    n = toy_network()
+    settings = write_inputs(tmp_path, [3000] * 3, [0] * 3, [0] * 3)
+
+    et.apply_exchange_trading(n, settings)
+
+    assert settings["bilateral"] == "fixed"
+    assert et.BILATERAL_BUS not in n.buses.index
+    with pytest.raises(et.ExchangeTradingError, match="bilateral_hours"):
+        et.validate_section({**settings, "bilateral_hours": [18, 25]})

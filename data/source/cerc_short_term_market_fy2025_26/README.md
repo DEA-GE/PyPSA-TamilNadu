@@ -48,6 +48,10 @@ What they show for FY2025–26:
   Regulations 2024 their normal rate is set from exchange and ancillary-service
   prices, so they are not an independent signal.
 
+`trader_peak` is also the price of the evening bilateral imports when
+`exchange_trading.bilateral: dispatchable`
+([Imports and exports](../../../docs/05-imports-and-exports.md#bilateral-purchases-optional)).
+
 Limits: the trader and exchange prices are all-India; only the volumes are
 Tamil Nadu's own. The bid areas rarely separate in FY2025–26 (see
 `../iex_dam_fy2025_26/README.md`), so all-India exchange prices are close to

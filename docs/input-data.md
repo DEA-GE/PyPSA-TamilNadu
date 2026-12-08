@@ -64,6 +64,7 @@ are read only at run time, by the options of the run configuration.
 | Transformers and plant connection levels | `data/source/srldc_transmission_elements/tn_icts_2026-03.csv`, `tn_plant_connection_levels.csv`; `data/model_inputs/tn_ict_capacity_by_area_FY2025_26.csv` | Run time, `grid.two_level` | [Grid](04-transmission-grid.md#two-voltage-levels-per-balancing-area-optional) |
 | Substation network and fitted reactances | `data/model_inputs/tn_substation_branches_FY2025_26.csv`, `tn_grid_equivalent_FY2025_26.csv` | Run time, `grid.reactances: equivalent` | [Grid](04-transmission-grid.md#the-substation-network-and-the-fitted-equivalent) |
 | Exchange trades and prices | `data/model_inputs/tn_exchange_trades_FY2025_26.csv`; `data/source/iex_dam_fy2025_26/iex_dam_tamil_nadu_hourly_fy2025_26.csv` | Run time, `exchange_trading` | [Grid](05-imports-and-exports.md#exchange-trading-at-iex-prices-optional) |
+| Bilateral purchases and contract prices | `data/model_inputs/tn_bilateral_trades_FY2025_26.csv`; `data/source/cerc_short_term_market_fy2025_26/cerc_short_term_market_monthly_fy2025_26.csv` | Run time, `exchange_trading.bilateral: dispatchable` | [Grid](05-imports-and-exports.md#bilateral-purchases-optional) |
 
 ## File formats
 
@@ -164,7 +165,7 @@ then rebuild the model.
 | `offshore_wind_profiles.csv` | `scripts/prepare_offshore_wind_profile.py` | `data/source/ts_power_150m_block2.xlsx` |
 | `rea_interstate_*`, `rea_plant_export_*` | `scripts/prepare_rea_interstate_flows.py --ledger <ledger.parquet>` | Deduplicated REA ledger (`scripts/run_rea_fy2025_26.ps1`, [`outputs/rea_fy2025_26/`](../outputs/rea_fy2025_26/README.md)) |
 | `tn_metered_interchange_FY2025_26.csv` | `scripts/prepare_metered_interchange.py` | `data/source/REA data/` (not in Git) |
-| `tn_exchange_trades_FY2025_26.csv` | `scripts/prepare_exchange_trades.py` | `data/source/REA data/` |
+| `tn_exchange_trades_FY2025_26.csv`, `tn_bilateral_trades_FY2025_26.csv` | `scripts/prepare_exchange_trades.py` | `data/source/REA data/` |
 | `central_station_*` | `scripts/prepare_declared_capacity.py` | `data/source/REA data/` |
 | `nuclear_declared_capacity_FY2025_26.csv`, `nuclear_station_units.csv` | `scripts/prepare_declared_capacity.py` | `data/source/REA data/` |
 | `tn_ists_re_plant_*`, `tn_ists_re_plants_FY2025_26.csv` | `scripts/prepare_ists_re_plant_output.py` | `data/source/REA data/` |

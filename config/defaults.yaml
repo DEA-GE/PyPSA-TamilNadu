@@ -425,3 +425,16 @@ exchange_trading:
   # that, with the headroom limit, the interstate links bind first.
   import_steps: [[30000, 0]]
   export_steps: [[30000, 0]]
+  # Short-term bilateral imports (T-GNA in SRPC's composite schedule,
+  # scripts/prepare_exchange_trades.py): fixed keeps them in the fixed
+  # schedule, so their contract price never sets a price; dispatchable takes
+  # the observed imports in bilateral_hours (start, end; 18-24 h is the evening
+  # block of Tamil Nadu's short-term tenders) out of it, and the model may buy
+  # them back, up to the observed MW of each hour, at the month's contract
+  # price: bilateral_price_column of bilateral_price (trader_peak: CERC's sale
+  # price of peak-hour contracts through traders, all India).
+  bilateral: fixed
+  bilateral_trades: data/model_inputs/tn_bilateral_trades_FY2025_26.csv
+  bilateral_hours: [18, 24]
+  bilateral_price: data/source/cerc_short_term_market_fy2025_26/cerc_short_term_market_monthly_fy2025_26.csv
+  bilateral_price_column: trader_peak
