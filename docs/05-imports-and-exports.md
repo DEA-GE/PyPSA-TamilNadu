@@ -76,8 +76,11 @@ The workbook's 24 directional interstate links form 12 ties:
   purchases and sales over the neighbours in the fixed gateway shares that
   take the observed trades out of the schedule; power can then move between
   neighbours only if the model buys and sells in the same hour, within the
-  trade limits and in the pattern the shares fix. The default, `allowed`,
-  keeps the earlier behaviour.
+  trade limits and in the pattern the shares fix. `charged` (the default
+  since 8 December 2026) allows the same excess but charges it
+  `pass_through_charge_inr_per_mwh` (1,000 INR/MWh), like a wheeling charge
+  across the neighbour's own network or the hurdle rates of production-cost
+  models; `allowed` keeps the earlier behaviour.
 
   A 5-week full unit-commitment test (the weeks and settings of the
   trade-limit test below, `limit: observed`) showed that the bypass was

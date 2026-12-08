@@ -209,7 +209,7 @@ grid:
   # the N-1 rule. SRLDC records NLC TS-II above its N-1 limit for 21% of August
   # 2025 (37% in July, 2% in September), when NNTPP's ICT-2 was on forced
   # outage for 20% of the month (docs/04-transmission-grid.md).
-  transformer_forced_outage: n_minus_1
+  transformer_forced_outage: rating
   # Reactances of the corridors and transformer branches: circuits (parallel
   # reactance of each branch's own circuits or units) or equivalent (fitted to
   # the substation-level network, scripts/data_preparation/prepare_grid_equivalent.py;
@@ -249,7 +249,10 @@ interstate:
   # from one neighbour to another either. charged: the same excess is allowed
   # but costs pass_through_charge_inr_per_mwh (a wheeling charge across the
   # neighbour's own network, as the hurdle rates of production cost models).
-  pass_through: allowed
+  # In the 5-week test the charge cut the excess from 406 to 275 GWh; the annual
+  # LP with it and this grid has 1.7 TWh a year, against 6.9 TWh in the
+  # reference annual LP (docs/05-imports-and-exports.md).
+  pass_through: charged
   pass_through_charge_inr_per_mwh: 1000
 
 ists_re_plants:

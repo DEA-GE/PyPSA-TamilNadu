@@ -451,10 +451,10 @@ trip, June–October), Sriperumbudur ICT-2 (replacement, December 2024–May
   for 315 MVA. Grid-India also revises the transfer capability for planned
   transformer outages, so the security rule is kept during them.
 - **Forced transformer outages** (`grid.transformer_forced_outage`):
-  `n_minus_1` (the default) treats them as planned ones. `rating` takes the
-  outage as the contingency itself: while it lasts, the other units of its
-  substation may run to their rating, never above the intact limit. With
-  `n_minus_1`, NNTPP's ICT-2 (forced out 20–26 August 2025) leaves the
+  `rating` (the default since 8 December 2026) takes the outage as the
+  contingency itself: while it lasts, the other units of its substation may
+  run to their rating, never above the intact limit. `n_minus_1` treats
+  forced outages as planned ones. With `n_minus_1`, NNTPP's ICT-2 (forced out 20–26 August 2025) leaves the
   Villupuram transformers 332 MW instead of 808 MW (one 500 MVA unit, which
   the N-1 rule drops, and NLC TS-II with its protection scheme), and the
   annual LP sheds 27 GWh there that week. SRLDC's quarterly report shows NLC
