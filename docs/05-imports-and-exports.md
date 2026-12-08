@@ -15,6 +15,72 @@ IEX prices.
 TWh. The Western Region, over the Raigarh–Pugalur HVDC link, supplies most
 imports; Karnataka and Kerala take most exports.*
 
+## Overview: what is fixed and what the model decides
+
+Defaults as of 8 December 2026; the sections below give the details.
+
+1. **Topology.** The neighbours (Andhra Pradesh, Karnataka, Kerala, Western
+   Region) are single buses without load, not joined to each other. Each
+   [interstate tie](#interstate-ties) is a pair of one-way links rated per
+   circuit, delivering 97% of what it sends and carrying TNERC's short-term
+   charge (241.81 INR/MWh). With the two-level grid a tie's 400/765 kV and
+   HVDC part lands on the area's 400 kV bus, its 230 kV part on the 230 kV
+   bus. Puducherry is part of the AC grid (`grid.puducherry: ac`), without
+   load or schedule, so it only carries power through.
+2. **The fixed schedule.** Loads at the neighbour buses fix Tamil Nadu's
+   exchange with each neighbour in every hour; the grid only chooses the route
+   over that neighbour's ties. Three layers: the resolved transactions of the
+   SRPC Regional Energy Accounts (27.8 TWh imports, 15.5 TWh exports), the
+   unresolved exports spread by gateway shares (8.0 TWh), and a
+   [metered correction](#metered-interchange-default) that makes the net import
+   after losses equal the metered 13.72 TWh in every hour (13.4 TWh imports,
+   1.9 TWh exports). Untraced flows are placed by the gateway shares (imports:
+   Western Region 59%, Karnataka 23%, Andhra Pradesh 18%). In the fixed
+   schedule every contracted flow costs nothing at the margin, so none of them
+   sets a price.
+3. **Plants inside Tamil Nadu that serve other states.** Fifteen named plants
+   get [export reservations](#exports-from-named-tamil-nadu-plants), generators
+   pinned to their hourly export schedule (15.5 TWh) whose energy flows over
+   the grid to the gateway export loads. The central stations serve Tamil
+   Nadu with their entitlement share; the interstate wind and solar plants at
+   Tuticorin and Karur run on their metered output (`ists_re_plants`).
+4. **Limits on the total.** [Grid-India's import limit](#tamil-nadu-import-limit-grid-india)
+   (`interstate.drawal_limit: ttc`) caps the drawal in every hour. The
+   [pass-through charge](#interstate-ties) (`interstate.pass_through:
+   charged`, 1,000 INR/MWh) prices power that a neighbour sends into Tamil
+   Nadu beyond its schedule and its exchange or bilateral purchases.
+5. **What the model decides.** With [exchange trading](#exchange-trading-at-iex-prices-optional)
+   on, the observed exchange trades leave the fixed schedule and Tamil Nadu
+   buys and sells on an `IEX` bus at the hourly IEX price, up to the observed
+   volumes (`limit: observed`). With [`bilateral: dispatchable`](#bilateral-purchases-optional)
+   the evening short-term bilateral imports leave it too and are bought back,
+   up to the observed MW, at the month's contract price.
+
+**What the fixed schedule contains, by hour.** SRPC's composite schedule for
+Tamil Nadu (`commercial_sch_tamilnadu.csv` in the REA archives) splits the
+scheduled drawal into channels; FY2025-26 means, MW (imports positive):
+
+| Channel | 00–05 h | 10–14 h | 18–22 h |
+|---|---:|---:|---:|
+| Central-station allocations (long-term) | 4,450 | 3,300 | 4,620 |
+| GNA contracts | 2,400 | 1,850 | 2,770 |
+| Short-term bilateral (T-GNA) imports | 1,230 | 750 (none June–January) | 2,300 |
+| Renewable energy market (REMC) | 35 | 540 | 150 |
+| Power exchanges, net | +220 | −1,700 | +370 |
+
+Tamil Nadu takes less central-station and GNA power at midday and sells about
+1,700 MW on the exchanges; in the evening it buys about 2,300 MW of
+short-term bilateral power and a little on the exchanges. The fixed schedule
+keeps these contracted flows as they were, so it already contains the
+dispatcher's choices; only the flows the model decides show whether it is
+short or long of power at the same times as the real state.
+
+**Weak points.** The routing of the metered correction and of untraced flows
+comes from gateway shares, not real paths. Contracted flows cannot be reduced
+or priced. With the observed limit the model sells only a quarter of the
+observed exchange sales: an LP can back coal down at midday, while the real
+fleet kept running and sold its surplus.
+
 ## Interstate ties
 
 The workbook's 24 directional interstate links form 12 ties:
