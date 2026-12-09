@@ -359,6 +359,11 @@ outages:
   # Coastal Energen (Muthiara TPP) ran far more in FY2025-26 than their
   # charges place them in the merit order.
   energy_floor: []
+  # Coal plants whose output is capped in every hour at their best observed
+  # day of the month (station_generation, net of auxiliary use, as average
+  # MW): stands in for the partial deratings and coal supply limits the
+  # outage record misses.
+  output_cap: []
   # Daily station generation (gross) from the CEA daily generation report,
   # scripts/data_preparation/prepare_cea_hydro_gas_outages.py.
   station_generation: data/model_inputs/tn_coal_station_daily_generation_FY2025_26.csv

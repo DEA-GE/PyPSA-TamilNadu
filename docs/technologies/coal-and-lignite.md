@@ -525,6 +525,20 @@ annual LP (no unit commitment, outages on, December 2026) dispatched 1.1 and
 2.2 TWh. The floor's shadow price lowers the
 plants' effective cost in the solve, so it also changes prices.
 
+**Observed output cap (optional).** `outages.output_cap` lists plants whose
+output is capped in every hour at their best day of the month in the same CEA
+report, as an average MW net of auxiliary consumption (a plant-level
+constraint; the plant still chooses which units run). It stands in for the
+partial deratings, coal supply and quality limits and short outages that the
+outage record misses: a plant that never averaged more than that on any day
+of the month is taken to have been unable to. With the floor, the floor's
+available energy counts the capped output. The list is empty by default. The
+reason to try it: in FY2025-26 Tamil Nadu bought on the exchange in every
+evening hour (up to the observed volume, the model's exchange limit) at about
+6,500 INR/MWh, above the energy charge of its coal, while the model left
+1.7–1.9 GW of Tamil Nadu coal unused in the evening and bought only about 40%
+of the observed evening volume.
+
 Each run with outages writes `coal_unit_availability.csv` (per unit:
 availability source, auxiliary consumption, capability or station factor, base
 availability, hours out by kind, mean availability), and

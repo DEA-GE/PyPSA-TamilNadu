@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from generator_outages import (  # noqa: E402
+    OUTPUT_CAP_META,
     OutageError,
     add_coal_energy_floor,
     allocate_declared,
@@ -466,3 +467,36 @@ def test_energy_floor_makes_a_dear_plant_produce_its_observed_energy(tmp_path, d
     assert any("energy floor" in note for note in result.notes)
     with pytest.raises(OutageError, match="energy_floor"):
         apply_outages(_network(), {**settings, "energy_floor": ["Plant X"], "station_generation": str(stations)})
+
+
+def test_output_cap_limits_a_plant_to_its_best_observed_day(tmp_path):
+    network = _network()
+    network.generators.at["coal_a", "marginal_cost"] = 1.0  # cheapest: runs flat out unless capped
+    settings = _files(tmp_path, [])
+    aux = pd.read_csv(settings["auxiliary"]).assign(plant_name=["Plant A", "Plant B"], capacity_mw=100.0)
+    aux.to_csv(settings["auxiliary"], index=False)
+    stations = tmp_path / "stations.csv"
+    # Best day 1.2 GWh gross -> 1,200 x 0.92 / 24 = 46 MW net in every hour of the month.
+    pd.DataFrame({"date": DAYS.strftime("%Y-%m-%d"), "station": "PLANT A TPS", "plant_name": "Plant A",
+                  "generation_mu": [0.6, 1.2, 0.9, 0.3]}).to_csv(stations, index=False)
+
+    result = apply_outages(network, {**settings, "output_cap": ["Plant A"], "station_generation": str(stations)})
+    network.optimize(solver_name="highs", extra_functionality=add_coal_energy_floor)
+
+    produced = network.generators_t.p["coal_a"]
+    assert produced.tolist() == pytest.approx([46.0] * 96)  # availability 0.92 x 100 MW, capped
+    assert network.meta[OUTPUT_CAP_META]["plants"]["Plant A"]["monthly_mw"] == {"2025-04": pytest.approx(46.0)}
+    assert any("output cap" in note and "Plant A 46-46 MW" in note for note in result.notes)
+
+    # The energy floor counts the capped output as available.
+    network = _network()
+    network.generators.at["coal_a", "marginal_cost"] = 20_000.0
+    pd.DataFrame({"date": DAYS.strftime("%Y-%m-%d"), "station": "PLANT A TPS", "plant_name": "Plant A",
+                  "generation_mu": [1.2, 1.2, 1.2, 1.2]}).to_csv(stations, index=False)
+    apply_outages(network, {**settings, "output_cap": ["Plant A"], "energy_floor": ["Plant A"],
+                            "station_generation": str(stations)})
+    network.optimize(solver_name="highs", extra_functionality=add_coal_energy_floor)
+    # Observed 4 x 1,104 MWh equals the capped availability: the floor is 95% of it.
+    assert network.generators_t.p["coal_a"].sum() == pytest.approx(0.95 * 46.0 * 96, rel=1e-6)
+    with pytest.raises(OutageError, match="output_cap"):
+        apply_outages(_network(), {**settings, "output_cap": "Plant A", "station_generation": str(stations)})

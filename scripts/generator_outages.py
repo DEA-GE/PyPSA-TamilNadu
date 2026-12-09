@@ -107,6 +107,15 @@ observed energy is the CEA daily generation report's station generation
 plant's available energy in the period. A shortfall variable priced at
 ``ENERGY_FLOOR_SHORTFALL_COST`` keeps the solve feasible when unit commitment
 cannot reach the floor. The model chooses the hours.
+
+**Observed output cap** (``output_cap``): the listed plants produce at most,
+in every hour, their best observed day of the month as an average MW (the
+same CEA station generation, net of auxiliary use under ``net_of_auxiliary``),
+a plant-level constraint added by the same hook. It stands in for the partial
+deratings, coal supply limits and outages the record misses: a plant that
+never averaged more than that output on any day of the month is taken to
+have been unable to. The plant still chooses which units run; the energy
+floor's available energy counts the capped output.
 """
 
 from __future__ import annotations
@@ -132,6 +141,7 @@ DEFAULT_DECLARED = "data/model_inputs/central_station_declared_capacity_FY2025_2
 DEFAULT_DECLARED_UNITS = "data/model_inputs/central_station_units.csv"
 DEFAULT_STATION_GENERATION = "data/model_inputs/tn_coal_station_daily_generation_FY2025_26.csv"
 ENERGY_FLOOR_META = "coal_energy_floor"
+OUTPUT_CAP_META = "coal_output_cap"
 # The floor is at most this share of the plant's available energy in the
 # period, so that start-up and minimum up/down times leave it reachable.
 ENERGY_FLOOR_AVAILABLE_SHARE = 0.95
@@ -153,7 +163,7 @@ FORCED_CHOICES = ("none", "actual", "sampled")
 SECTION_KEYS = {
     "enabled", "base_availability", "partial_derating", "central_availability", "resolution",
     "planned", "forced", "seed", "record", "auxiliary", "capability", "declared_capacity",
-    "declared_units", "maintenance_schedule", "must_run", "must_run_share", "energy_floor", "station_generation", *NUCLEAR_DEFAULTS, *GRID_DEFAULTS, *HYDRO_DEFAULTS,
+    "declared_units", "maintenance_schedule", "must_run", "must_run_share", "energy_floor", "output_cap", "station_generation", *NUCLEAR_DEFAULTS, *GRID_DEFAULTS, *HYDRO_DEFAULTS,
 }
 ALWAYS_IMPOSED = ("commissioning", "commercial")
 KINDS = ("planned", "forced", "commercial", "commissioning", "reserve_shutdown")
@@ -232,6 +242,10 @@ def validate_section(section: Mapping[str, Any]) -> dict[str, Any]:
     if not isinstance(energy_floor, (list, tuple)) or not all(isinstance(name, str) for name in energy_floor):
         raise OutageError("outages.energy_floor must be a list of plant names (plant_name in outages.auxiliary)")
     settings["energy_floor"] = list(energy_floor)
+    output_cap = settings.get("output_cap") or []
+    if not isinstance(output_cap, (list, tuple)) or not all(isinstance(name, str) for name in output_cap):
+        raise OutageError("outages.output_cap must be a list of plant names (plant_name in outages.auxiliary)")
+    settings["output_cap"] = list(output_cap)
     settings["station_generation"] = str(settings.get("station_generation") or DEFAULT_STATION_GENERATION)
     schedule = settings.get("maintenance_schedule")
     if schedule is not None:
@@ -280,23 +294,45 @@ def add_coal_energy_floor(
     snapshots: pd.DatetimeIndex,
     periods: list[pd.DatetimeIndex] | None = None,
 ) -> None:
-    """extra_functionality hook: each floor plant produces at least its observed energy per period.
+    """extra_functionality hook: observed output cap per hour and energy floor per period of the listed coal plants.
 
-    ``periods`` are the snapshot sets with one floor each (a rolling window's
-    committed days); by default each Monday-to-Sunday week of ``snapshots``.
+    Each ``output_cap`` plant produces at most its best observed day of the
+    month (average MW) in every hour; each ``energy_floor`` plant produces at
+    least its observed energy per period. ``periods`` are the snapshot sets
+    with one floor each (a rolling window's committed days); by default each
+    Monday-to-Sunday week of ``snapshots``.
     """
-    spec = (network.meta or {}).get(ENERGY_FLOOR_META)
-    if not spec:
+    meta = network.meta or {}
+    spec, cap_spec = meta.get(ENERGY_FLOOR_META), meta.get(OUTPUT_CAP_META)
+    if not spec and not cap_spec:
         return
     snapshots = pd.DatetimeIndex(snapshots)
-    if periods is None:
-        monday = snapshots.normalize() - pd.to_timedelta(snapshots.dayofweek, unit="D")
-        periods = [snapshots[monday == week] for week in monday.unique()]
     model = network.model
     dispatch = model["Generator-p"]
     dimension = next(d for d in dispatch.dims if d != "snapshot")
     weights = network.snapshot_weightings.generators
     p_max_pu = network.get_switchable_as_dense("Generator", "p_max_pu", snapshots)
+    months = pd.Series(snapshots.strftime("%Y-%m"), index=snapshots)
+    caps: dict[str, pd.Series] = {}
+    for plant, entry in (cap_spec or {}).get("plants", {}).items():
+        members = [unit for unit in entry["units"] if unit in network.generators.index]
+        if not members:
+            continue
+        available = p_max_pu[members].mul(network.generators.loc[members, "p_nom"], axis=1).sum(axis=1)
+        cap = months.map(pd.Series(entry["monthly_mw"], dtype=float))
+        caps[plant] = cap
+        binding = (cap < available - 1e-6).to_numpy()
+        if not binding.any():
+            continue
+        hours = snapshots[binding]
+        limit = xr.DataArray(cap.to_numpy()[binding], dims="snapshot", coords={"snapshot": hours})
+        output = dispatch.sel({dimension: members, "snapshot": hours}).sum(dimension)
+        model.add_constraints(output <= limit, name=f"CoalOutputCap-{_slug(plant)}")
+    if not spec:
+        return
+    if periods is None:
+        monday = snapshots.normalize() - pd.to_timedelta(snapshots.dayofweek, unit="D")
+        periods = [snapshots[monday == week] for week in monday.unique()]
     for plant, entry in spec["plants"].items():
         members = [unit for unit in entry["units"] if unit in network.generators.index]
         daily = pd.Series(entry["daily_mwh"], dtype=float)
@@ -307,7 +343,10 @@ def add_coal_energy_floor(
             hours = weights.reindex(period)
             day_hours = hours.groupby(period.normalize()).sum()
             observed = float((daily.reindex(day_hours.index).fillna(0.0) * day_hours / 24.0).sum())
-            available = float((p_max_pu.loc[period, members].mul(capacity, axis=1).sum(axis=1) * hours).sum())
+            available_mw = p_max_pu.loc[period, members].mul(capacity, axis=1).sum(axis=1)
+            if plant in caps:
+                available_mw = np.minimum(available_mw, caps[plant].reindex(period).fillna(np.inf))
+            available = float((available_mw * hours).sum())
             floor = min(observed, ENERGY_FLOOR_AVAILABLE_SHARE * available)
             if floor <= 0.0:
                 continue
@@ -867,6 +906,23 @@ def apply_outages(
         notes.append(
             "Weekly energy floor at observed (CEA daily generation report) output: "
             + ", ".join(f"{plant} ({len(entry['units'])} units)" for plant, entry in floor["plants"].items()) + "."
+        )
+    if settings["output_cap"]:
+        cap = energy_floor_spec(
+            settings["output_cap"], units, settings["auxiliary"], settings["station_generation"],
+            net=settings["base_availability"] == "net_of_auxiliary",
+        )
+        for entry in cap["plants"].values():
+            daily = pd.Series(entry.pop("daily_mwh"), dtype=float)
+            best = daily.groupby(pd.to_datetime(daily.index).strftime("%Y-%m")).max() / HOURS_PER_DAY
+            entry["monthly_mw"] = {month: float(value) for month, value in best.items()}
+        network.meta = {**(network.meta or {}), OUTPUT_CAP_META: cap}
+        notes.append(
+            "Hourly output cap at the best observed day of each month (CEA daily generation report): "
+            + ", ".join(
+                f"{plant} {min(entry['monthly_mw'].values()):,.0f}-{max(entry['monthly_mw'].values()):,.0f} MW"
+                for plant, entry in cap["plants"].items()
+            ) + "."
         )
     if settings["base_availability"] == "net_of_auxiliary":
         # Coal dispatch is ex-bus; comparisons with observed (gross)
