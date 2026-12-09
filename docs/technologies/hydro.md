@@ -169,7 +169,14 @@ with source and quality.
 - **Selected weeks** use the nearest observed daily storage at the start of
   each independent period and constrain the nearest observed storage at its
   end. `selected_weeks.reservoir_initial_soc_fraction` is only a fallback for
-  assets without an observed or documented proxy level.
+  assets without an observed or documented proxy level. Since December 2026
+  each selected week (and peak week) also gets the CEA station generation of
+  its seven retained days, as the rolling runs do: with `energy_targets.hydro:
+  weekly` or `monthly` each asset's CEA month prorated to those days, with
+  `water_value` the annual-LP allocation caps. Before, only the reservoir
+  boundaries limited the turbines, and twelve selected weeks generated
+  2,075 GWh of hydro against 1,203 GWh in the NITI daily record (now 1,253;
+  the rolling run 1,239 on the same days), most of the excess in the evening.
 - **Rolling runs** start from observed or labelled proxy storage on the first
   day and pass both `StorageUnit` and `Store` state between consecutive
   windows. The five directly observed water stores (Mettur, Periyar,
