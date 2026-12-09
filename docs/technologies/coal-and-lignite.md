@@ -460,16 +460,33 @@ other results (dispatch, energy balance, costs) stay net.
 hourly availability in every hour: they are not committable, their minimum
 output equals their availability and their ramp limits are dropped (an
 outage step would otherwise make the unit infeasible). The list is empty by
-default. NITI ICED's FY2025-26 output of the four NLC lignite stations
-(Neyveli (New) TPP /Neyveli Extension, Neyveli (EXT) TPS I and II, Neyveli
-TPS II; 13 units, 1,770 MW) is 100–124% of their modelled availability,
-while unit commitment loads them at 57–77% at midday. A test over the 12
+default. In FY2025-26 Tamil Nadu scheduled 90–96% of its entitlement from
+the four NLC lignite stations (Neyveli (New) TPP /Neyveli Extension, Neyveli
+(EXT) TPS I and II, Neyveli TPS II; 13 units, Tamil Nadu's share 1,770 MW):
+7.4 of 8.0 TWh in the SRPC Regional Energy Account. Unit commitment loads
+them at 57–77% at midday. A test over the 12
 selected weeks (full unit commitment, interstate flows fixed) with the
 lignite stations must-run changed little: coal output rose from 127 to 129
 GWh/day (NITI net about 164), Tamil Nadu's midday (12–14 h) net exchange
 sale rose from about 360 to 530 MW (observed about 1,850), and the mean
 error of the free interstate flow fell from 710 to 676 MW. The extra lignite
 displaces other coal rather than raising exports.
+
+**Comparing the central stations with observed output.** The model's
+units at the central stations are Tamil Nadu's share only; the REA export
+reservations carry the schedules to Andhra Pradesh, Bihar, Karnataka, Kerala
+and Telangana. Station-wide output (CEA daily report, NITI ICED) is larger
+than these two together for three reasons, none of them energy scheduled
+to Tamil Nadu: Puducherry's schedules (0.96 TWh in FY2025-26 from the six
+stations; Puducherry has no load in the model), supply to the NLC lignite
+mines from Neyveli TPS II and Neyveli (New) TPP (0.74 TWh, metered in the
+REA) and auxiliary use above the modelled rate (gross output against ex-bus
+output plus mine supply gives 12.7% at Neyveli TPS II, 11.4% at TPS I
+Expansion and 16.2% at TPS II Expansion, against 9.25, 7.7 and 12.6% in
+`coal_auxiliary_consumption.csv`). Neyveli TPS II, for example: CEA gross
+5.90 TWh, ex-bus 4.67 (Tamil Nadu 2.16, the five states 2.07, Puducherry
+0.29), mine supply 0.48; the model's Tamil Nadu units produce 2.18 TWh. For
+a fair comparison use the REA schedule to Tamil Nadu, not station output.
 
 **Weekly energy floor (optional).** `outages.energy_floor` lists plants that
 must produce at least their observed energy in each Monday-to-Sunday week

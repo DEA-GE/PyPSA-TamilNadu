@@ -335,9 +335,10 @@ outages:
   seed: 1
   # Coal plants (plant_name in the auxiliary table) that run at their
   # availability in every hour: not committable, minimum output equal to the
-  # hourly availability. NITI ICED's FY2025-26 output of the NLC lignite
-  # stations (Neyveli (New) TPP /Neyveli Extension, Neyveli (EXT) TPS I and II,
-  # Neyveli TPS II) is 100-124% of their modelled availability.
+  # hourly availability. In FY2025-26 Tamil Nadu scheduled 90-96% of its
+  # entitlement from the NLC lignite stations (Neyveli (New) TPP /Neyveli
+  # Extension, Neyveli (EXT) TPS I and II, Neyveli TPS II; SRPC Regional
+  # Energy Account).
   must_run: []
   # Coal plants (plant_name in the auxiliary table) that must produce at least
   # their observed energy (station_generation, net of auxiliary use, at most
