@@ -288,18 +288,26 @@ series, states "Actual generation is gross generation". `gross` uses 1.0 and
 
 Auxiliary consumption (% of gross generation) per unit is in
 `data/model_inputs/coal_auxiliary_consumption.csv`
-(`scripts/prepare_coal_outages.py`), capacity-weighted 7.9%:
+(`scripts/prepare_coal_outages.py`), capacity-weighted 8.4%:
 
 | Basis | Units | Values |
 |---|---:|---|
-| CEA actual 2017-18 (NITI export, `data/source/NITI dashboard/auxiliary consumption Tamil Nadu`) | 36 | Vallur 6.46, Mettur-II 6.79, Muthiara 7.07, ITPCL 7.51, NLC TPS-I Exp 7.70, NCTPS-I 7.97, Tuticorin TPS 8.28, NTPL 8.59, Mettur-I 8.64, NLC TPS-II 9.25, TAQA 9.78, Tuticorin (P) 12.36, NLC TPS-II Exp 12.61 |
+| FY2025-26 accounts: 1 − (SRPC REA ex-bus output + supply to the NLC mines) / CEA gross generation (`data/model_inputs/central_station_rea_energy_FY2025_26.csv`, `scripts/prepare_central_station_energy.py`) | 13 | NNTPS 7.00 (July–March; the accounts carry its mine supply from July), NLC TPS-I Exp 11.41, NLC TPS-II 11.87, NLC TPS-II Exp 16.23 |
+| CEA actual 2017-18 (NITI export, `data/source/NITI dashboard/auxiliary consumption Tamil Nadu`) | 25 | Vallur 6.46, Mettur-II 6.79, Muthiara 7.07, ITPCL 7.51, NCTPS-I 7.97, Tuticorin TPS 8.28, NTPL 8.59, Mettur-I 8.64, TAQA 9.78, Tuticorin (P) 12.36 |
 | TNERC approved FY2025-26 (Order 07 of 2022, Table 4-41) | 3 | NCTPS-II and III 7.00 |
-| CERC 2024 norm, Reg. 70(E) | 3 | NNTPS 6.75 (500 MW with steam-driven feed pumps 5.25 + 1.5 for lignite CFBC), SEPC 5.25 |
+| CERC 2024 norm, Reg. 70(E) | 1 | SEPC 5.25 (500 MW and above with steam-driven feed pumps) |
 | Assumption | 7 | OPG, TCP, Tulsyan 10.0 (no CERC norm below 200 MW) |
 
-The feed-pump drive of NNTPS and SEPC is assumed; with electric pumps the
-norms would be 9.5% and 8.0%. CEA's 2017-18 value for NCTPS-I (7.97%) is below
-TNERC's approved 8.5% and its 2016-21 actuals (9.05–10.40%).
+The NLC lignite stations' earlier values (CEA 2017-18: TPS-I Exp 7.70, TPS-II
+9.25, TPS-II Exp 12.61; CERC norm for NNTPS 6.75) were 0.25–3.7 points below
+the FY2025-26 accounts. Their ex-bus output is net of what a station draws
+from the grid while its units are off, so the account values are the
+stations' effective own use. For the central stations the value changes only
+the reported gross generation (`coal_own_use`) and the energy floor: their
+availability is their declared capacity, which is ex-bus. SEPC's feed-pump
+drive is assumed; with electric pumps the norm would be 8.0%. CEA's 2017-18
+value for NCTPS-I (7.97%) is below TNERC's approved 8.5% and its 2016-21
+actuals (9.05–10.40%).
 
 **Capability (partial deratings).** The outage record lists only whole units
 out; a running unit that cannot reach full load (mill problems, wet or poor
@@ -464,7 +472,17 @@ default. In FY2025-26 Tamil Nadu scheduled 90–96% of its entitlement from
 the four NLC lignite stations (Neyveli (New) TPP /Neyveli Extension, Neyveli
 (EXT) TPS I and II, Neyveli TPS II; 13 units, Tamil Nadu's share 1,770 MW):
 7.4 of 8.0 TWh in the SRPC Regional Energy Account. Unit commitment loads
-them at 57–77% at midday. A test over the 12
+them at 57–77% at midday. `outages.must_run_share` sets the share of its
+availability a must-run plant produces and may produce; the defaults are
+those scheduled shares (Neyveli TPS II 0.960, TPS I Expansion 0.924, TPS II
+Expansion 0.922, NNTPS 0.905), and the rest of Tamil Nadu's entitlement is
+neither dispatched nor available. The share is annual: Tamil Nadu took more
+than its entitlement from Neyveli TPS II from April to September (102–108%
+by month and stage) and less from November to March (73–98%). Over the 12
+selected weeks (full unit commitment, weekly floor on Mettur and Muthiara,
+December 2026) the shares cut lignite by 186 GWh; other coal (North Chennai,
+ITPCL, Vallur) made up 152 GWh of it, and the interstate flows and prices
+barely moved (mean flow error 655 → 651 MW). A test over the 12
 selected weeks (full unit commitment, interstate flows fixed) with the
 lignite stations must-run changed little: coal output rose from 127 to 129
 GWh/day (NITI net about 164), Tamil Nadu's midday (12–14 h) net exchange
@@ -476,17 +494,19 @@ displaces other coal rather than raising exports.
 units at the central stations are Tamil Nadu's share only; the REA export
 reservations carry the schedules to Andhra Pradesh, Bihar, Karnataka, Kerala
 and Telangana. Station-wide output (CEA daily report, NITI ICED) is larger
-than these two together for three reasons, none of them energy scheduled
-to Tamil Nadu: Puducherry's schedules (0.96 TWh in FY2025-26 from the six
+than these two together, for reasons none of which is energy scheduled to
+Tamil Nadu: Puducherry's schedules (0.96 TWh in FY2025-26 from the six
 stations; Puducherry has no load in the model), supply to the NLC lignite
-mines from Neyveli TPS II and Neyveli (New) TPP (0.74 TWh, metered in the
-REA) and auxiliary use above the modelled rate (gross output against ex-bus
-output plus mine supply gives 12.7% at Neyveli TPS II, 11.4% at TPS I
-Expansion and 16.2% at TPS II Expansion, against 9.25, 7.7 and 12.6% in
-`coal_auxiliary_consumption.csv`). Neyveli TPS II, for example: CEA gross
-5.90 TWh, ex-bus 4.67 (Tamil Nadu 2.16, the five states 2.07, Puducherry
-0.29), mine supply 0.48; the model's Tamil Nadu units produce 2.18 TWh. For
-a fair comparison use the REA schedule to Tamil Nadu, not station output.
+mines (0.52 TWh from Neyveli TPS II; 0.22 TWh from Neyveli (New) TPP in July
+to March, the months the accounts carry it) and auxiliary consumption (see
+the table above). Neyveli TPS II, for example: CEA gross 5.90 TWh; ex-bus
+4.67 TWh (Tamil Nadu 2.16, the five states 2.07, Puducherry 0.29, the rest
+losses and deviation from schedule); mine supply 0.52 TWh; auxiliary
+consumption 0.70 TWh (11.9%). The model's Tamil Nadu units produced 2.18 TWh
+in a full-year run with the station must-run. For a fair comparison use the
+REA schedule to Tamil Nadu
+(`data/model_inputs/central_station_rea_energy_FY2025_26.csv`,
+`schedule_tamilnadu`), not station output.
 
 **Weekly energy floor (optional).** `outages.energy_floor` lists plants that
 must produce at least their observed energy in each Monday-to-Sunday week

@@ -92,7 +92,10 @@ generation are kept for validation (``scripts/validate_nuclear_availability.py``
 
 **Must-run plants** (``must_run``): the units of the listed plants run at their
 hourly availability (not committable, ``p_min_pu`` = ``p_max_pu``, no ramp
-limits).
+limits). ``must_run_share`` scales that availability per plant (0..1), for
+example to the share of its entitlement Tamil Nadu actually scheduled from a
+central station; listed plants without a share run at their full
+availability, and shares of plants that are not must-run are ignored.
 
 **Weekly energy floor** (``energy_floor``): the listed plants must produce at
 least their observed energy in each period: each Monday-to-Sunday week in
@@ -150,7 +153,7 @@ FORCED_CHOICES = ("none", "actual", "sampled")
 SECTION_KEYS = {
     "enabled", "base_availability", "partial_derating", "central_availability", "resolution",
     "planned", "forced", "seed", "record", "auxiliary", "capability", "declared_capacity",
-    "declared_units", "maintenance_schedule", "must_run", "energy_floor", "station_generation", *NUCLEAR_DEFAULTS, *GRID_DEFAULTS, *HYDRO_DEFAULTS,
+    "declared_units", "maintenance_schedule", "must_run", "must_run_share", "energy_floor", "station_generation", *NUCLEAR_DEFAULTS, *GRID_DEFAULTS, *HYDRO_DEFAULTS,
 }
 ALWAYS_IMPOSED = ("commissioning", "commercial")
 KINDS = ("planned", "forced", "commercial", "commissioning", "reserve_shutdown")
@@ -218,6 +221,13 @@ def validate_section(section: Mapping[str, Any]) -> dict[str, Any]:
     if not isinstance(must_run, (list, tuple)) or not all(isinstance(name, str) for name in must_run):
         raise OutageError("outages.must_run must be a list of plant names (plant_name in outages.auxiliary)")
     settings["must_run"] = list(must_run)
+    shares = settings.get("must_run_share") or {}
+    if not isinstance(shares, Mapping) or not all(
+        isinstance(name, str) and isinstance(value, (int, float)) and not isinstance(value, bool) and 0.0 < value <= 1.0
+        for name, value in shares.items()
+    ):
+        raise OutageError("outages.must_run_share must map plant names to shares in (0, 1]")
+    settings["must_run_share"] = {name: float(value) for name, value in shares.items()}
     energy_floor = settings.get("energy_floor") or []
     if not isinstance(energy_floor, (list, tuple)) or not all(isinstance(name, str) for name in energy_floor):
         raise OutageError("outages.energy_floor must be a list of plant names (plant_name in outages.auxiliary)")
@@ -828,6 +838,12 @@ def apply_outages(
         if unknown:
             raise OutageError(f"outages.must_run: plants not in {settings['auxiliary']}: {unknown}")
         flat = units[plants.reindex(units).isin(settings["must_run"]).to_numpy()]
+        share = plants.reindex(flat).map(settings["must_run_share"]).fillna(1.0)
+        if (share < 1.0).any():
+            # Only this share of the availability is Tamil Nadu's to run; the
+            # rest is neither dispatched nor available.
+            availability[flat] = availability[flat].mul(share, axis=1)
+            _set_series(network, "p_max_pu", availability.reindex(index=network.snapshots, columns=flat, fill_value=0.0))
         # Must-run units produce their available output in every hour: no
         # commitment decision, minimum output equal to the availability, and
         # no ramp limits (an outage would otherwise need a faster ramp than
@@ -838,8 +854,10 @@ def apply_outages(
                 network.generators.loc[flat, attribute] = np.nan
         network.generators.loc[flat, "p_min_pu"] = network.generators.loc[flat, "p_max_pu"]
         _set_series(network, "p_min_pu", availability.reindex(index=network.snapshots, columns=flat, fill_value=0.0))
+        scaled = {plant: value for plant, value in settings["must_run_share"].items() if plant in settings["must_run"]}
         notes.append(f"Must-run at availability: {len(flat)} units of {', '.join(settings['must_run'])} "
-                     f"({network.generators.loc[flat, 'p_nom'].sum():,.0f} MW).")
+                     f"({network.generators.loc[flat, 'p_nom'].sum():,.0f} MW)"
+                     + (f"; share of availability: {', '.join(f'{k} {v:.3f}' for k, v in scaled.items())}." if scaled else "."))
     if settings["energy_floor"]:
         floor = energy_floor_spec(
             settings["energy_floor"], units, settings["auxiliary"], settings["station_generation"],

@@ -20,9 +20,11 @@ Reads the NITI Dashboard (ICED) unit outage and auxiliary consumption exports in
 
 ``data/model_inputs/coal_auxiliary_consumption.csv``
     Auxiliary consumption in % of gross generation for every committable coal
-    unit, with its basis: CEA plant data from the NITI export (latest year)
-    where available, else the TNERC approved FY2025-26 value, else the CERC
-    2024 norm, else an assumption for units below 200 MW (no norm exists).
+    unit, with its basis: for the four NLC lignite stations the FY2025-26
+    value implied by the accounts (``REA_AUX``), else CEA plant data from the
+    NITI export (latest year) where available, else the TNERC approved
+    FY2025-26 value, else the CERC 2024 norm, else an assumption for units
+    below 200 MW (no norm exists).
 
 ``data/model_inputs/coal_unit_capability_FY2025_26.csv``
     Demonstrated capability per unit: its best whole day of FY2025-26 as a
@@ -75,6 +77,14 @@ OUTAGE_OUTPUT = ROOT / "data" / "model_inputs" / "coal_unit_outages_FY2025_26.cs
 NUCLEAR_OUTAGE_OUTPUT = ROOT / "data" / "model_inputs" / "nuclear_unit_outages_FY2025_26.csv"
 AUX_OUTPUT = ROOT / "data" / "model_inputs" / "coal_auxiliary_consumption.csv"
 CAPABILITY_OUTPUT = ROOT / "data" / "model_inputs" / "coal_unit_capability_FY2025_26.csv"
+# FY2025-26 station energy by use (scripts/prepare_central_station_energy.py)
+# and daily station generation, gross (CEA Daily Generation Report).
+REA_ENERGY_FILE = ROOT / "data" / "model_inputs" / "central_station_rea_energy_FY2025_26.csv"
+STATION_GENERATION_FILE = ROOT / "data" / "model_inputs" / "tn_coal_station_daily_generation_FY2025_26.csv"
+REA_AUX = (
+    "SRPC Regional Energy Accounts FY2025-26 (ex-bus output and NLC mine supply, "
+    "scripts/prepare_central_station_energy.py); CEA Daily Generation Report Sub-Report 2 (gross)"
+)
 MIN_CLEAN_DAYS = 20
 
 FY_START = pd.Timestamp("2025-04-01")
@@ -127,7 +137,11 @@ NITI_AUX = "NITI ICED auxiliary consumption export (CEA plant data)"
 # Auxiliary consumption per model plant (and unit numbers where a plant has
 # several vintages): ("niti", NITI plant name, vintage) uses the latest CEA
 # value in the NITI export; ("norm", percent, basis, source) uses a norm or an
-# assumption.
+# assumption; ("rea", REA station codes) uses FY2025-26 gross generation less
+# metered ex-bus output and mine supply (rea_auxiliary). For the NLC lignite
+# stations the CEA 2017-18 values and the CERC norm were 0.25-3.7 points below
+# the FY2025-26 accounts, so the model's net output overstated what the
+# stations deliver to the grid.
 AUX_RULES: dict[str, list[tuple[tuple[int, ...] | None, tuple]]] = {
     "ITPCL or Cuddalore TPP": [(None, ("niti", "ITPCL or Cuddalore TPP", "2010-2019"))],
     "Mettur TPS": [
@@ -135,14 +149,11 @@ AUX_RULES: dict[str, list[tuple[tuple[int, ...] | None, tuple]]] = {
         ((5,), ("niti", "Mettur TPS", "2010-2019")),
     ],
     "Muthiara TPP": [(None, ("niti", "Muthiara TPP", "2010-2019"))],
-    "Neyveli (EXT) TPS I": [(None, ("niti", "Neyveli (EXT) TPS I", "2000-2009"))],
-    "Neyveli (EXT) TPS II": [(None, ("niti", "Neyveli (EXT) TPS II", "2010-2019"))],
-    "Neyveli (New) TPP /Neyveli Extension": [
-        (None, ("norm", 6.75, "CERC 2024 norm: 500 MW set with steam-driven boiler feed pumps "
-                "5.25% + 1.5 percentage points for lignite CFBC (pump drive assumed)", CERC_2024)),
-    ],
+    "Neyveli (EXT) TPS I": [(None, ("rea", ("nlcexp",)))],
+    "Neyveli (EXT) TPS II": [(None, ("rea", ("nlc2exp",)))],
+    "Neyveli (New) TPP /Neyveli Extension": [(None, ("rea", ("nntpp",)))],
     "Neyveli TPS (Z)": [(None, ("niti", "Neyveli TPS (Z)", "2000-2009"))],
-    "Neyveli TPS II": [(None, ("niti", "Neyveli TPS II", "1980-1989"))],
+    "Neyveli TPS II": [(None, ("rea", ("nlc21", "nlc22", "nlc2")))],
     "North Chennai TPS": [
         ((1, 2, 3), ("niti", "North Chennai TPS", "1990-1999")),
         ((4, 5), ("norm", 7.0, "TNERC approved FY2025-26 (NCTPS II)", TNERC_2022)),
@@ -303,10 +314,37 @@ def build_outage_record(records: pd.DataFrame, units: pd.DataFrame, same_day: st
     return record.sort_values(["component", "date"]).reset_index(drop=True)[OUTAGE_COLUMNS]
 
 
+def rea_auxiliary(
+    plant: str, codes: tuple[str, ...], energy: pd.DataFrame, generation: pd.DataFrame
+) -> tuple[float, int]:
+    """FY2025-26 auxiliary consumption (% of gross) of a central station and the months it covers.
+
+    1 - (metered ex-bus output + supply to the NLC mines) / gross generation,
+    over the months in which the accounts carry every measure of the station
+    (NNTPS's mine supply from July 2025). Ex-bus output is net of what the
+    station draws from the grid while its units are off, so this is the
+    station's effective own use.
+    """
+    rows = energy[energy.station.isin(codes)]
+    months = set(rows.loc[rows.measure == "actual", "month"])
+    for code in rows.loc[rows.measure == "mine_supply", "station"].unique():
+        months &= set(rows.loc[(rows.station == code) & (rows.measure == "mine_supply"), "month"])
+    if not months:
+        raise ValueError(f"No REA months for {plant} ({codes})")
+    delivered = rows[rows.month.isin(months) & rows.measure.isin(["actual", "mine_supply"])].gwh.sum()
+    station = generation[(generation.plant_name == plant) & generation.date.str[:7].isin(months)]
+    gross = station.generation_mu.sum()
+    if gross <= 0:
+        raise ValueError(f"No CEA gross generation for {plant}")
+    return 100.0 * (1.0 - delivered / gross), len(months)
+
+
 def build_auxiliary_table(units: pd.DataFrame, aux_file: Path = AUX_FILE) -> pd.DataFrame:
     """Auxiliary consumption (% of gross generation) for every model coal unit."""
     niti = pd.read_excel(aux_file).dropna(subset=["State"])
     niti = niti[niti.Source.eq("coal")]
+    energy = pd.read_csv(REA_ENERGY_FILE)
+    generation = pd.read_csv(STATION_GENERATION_FILE, dtype={"date": str})
     rows = []
     for unit in units.itertuples():
         rules = AUX_RULES.get(unit.plant_name)
@@ -324,6 +362,11 @@ def build_auxiliary_table(units: pd.DataFrame, aux_file: Path = AUX_FILE) -> pd.
             percent = float(latest["AuxPowerConsumption (in %)"])
             basis = f"CEA actual {latest['Year']} ({plant}, vintage {vintage})"
             source = NITI_AUX
+        elif rule[0] == "rea":
+            percent, months = rea_auxiliary(unit.plant_name, rule[1], energy, generation)
+            basis = (f"FY2025-26 accounts, {months} months: 1 - (REA ex-bus output + NLC mine supply) / "
+                     f"CEA gross ({unit.plant_name})")
+            source = REA_AUX
         else:
             _, percent, basis, source = rule
         rows.append(

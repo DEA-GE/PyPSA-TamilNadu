@@ -323,7 +323,7 @@ def test_shipped_outage_data_covers_every_committable_coal_unit():
     coal = set(generators.index[(generators.carrier == "coal") & generators.committable])
     auxiliary = read_auxiliary()
     assert set(auxiliary.index) == coal
-    assert auxiliary.between(5.0, 13.0).all()
+    assert auxiliary.between(5.0, 17.0).all()  # Neyveli TPS II Expansion: 16.2% in the FY2025-26 accounts
     record = read_record()
     assert set(record.component) <= coal
     assert not record.duplicated(["component", "date"]).any()
@@ -414,6 +414,27 @@ def test_must_run_plants_produce_their_availability_every_hour(tmp_path):
     assert any("Must-run" in note for note in result.notes)
     with pytest.raises(OutageError, match="must_run"):
         apply_outages(_network(), {**settings, "must_run": ["Plant X"]})
+
+
+def test_must_run_share_scales_the_must_run_output(tmp_path):
+    network = _network()
+    network.generators.at["coal_a", "marginal_cost"] = 20_000.0
+    settings = _files(tmp_path, [_row("coal_a", DAYS[1], "planned")])
+    aux = pd.read_csv(settings["auxiliary"]).assign(plant_name=["Plant A", "Plant B"])
+    aux.to_csv(settings["auxiliary"], index=False)
+
+    # Plant B's share is ignored: it is not must-run.
+    result = apply_outages(network, {**settings, "must_run": ["Plant A"], "must_run_share": {"Plant A": 0.5, "Plant B": 0.1}})
+    network.optimize(solver_name="highs")
+
+    p = network.generators_t.p
+    assert p["coal_a"]["2025-04-01"].tolist() == pytest.approx([46.0] * 24)  # 0.5 x 0.92 x 100 MW
+    assert network.generators_t.p_max_pu["coal_a"]["2025-04-01"].tolist() == pytest.approx([0.46] * 24)
+    assert network.generators_t.p_max_pu["coal_b"]["2025-04-01"].tolist() == pytest.approx([0.94] * 24)
+    assert any("share of availability: Plant A 0.500" in note for note in result.notes)
+    for bad in ({"Plant A": 1.5}, {"Plant A": 0.0}, ["Plant A"]):
+        with pytest.raises(OutageError, match="must_run_share"):
+            apply_outages(_network(), {**settings, "must_run": ["Plant A"], "must_run_share": bad})
 
 
 @pytest.mark.parametrize(

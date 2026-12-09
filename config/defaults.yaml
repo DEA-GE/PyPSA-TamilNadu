@@ -340,6 +340,18 @@ outages:
   # Extension, Neyveli (EXT) TPS I and II, Neyveli TPS II; SRPC Regional
   # Energy Account).
   must_run: []
+  # Share of their availability that must-run plants produce (and may
+  # produce): Tamil Nadu's FY2025-26 schedule from each NLC lignite station
+  # over its entitlement (data/model_inputs/central_station_rea_energy_FY2025_26.csv,
+  # schedule_tamilnadu; central_station_tn_entitlement_FY2025_26.csv). The
+  # rest of its share went to other states or stayed unscheduled. Plants not
+  # listed run at their full availability; shares of plants that are not in
+  # must_run are ignored.
+  must_run_share:
+    Neyveli TPS II: 0.960
+    Neyveli (EXT) TPS I: 0.924
+    Neyveli (EXT) TPS II: 0.922
+    Neyveli (New) TPP /Neyveli Extension: 0.905
   # Coal plants (plant_name in the auxiliary table) that must produce at least
   # their observed energy (station_generation, net of auxiliary use, at most
   # 95% of their available energy) in each Monday-to-Sunday week, or each
