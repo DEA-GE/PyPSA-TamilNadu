@@ -1,0 +1,51 @@
+# Operation scenario: cost optimisation.
+#   python scripts/run_model.py config/runs/rolling_full_uc.yaml --set run.operation=cost_optimal
+#
+# Plants and trades are dispatched on cost as far as the data allow: coal on
+# its energy charge under unit commitment, with no must-run, energy floor or
+# output cap; large hydro on the water values of the reference annual LP;
+# exchange trades at the IEX price up to the interstate capacity; evening
+# bilateral imports at the contract price. Gas and biomass keep their
+# observed monthly fuel (energy caps) and nuclear runs at its availability.
+#
+# The model characteristics (grid, outages, interstate RE plants, import
+# limit) are the same as in tn_practice.yaml; only the settings marked
+# "operation" differ (tests/test_operation_scenarios.py checks this).
+
+grid:
+  two_level: true
+  transformer_n_minus_1: substation
+
+interstate:
+  drawal_limit: ttc
+  pass_through: charged
+  pass_through_charge_inr_per_mwh: 1000
+
+ists_re_plants:
+  enabled: true
+  wind_seasonal: true
+
+outages:
+  enabled: true
+  nuclear: record
+  grid: actual
+  # operation: no coal plant is held on, held to its observed energy or capped
+  must_run: []
+  energy_floor: []
+  output_cap: []
+
+energy_targets:
+  oil_gas: energy_cap
+  bio_power: energy_cap
+  small_hydro: availability
+  cap_period: monthly
+  # operation: turbines pay the weekly water value of the reference annual LP
+  # (hydro_value_source); an annual run solves monthly CEA targets instead
+  hydro: water_value
+
+exchange_trading:
+  enabled: true
+  # operation: buy and sell at the IEX price up to the interstate capacity
+  limit: headroom
+  # operation: evening bilateral imports bought back at the CERC peak price
+  bilateral: dispatchable

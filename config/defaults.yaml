@@ -18,6 +18,13 @@ run:
   reference_date: "2025-07-11"
   # rolling / selected_weeks: reuse compatible completed checkpoints.
   resume: true
+  # Operation scenario (config/operation/<name>.yaml), which sets how plants
+  # and trades are dispatched: cost_optimal (on cost as far as the data allow)
+  # or tn_practice (coal, hydro and trading as Tamil Nadu ran them in
+  # FY2025-26), each on the same model characteristics. null applies neither.
+  # Its settings come after these defaults and before the run config; a run
+  # config that sets one of them differently is rejected (--set still wins).
+  operation: null
 
 selected_weeks:                   # used by mode: selected_weeks only
   week_starts:

@@ -32,7 +32,7 @@ monsoon wind through the mountains.*
 | Grid | 18 corridors between areas (84 GW of operating limits); 12 interstate ties (51.5 GW into Tamil Nadu); optional second voltage level per area ([Transmission grid](04-transmission-grid.md)) |
 | Imports and exports | Fixed hourly schedule from the SRPC accounts, matched to the metered net import (13.72 TWh); Grid-India's import limit; optional trading at IEX prices ([Imports and exports](05-imports-and-exports.md)) |
 | Calibration | Observed oil-and-gas, nuclear, bio-power and small-hydro energy by default; solar availability calibrated to observed annual generation ([Calibration](06-calibration.md)) |
-| Scenarios | Batteries and offshore wind, through a Snakemake workflow ([Scenarios](09-scenarios.md)) |
+| Scenarios | Operation scenarios (cost optimisation, Tamil Nadu practice), and batteries and offshore wind on top of them through a Snakemake workflow ([Scenarios](09-scenarios.md)) |
 
 ## Time
 

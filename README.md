@@ -96,7 +96,7 @@ the run modes and the other runners.
 | `data/source/` | Source workbooks and supporting datasets |
 | `data/reservoirs/` | Validated reservoir observations used by the hydro model |
 | `scripts/` | Build, run, validation, analysis, and data-collection utilities |
-| `config/` | YAML run configurations: `defaults.yaml`, one file per run in `runs/`, one file per scenario in `scenarios/`, technology parameters in `technologies.yaml`, CO2 factors in `emission_factors.yaml`, and the Snakemake settings in `workflow.yaml` |
+| `config/` | YAML run configurations: `defaults.yaml`, one file per run in `runs/`, one file per operation scenario in `operation/` and per investment scenario in `scenarios/`, technology parameters in `technologies.yaml`, CO2 factors in `emission_factors.yaml`, and the Snakemake settings in `workflow.yaml` |
 | `Snakefile` | Scenario workflow: capacity expansion, operational run and comparison for every scenario |
 | `queue.smk` | Run queue: the runs of a queue file, several side by side, started in a terminal ([Queueing runs](docs/07-running-the-model.md#queueing-runs)) |
 | `docs/` | Model guide: chapters, technology chapters, annexes and figures (`scripts/make_doc_figures.py`) |

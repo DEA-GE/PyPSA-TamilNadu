@@ -539,6 +539,13 @@ evening hour (up to the observed volume, the model's exchange limit) at about
 1.7–1.9 GW of Tamil Nadu coal unused in the evening and bought only about 40%
 of the observed evening volume.
 
+The operation scenario `tn_practice` sets these three together: the NLC
+lignite stations must-run at Tamil Nadu's share, and the weekly floor and the
+output cap on the eight state and private plants (Mettur, Coastal Energen
+(Muthiara), North Chennai, Tuticorin TPS, ITPCL, OPG, Tuticorin Thermal and
+Neyveli TPS Zero). `cost_optimal` uses none of them. See
+[Operation scenarios](../09-scenarios.md#operation-scenarios).
+
 Each run with outages writes `coal_unit_availability.csv` (per unit:
 availability source, auxiliary consumption, capability or station factor, base
 availability, hours out by kind, mean availability), and

@@ -20,7 +20,7 @@ own; read them in order for the whole picture.
 | 6 | [Calibration](06-calibration.md) | Observed generation, the energy targets and how to release them |
 | 7 | [Running the model](07-running-the-model.md) | Run configuration, run modes, logging and the other runners |
 | 8 | [Results](08-results.md) | The results report and example results of a full-year run |
-| 9 | [Scenarios](09-scenarios.md) | Batteries and offshore wind with the Snakemake workflow |
+| 9 | [Scenarios](09-scenarios.md) | Operation scenarios (cost optimisation, Tamil Nadu practice); batteries and offshore wind with the Snakemake workflow |
 | 10 | [Limitations](10-limitations.md) | The main limitations, with links to each chapter's own |
 
 Annexes:

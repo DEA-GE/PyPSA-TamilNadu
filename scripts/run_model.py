@@ -84,6 +84,7 @@ def _save_resolved_config(
     output_dir: Path, config: dict, source: Path | None, overrides: list[str], started: datetime
 ) -> str:
     finished = datetime.now(timezone.utc)
+    operation = config["run"].get("operation")
     header = [
         "# Resolved configuration of this run, written by scripts/run_model.py.",
         "# Repeat the run with: python scripts/run_model.py <this file>",
@@ -91,8 +92,16 @@ def _save_resolved_config(
         f"# Overrides: {' '.join(overrides) if overrides else '(none)'}",
         f"# Started:  {started:%Y-%m-%d %H:%M:%S} UTC",
         f"# Finished: {finished:%Y-%m-%d %H:%M:%S} UTC",
-        "",
     ]
+    if operation:
+        # The scenario's settings are written out below; naming it again would
+        # apply it over them when the run is repeated from this file.
+        header.append(
+            f"# Operation scenario: {operation} (config/operation/{operation}.yaml), "
+            "included in the settings below, so run.operation is null here"
+        )
+        config = {**config, "run": {**config["run"], "operation": None}}
+    header.append("")
     text = "\n".join(header) + dump_config(config)
     (output_dir / "run_config.yaml").write_text(text, encoding="utf-8")
     return text
