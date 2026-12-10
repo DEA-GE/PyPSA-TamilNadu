@@ -32,6 +32,7 @@ def test_operation_scenarios_share_the_model_characteristics():
     assert set(cost) == set(practice)
     differing = {key for key in cost if cost[key] != practice[key]}
     assert differing == OPERATION_KEYS
+    assert cost[("outages", "grid")] == cost[("outages", "hydro")] == "actual"
 
 
 def test_cost_optimal_holds_no_plant_to_observed_operation():

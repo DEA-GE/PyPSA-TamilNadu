@@ -33,6 +33,10 @@ outages:
   enabled: true
   nuclear: record
   grid: actual
+  # large hydro stations' daily capacity under outage in CEA's daily reports
+  # (first 14 weeks of the December 2026 year runs: less Kadamparai pumping,
+  # flows and evening price closer to observed)
+  hydro: actual
   # operation: NLC lignite stations at Tamil Nadu's share (outages.must_run_share)
   must_run:
     - Neyveli (New) TPP /Neyveli Extension

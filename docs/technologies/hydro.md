@@ -446,6 +446,17 @@ correlation with IEX rose from 0.63 to 0.68. Without the outage, the model
 pumped 106 GWh at Kadamparai at midday in those five weeks and generated
 from it in the evening.
 
+Both operation scenarios ([Scenarios](../09-scenarios.md#operation-scenarios))
+use `outages.hydro: actual` since December 2026. Over the first 14 weeks of
+two full-UC year runs with the `tn_practice` coal settings (1 April–7 July
+2025), the outages lowered the average available hydro capacity from 1,974 to
+1,455 MW and Kadamparai's pumping from 253 to 91 GWh. Net exchange sales at
+midday (10–14 h) rose from 237 to 383 MW (observed 1,334), the mean hourly
+error of the exchange flows fell from 585 to 554 MW and the evening price
+(18–24 h) rose from 6,190 to 6,540 INR/MWh (IEX 7,579). Unserved energy rose
+from 9.6 to 28.6 GWh, mostly in the evenings of 21–27 April 2025 at Erode and
+Villupuram, where exchange purchases were held to the observed volumes.
+
 The record also has Tamil Nadu's gas stations
 (`type` gas), which the model does not use: with the energy targets or caps
 from the observed generation of each plant, idle plants already have no

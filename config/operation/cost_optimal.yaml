@@ -30,6 +30,10 @@ outages:
   enabled: true
   nuclear: record
   grid: actual
+  # large hydro stations' daily capacity under outage in CEA's daily reports
+  # (first 14 weeks of the December 2026 year runs: less Kadamparai pumping,
+  # flows and evening price closer to observed)
+  hydro: actual
   # operation: no coal plant is held on, held to its observed energy or capped
   must_run: []
   energy_floor: []

@@ -32,8 +32,8 @@ python scripts/run_model.py config/runs/rolling_full_uc.yaml --set run.operation
 
 Both scenarios share the model characteristics: the two-level grid with
 substation N-1, Grid-India's import limit (TTC), the pass-through charge,
-the interstate wind and solar plants on their real output, coal and nuclear
-outages and POWERGRID's transmission outages, nuclear at its availability,
+the interstate wind and solar plants on their real output, coal, nuclear and
+large hydro outages and POWERGRID's transmission outages, nuclear at its availability,
 small hydro at its observed availability, and exchange trading at IEX
 prices. `tests/test_operation_scenarios.py` checks that the two files differ
 only in the settings in the table.
