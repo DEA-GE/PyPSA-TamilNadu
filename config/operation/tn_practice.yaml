@@ -66,5 +66,7 @@ exchange_trading:
   enabled: true
   # operation: each hour's purchases and sales at most the observed volumes
   limit: observed
+  # operation: the hourly limit already holds the observed volumes
+  volume_cap: none
   # operation: bilateral imports on their observed schedule
   bilateral: fixed

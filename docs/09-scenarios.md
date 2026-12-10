@@ -27,7 +27,7 @@ python scripts/run_model.py config/runs/rolling_full_uc.yaml --set run.operation
 | State and private coal plants (8) | Unit commitment on cost | At least their observed energy each week, at most their best observed day of the month in every hour |
 | Gas and biomass | On cost, within their observed monthly fuel (`energy_targets: energy_cap`, as in CEA's planning studies) | Observed energy: gas every day, biomass every month (`target`) |
 | Large hydro | Weekly water values of the reference annual LP (`energy_targets.hydro: water_value`) | Each station's observed CEA energy every week (`weekly`) |
-| Exchange trading | At the IEX price up to the interstate capacity (`limit: headroom`) | Each hour at most the observed purchases and sales (`limit: observed`) |
+| Exchange trading | At the IEX price: each week at most the observed weekly purchases and sales (`volume_cap: weekly`), each hour at most the week's busiest observed hour (`limit: weekly_max`) | Each hour at most the observed purchases and sales (`limit: observed`) |
 | Evening bilateral imports | Bought at the CERC peak contract price (`bilateral: dispatchable`) | Observed schedule (`bilateral: fixed`) |
 
 Both scenarios share the model characteristics: the two-level grid with

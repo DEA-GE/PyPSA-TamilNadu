@@ -4,7 +4,8 @@
 # Plants and trades are dispatched on cost as far as the data allow: coal on
 # its energy charge under unit commitment, with no must-run, energy floor or
 # output cap; large hydro on the water values of the reference annual LP;
-# exchange trades at the IEX price up to the interstate capacity; evening
+# exchange trades at the IEX price, each week at most the energy Tamil Nadu
+# traded that week and each hour at most its busiest hour of the week; evening
 # bilateral imports at the contract price; gas and biomass on cost within
 # their observed monthly fuel (energy caps). Nuclear runs at its availability.
 #
@@ -47,7 +48,10 @@ energy_targets:
 
 exchange_trading:
   enabled: true
-  # operation: buy and sell at the IEX price up to the interstate capacity
-  limit: headroom
+  # operation: buy and sell at the IEX price, each hour at most the week's
+  # busiest observed hour, each week at most the observed weekly purchases and
+  # sales (unlimited trading bought 21.8 TWh in a year, against 5.3 TWh)
+  limit: weekly_max
+  volume_cap: weekly
   # operation: evening bilateral imports bought back at the CERC peak price
   bilateral: dispatchable

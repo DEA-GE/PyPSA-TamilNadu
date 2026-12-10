@@ -446,6 +446,12 @@ exchange_trading:
   # each hour's imports and exports capped at the largest hourly import and
   # export observed in its week (Monday to Sunday).
   limit: headroom
+  # Cap on the traded energy, on top of the hourly limit: none; daily: each
+  # day's purchases and sales at most the observed exchange purchases and
+  # sales of that day; weekly: each week's (a rolling window's committed days,
+  # Monday-to-Sunday weeks in other solves; a look-ahead day gets its own
+  # day's volume).
+  volume_cap: none
   # Hourly exchange price (timestamp, price_inr_per_mwh): IEX day-ahead price
   # of Tamil Nadu's bid area.
   price: data/source/iex_dam_fy2025_26/iex_dam_tamil_nadu_hourly_fy2025_26.csv

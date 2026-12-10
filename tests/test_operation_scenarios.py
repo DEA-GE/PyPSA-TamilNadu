@@ -17,7 +17,7 @@ OPERATIONS = ["cost_optimal", "tn_practice"]
 OPERATION_KEYS = {
     ("outages", "must_run"), ("outages", "energy_floor"), ("outages", "output_cap"),
     ("energy_targets", "hydro"), ("energy_targets", "oil_gas"), ("energy_targets", "bio_power"),
-    ("exchange_trading", "limit"), ("exchange_trading", "bilateral"),
+    ("exchange_trading", "limit"), ("exchange_trading", "volume_cap"), ("exchange_trading", "bilateral"),
 }
 
 
@@ -40,7 +40,8 @@ def test_cost_optimal_holds_no_plant_to_observed_operation():
     assert outages["must_run"] == outages["energy_floor"] == outages["output_cap"] == []
     assert config["energy_targets"]["hydro"] == "water_value"
     assert config["energy_targets"]["oil_gas"] == config["energy_targets"]["bio_power"] == "energy_cap"
-    assert (config["exchange_trading"]["limit"], config["exchange_trading"]["bilateral"]) == ("headroom", "dispatchable")
+    trading = config["exchange_trading"]
+    assert (trading["limit"], trading["volume_cap"], trading["bilateral"]) == ("weekly_max", "weekly", "dispatchable")
 
 
 def test_tn_practice_sets_the_coal_practice_of_the_december_tests():
@@ -51,7 +52,8 @@ def test_tn_practice_sets_the_coal_practice_of_the_december_tests():
     assert {"Mettur TPS", "North Chennai TPS", "ITPCL or Cuddalore TPP"} <= set(outages["energy_floor"])
     assert config["energy_targets"]["hydro"] == "weekly"
     assert config["energy_targets"]["oil_gas"] == config["energy_targets"]["bio_power"] == "target"
-    assert (config["exchange_trading"]["limit"], config["exchange_trading"]["bilateral"]) == ("observed", "fixed")
+    trading = config["exchange_trading"]
+    assert (trading["limit"], trading["volume_cap"], trading["bilateral"]) == ("observed", "none", "fixed")
     # The run config's own settings still apply.
     assert config["formulation"]["unit_commitment"] == "full"
 
@@ -71,7 +73,7 @@ def test_a_config_file_cannot_mix_in_another_operation_setting(tmp_path):
     with pytest.raises(ConfigError, match="operation scenario cost_optimal"):
         load_run_config(path)
     # Settings the scenario does not own, the same value, and --set are fine.
-    path.write_text("run:\n  name: demo\n  operation: cost_optimal\nexchange_trading:\n  limit: headroom\n"
+    path.write_text("run:\n  name: demo\n  operation: cost_optimal\nexchange_trading:\n  limit: weekly_max\n"
                     "solver:\n  threads: 4\n", encoding="utf-8")
     config = load_run_config(path, ["exchange_trading.limit=observed"])
     assert config["exchange_trading"]["limit"] == "observed"

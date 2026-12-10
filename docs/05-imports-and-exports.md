@@ -460,6 +460,17 @@ of the model, taken against the exchange price:
   Nadu trades, up to the volumes it traded in its busiest hour that week;
   the traded energy is not capped.
 
+  `volume_cap` caps the traded energy on top of the hourly limit: `daily`
+  holds each day's purchases and sales to the observed exchange purchases
+  and sales of that day, `weekly` each week's. In a rolling run the week is
+  the window's committed days, and the look-ahead day gets its own day's
+  volume; other solves use Monday-to-Sunday weeks. Without a volume cap,
+  a full-year unit-commitment run with `limit: headroom` (the `cost_optimal`
+  settings of 10 December 2026) bought 21.8 TWh on the exchange and sold
+  3.4 TWh, against 5.3 and 7.2 TWh observed, and ran Tamil Nadu's coal at
+  27 TWh, against 60 TWh: as a price taker with unlimited volume, the state
+  replaced its own coal with purchases at night and at midday.
+
   A 5-week full unit-commitment test (weeks starting 7 and 28 April, 7 July
   and 13 October 2025 and 16 February 2026; annual gas cap, bio-power
   must-run, hydro outages) compared the two limits:

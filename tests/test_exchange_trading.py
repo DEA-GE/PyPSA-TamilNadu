@@ -224,3 +224,65 @@ def test_bilateral_defaults_keep_the_schedule_fixed(tmp_path):
     assert et.BILATERAL_BUS not in n.buses.index
     with pytest.raises(et.ExchangeTradingError, match="bilateral_hours"):
         et.validate_section({**settings, "bilateral_hours": [18, 25]})
+
+
+def volume_network(tmp_path, volume_cap: str) -> pypsa.Network:
+    """Sunday 6 to Tuesday 8 April 2025: 10 MW bought and 5 MW sold every observed hour; exchange cheap except Monday."""
+    hours = pd.date_range("2025-04-06 00:00", "2025-04-08 23:00", freq="h")
+    n = pypsa.Network()
+    n.set_snapshots(hours)
+    n.add("Carrier", ["coal", "electricity"])
+    n.add("Bus", "TN", carrier="AC", x=78.0, y=11.0)
+    n.add("Bus", "Kerala", carrier="AC", x=76.0, y=10.0)
+    n.add("Generator", "coal", bus="TN", carrier="coal", p_nom=3000.0, marginal_cost=4000.0)
+    n.add("Load", "demand", bus="TN", p_set=1500.0)
+    n.add("Link", "Kerala-TN", bus0="Kerala", bus1="TN", p_nom=1000.0, efficiency=0.97)
+    n.add("Link", "TN-Kerala", bus0="TN", bus1="Kerala", p_nom=1000.0, efficiency=0.97)
+    n.add("Load", "interstate_metered_correction_import_kerala", bus="Kerala", carrier="electricity", p_set=-300.0)
+    price = np.where(hours.dayofweek == 0, 9000.0, 1000.0)
+    pd.DataFrame({"timestamp": hours, "price_inr_per_mwh": price}).to_csv(tmp_path / "price.csv", index=False)
+    trades = pd.DataFrame({"snapshot": hours, "exchange_import_mw": 10.0, "exchange_export_mw": 5.0})
+    trades["exchange_net_import_mw"] = trades.exchange_import_mw - trades.exchange_export_mw
+    trades.to_csv(tmp_path / "trades.csv", index=False)
+    pd.DataFrame({"direction": ["import", "export"], "gateway": ["Kerala", "Kerala"],
+                  "allocation_share": [1.0, 1.0]}).to_csv(tmp_path / "shares.csv", index=False)
+    et.apply_exchange_trading(n, et.validate_section({
+        "enabled": True, "limit": "headroom", "volume_cap": volume_cap,
+        "price": str(tmp_path / "price.csv"), "trades": str(tmp_path / "trades.csv"),
+        "gateway_shares": str(tmp_path / "shares.csv"), "access_charge_inr_per_mwh": 241.81,
+        "import_steps": [[30000, 0]], "export_steps": [[30000, 0]],
+    }))
+    return n
+
+
+@pytest.mark.parametrize("volume_cap, periods, bought, sold", [
+    # Each day's own volume (240 MWh bought, 120 sold): buys on the cheap days, sells on the dear Monday.
+    ("daily", None, [240.0, 0.0, 240.0], [0.0, 120.0, 0.0]),
+    # Monday-to-Sunday weeks: Sunday alone, then Monday and Tuesday together.
+    ("weekly", None, [240.0, 0.0, 480.0], [0.0, 240.0, 0.0]),
+    # A rolling window: Sunday and Monday committed, Tuesday the look-ahead day with its own day's volume.
+    ("weekly", "window", [480.0, 0.0, 240.0], [0.0, 240.0, 0.0]),
+])
+def test_volume_cap_periods(tmp_path, volume_cap, periods, bought, sold):
+    n = volume_network(tmp_path, volume_cap)
+    committed = n.snapshots[n.snapshots < "2025-04-08"]
+
+    def hook(network, snapshots):
+        et.add_exchange_volume_caps(network, snapshots, [committed] if periods == "window" else None)
+
+    status, _ = n.optimize(solver_name="highs", extra_functionality=hook)
+
+    assert status == "ok"
+    assert n.meta[et.VOLUME_CAP_META]["period"] == volume_cap
+    imports = n.generators_t.p.filter(like="exchange_import").sum(axis=1)
+    exports = -n.generators_t.p.filter(like="exchange_export").sum(axis=1)
+    assert imports.groupby(imports.index.normalize()).sum().tolist() == pytest.approx(bought, abs=1e-6)
+    assert exports.groupby(exports.index.normalize()).sum().tolist() == pytest.approx(sold, abs=1e-6)
+
+
+def test_volume_cap_choices_are_checked(tmp_path):
+    settings = write_inputs(tmp_path, [1000] * 3, [0] * 3, [0] * 3)
+
+    assert settings["volume_cap"] == "none"
+    with pytest.raises(et.ExchangeTradingError, match="volume_cap"):
+        et.validate_section({**settings, "volume_cap": "monthly"})
