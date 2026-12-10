@@ -5,8 +5,8 @@
 # its energy charge under unit commitment, with no must-run, energy floor or
 # output cap; large hydro on the water values of the reference annual LP;
 # exchange trades at the IEX price up to the interstate capacity; evening
-# bilateral imports at the contract price. Gas and biomass keep their
-# observed monthly fuel (energy caps) and nuclear runs at its availability.
+# bilateral imports at the contract price; gas and biomass on cost within
+# their observed monthly fuel (energy caps). Nuclear runs at its availability.
 #
 # The model characteristics (grid, outages, interstate RE plants, import
 # limit) are the same as in tn_practice.yaml; only the settings marked
@@ -35,6 +35,8 @@ outages:
   output_cap: []
 
 energy_targets:
+  # operation: gas and biomass capped at their observed monthly fuel, as in
+  # CEA's planning studies; cost decides how much of it is used
   oil_gas: energy_cap
   bio_power: energy_cap
   small_hydro: availability

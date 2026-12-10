@@ -7,9 +7,10 @@
 # observed weekly energy and at most, in every hour, their best observed day
 # of the month. Of the variants tested over 12 weeks, this one came closest to
 # the observed exchange flows (mean hourly error 599 MW, against 651 MW with
-# the floor on Mettur and Muthiara only). Large hydro produces each station's
-# observed CEA energy every week, exchange trades are capped at the observed
-# hourly volumes and bilateral imports keep their observed schedule.
+# the floor on Mettur and Muthiara only). Gas produces its observed energy
+# every day and biomass every month, large hydro each station's observed CEA
+# energy every week; exchange trades are capped at the observed hourly
+# volumes and bilateral imports keep their observed schedule.
 #
 # The model characteristics (grid, outages, interstate RE plants, import
 # limit) are the same as in cost_optimal.yaml; only the settings marked
@@ -52,8 +53,10 @@ outages:
   output_cap: *state_and_private_coal
 
 energy_targets:
-  oil_gas: energy_cap
-  bio_power: energy_cap
+  # operation: gas produces its observed energy every day and biomass every
+  # month (FY2025-26 daily generation and Tamil Nadu Outlook), whatever its cost
+  oil_gas: target
+  bio_power: target
   small_hydro: availability
   cap_period: monthly
   # operation: each station's observed CEA energy every week

@@ -16,7 +16,8 @@ OPERATIONS = ["cost_optimal", "tn_practice"]
 # set is the model characteristics, shared by both.
 OPERATION_KEYS = {
     ("outages", "must_run"), ("outages", "energy_floor"), ("outages", "output_cap"),
-    ("energy_targets", "hydro"), ("exchange_trading", "limit"), ("exchange_trading", "bilateral"),
+    ("energy_targets", "hydro"), ("energy_targets", "oil_gas"), ("energy_targets", "bio_power"),
+    ("exchange_trading", "limit"), ("exchange_trading", "bilateral"),
 }
 
 
@@ -38,6 +39,7 @@ def test_cost_optimal_holds_no_plant_to_observed_operation():
     outages = config["outages"]
     assert outages["must_run"] == outages["energy_floor"] == outages["output_cap"] == []
     assert config["energy_targets"]["hydro"] == "water_value"
+    assert config["energy_targets"]["oil_gas"] == config["energy_targets"]["bio_power"] == "energy_cap"
     assert (config["exchange_trading"]["limit"], config["exchange_trading"]["bilateral"]) == ("headroom", "dispatchable")
 
 
@@ -48,6 +50,7 @@ def test_tn_practice_sets_the_coal_practice_of_the_december_tests():
     assert outages["energy_floor"] == outages["output_cap"]
     assert {"Mettur TPS", "North Chennai TPS", "ITPCL or Cuddalore TPP"} <= set(outages["energy_floor"])
     assert config["energy_targets"]["hydro"] == "weekly"
+    assert config["energy_targets"]["oil_gas"] == config["energy_targets"]["bio_power"] == "target"
     assert (config["exchange_trading"]["limit"], config["exchange_trading"]["bilateral"]) == ("observed", "fixed")
     # The run config's own settings still apply.
     assert config["formulation"]["unit_commitment"] == "full"

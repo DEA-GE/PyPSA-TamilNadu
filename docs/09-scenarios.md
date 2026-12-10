@@ -25,6 +25,7 @@ python scripts/run_model.py config/runs/rolling_full_uc.yaml --set run.operation
 | --- | --- | --- |
 | NLC lignite stations | Unit commitment on cost | Must-run at Tamil Nadu's scheduled share of their availability (90–96%) |
 | State and private coal plants (8) | Unit commitment on cost | At least their observed energy each week, at most their best observed day of the month in every hour |
+| Gas and biomass | On cost, within their observed monthly fuel (`energy_targets: energy_cap`, as in CEA's planning studies) | Observed energy: gas every day, biomass every month (`target`) |
 | Large hydro | Weekly water values of the reference annual LP (`energy_targets.hydro: water_value`) | Each station's observed CEA energy every week (`weekly`) |
 | Exchange trading | At the IEX price up to the interstate capacity (`limit: headroom`) | Each hour at most the observed purchases and sales (`limit: observed`) |
 | Evening bilateral imports | Bought at the CERC peak contract price (`bilateral: dispatchable`) | Observed schedule (`bilateral: fixed`) |
@@ -32,9 +33,9 @@ python scripts/run_model.py config/runs/rolling_full_uc.yaml --set run.operation
 Both scenarios share the model characteristics: the two-level grid with
 substation N-1, Grid-India's import limit (TTC), the pass-through charge,
 the interstate wind and solar plants on their real output, coal and nuclear
-outages and POWERGRID's transmission outages, exchange trading at IEX
-prices, and gas and biomass held to their observed monthly fuel (energy
-caps). `tests/test_operation_scenarios.py` checks that the two files differ
+outages and POWERGRID's transmission outages, nuclear at its availability,
+small hydro at its observed availability, and exchange trading at IEX
+prices. `tests/test_operation_scenarios.py` checks that the two files differ
 only in the settings in the table.
 
 `tn_practice` reproduces FY2025-26 operation. Its coal settings come from the
