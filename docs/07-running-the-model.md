@@ -120,6 +120,41 @@ the run's `profile/highs/` folder instead.
 | `ists_re_plants.*` | `ists_re_plants.enabled: true` runs the 13 interstate-connected wind and solar plants at Tuticorin, Karur and Pugalur on their FY2025-26 output and shrinks the area fleets by their capacity; `ists_re_plants.wind_seasonal: true` reshapes every other wind generator to the plants' monthly pattern. Both off by default. See [Interstate wind and solar plants](technologies/wind.md#interstate-wind-and-solar-plants-on-their-real-output-optional). |
 | `technologies.*` | Batteries and offshore wind added for a scenario; empty by default, so runs use the model as it is. See [Scenarios](09-scenarios.md#running-scenarios). |
 
+## Queueing runs
+
+Long runs are started in a terminal of their own, not from an editor or an
+agent session, so they keep going when that session ends. Several runs are
+queued with Snakemake and `queue.smk`: a queue file lists each run's config
+file and overrides, and Snakemake solves up to `--cores` of them side by side.
+
+```powershell
+snakemake -s queue.smk --configfile config/queue_example.yaml --cores 3 --keep-going --rerun-incomplete --rerun-triggers mtime
+snakemake -s queue.smk --configfile config/queue_example.yaml --cores 3 -n   # list what would run
+```
+
+```yaml
+log_dir: results/queue          # <name>.log and <name>.done of every run
+common:                         # every run, before its own settings
+  config: config/runs/reference_annual_lp.yaml
+  set: [run.mode=rolling, formulation.unit_commitment=full, run.resume=true]
+runs:
+  floor_year:                   # the run name (run.name)
+    set: ['outages.energy_floor=["Mettur TPS"]']
+  cap_year:
+    extends: floor_year         # floor_year's config and settings, then its own
+    set: ['outages.output_cap=["Mettur TPS"]']
+```
+
+Each run takes one of the `--cores` slots: a unit-commitment window uses
+about one core whatever `solver.threads` says (1.1 cores on average in the
+FY2025-26 full-UC year runs). Runs earlier in the file start first. A run
+writes `<name>.log` to `log_dir` and, when it finishes, `<name>.done`. A run
+that stops (an error, Ctrl+C, a closed terminal) has no `.done`, so the next
+invocation starts it again, and with `run.resume: true` a rolling run
+continues from its last finished window. Runs with a `.done` are skipped;
+delete it to run one again. `--rerun-triggers mtime` keeps finished runs from
+running again when the queue file changes.
+
 ## Run modes
 
 | Mode | Period solved | State between periods |
