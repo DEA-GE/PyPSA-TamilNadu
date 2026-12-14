@@ -368,6 +368,18 @@ outages:
   # map to stations through declared_units; must_run_share is ignored for them.
   # null: flat must-run.
   must_run_profile: null
+  # Central stations (plant_name in the auxiliary table, with declared_units)
+  # kept on bar: their units never stop while available; the station (Tamil
+  # Nadu's units plus the other states' observed schedule) runs at least
+  # on_bar_min_load of its declared capacity in every hour, and cost decides
+  # the rest up to the availability. In FY2025-26 Vallur and NTPL went down to
+  # about 0.55 of their declared capacity at midday on nearly every day and
+  # were never scheduled to zero. Not with must_run for the same plant.
+  on_bar: []
+  on_bar_min_load: 0.55
+  # The other beneficiaries' hourly schedule from each central station (MW,
+  # station total less Tamil Nadu's, SRPC REA; prepare_central_station_energy.py).
+  on_bar_other_states: data/model_inputs/central_station_other_states_schedule_FY2025_26.csv
   # Coal plants (plant_name in the auxiliary table) that must produce at least
   # their observed energy (station_generation, net of auxiliary use, at most
   # 95% of their available energy) in each Monday-to-Sunday week, or each

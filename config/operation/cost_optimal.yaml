@@ -36,6 +36,7 @@ outages:
   hydro: actual
   # operation: no coal plant is held on, held to its observed energy or capped
   must_run: []
+  on_bar: []
   energy_floor: []
   output_cap: []
 

@@ -455,6 +455,51 @@ def test_must_run_profile_follows_the_daily_curve(tmp_path):
         apply_outages(_network(), {**run, "must_run_profile": 3})
 
 
+def test_on_bar_keeps_the_station_at_its_technical_minimum(tmp_path):
+    settings = _files(tmp_path, [])
+    aux = pd.read_csv(settings["auxiliary"]).assign(plant_name=["Plant A", "Plant A"])
+    aux.to_csv(settings["auxiliary"], index=False)
+
+    def solve(others_mw, cost):
+        # The other states' observed schedule from station "st" (declared 200 MW).
+        others = tmp_path / "others.csv"
+        pd.DataFrame({"st": others_mw}, index=pd.Index(HOURS, name="snapshot")).to_csv(others)
+        network = _network()
+        network.generators.loc[["coal_a", "coal_b"], "marginal_cost"] = cost
+        network.generators.loc[["coal_a", "coal_b"], "ramp_limit_up"] = 0.1
+        result = apply_outages(network, {**settings, "on_bar": ["Plant A"], "on_bar_other_states": str(others)})
+        network.optimize(solver_name="highs")
+        return network, result
+
+    # The station keeps 110 MW; the other states take 30, Tamil Nadu's units (available
+    # 92 + 94 MW) the remaining 80 MW in proportion, although coal is dearer than gas.
+    network, result = solve(30.0, 20_000.0)
+    p = network.generators_t.p
+    assert not network.generators.loc[["coal_a", "coal_b"], "committable"].any()
+    assert network.generators.loc[["coal_a", "coal_b"], "ramp_limit_up"].isna().all()
+    assert (p["coal_a"] + p["coal_b"]).tolist() == pytest.approx([80.0] * len(HOURS))
+    assert p["coal_a"].iloc[0] == pytest.approx(80.0 * 92 / 186)
+    assert any("Kept on bar at 55%" in note and "Plant A 0.430" in note for note in result.notes)
+    # Without the other states Tamil Nadu covers the whole minimum, 110 MW; with more than
+    # the minimum from the other states, Tamil Nadu's units may stand idle.
+    for others_mw, expected in ((0.0, 110.0), (150.0, 0.0)):
+        network, _ = solve(others_mw, 20_000.0)
+        produced = network.generators_t.p["coal_a"] + network.generators_t.p["coal_b"]
+        assert produced.tolist() == pytest.approx([expected] * len(HOURS))
+    # Cheap coal runs above the minimum, up to the load.
+    network, _ = solve(30.0, 1_000.0)
+    assert (network.generators_t.p["coal_a"] + network.generators_t.p["coal_b"]).tolist() == pytest.approx(
+        [150.0] * len(HOURS)
+    )
+    run = {**settings, "on_bar": ["Plant A"], "on_bar_other_states": str(tmp_path / "others.csv")}
+    with pytest.raises(OutageError, match="on_bar and outages.must_run"):
+        apply_outages(_network(), {**run, "must_run": ["Plant A"]})
+    with pytest.raises(OutageError, match="on_bar: plants not in"):
+        apply_outages(_network(), {**run, "on_bar": ["Plant X"]})
+    with pytest.raises(OutageError, match="on_bar_min_load"):
+        apply_outages(_network(), {**run, "on_bar_min_load": 1.5})
+
+
 def test_must_run_share_scales_the_must_run_output(tmp_path):
     network = _network()
     network.generators.at["coal_a", "marginal_cost"] = 20_000.0

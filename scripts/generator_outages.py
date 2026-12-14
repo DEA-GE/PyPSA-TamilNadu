@@ -104,6 +104,16 @@ output is the availability times the share of the snapshot's month and hour
 hour can use more than Tamil Nadu scheduled on average. Units map to stations
 through ``declared_units``; ``must_run_share`` is ignored for them.
 
+**Kept on bar** (``on_bar``): central stations whose units never stop while
+available but follow cost above the station's technical minimum, as SRPC's
+schedules show for Vallur and NTPL in FY2025-26. The station as a whole
+(Tamil Nadu's units plus the other beneficiaries' observed schedule,
+``on_bar_other_states``, from the SRPC Regional Energy Accounts) runs at least
+``on_bar_min_load`` (0.55, the grid code's technical minimum) of its declared
+capacity in every hour; Tamil Nadu's units cover what the other states leave
+of that, at most their availability. The units are not committable and have
+no ramp limits; a plant cannot be both ``must_run`` and ``on_bar``.
+
 **Weekly energy floor** (``energy_floor``): the listed plants must produce at
 least their observed energy in each period: each Monday-to-Sunday week in
 annual and selected-week solves, each window's committed days in rolling runs
@@ -147,6 +157,10 @@ DEFAULT_CAPABILITY = "data/model_inputs/coal_unit_capability_FY2025_26.csv"
 DEFAULT_DECLARED = "data/model_inputs/central_station_declared_capacity_FY2025_26.csv"
 DEFAULT_DECLARED_UNITS = "data/model_inputs/central_station_units.csv"
 DEFAULT_STATION_GENERATION = "data/model_inputs/tn_coal_station_daily_generation_FY2025_26.csv"
+# The other beneficiaries' hourly schedule from each central station (SRPC REA).
+DEFAULT_OTHER_STATES = "data/model_inputs/central_station_other_states_schedule_FY2025_26.csv"
+# Technical minimum of central stations, share of the declared capacity (grid code).
+ON_BAR_MIN_LOAD = 0.55
 ENERGY_FLOOR_META = "coal_energy_floor"
 OUTPUT_CAP_META = "coal_output_cap"
 # The floor is at most this share of the plant's available energy in the
@@ -170,7 +184,7 @@ FORCED_CHOICES = ("none", "actual", "sampled")
 SECTION_KEYS = {
     "enabled", "base_availability", "partial_derating", "central_availability", "resolution",
     "planned", "forced", "seed", "record", "auxiliary", "capability", "declared_capacity",
-    "declared_units", "maintenance_schedule", "must_run", "must_run_share", "must_run_profile", "energy_floor", "output_cap", "station_generation", *NUCLEAR_DEFAULTS, *GRID_DEFAULTS, *HYDRO_DEFAULTS,
+    "declared_units", "maintenance_schedule", "must_run", "must_run_share", "must_run_profile", "on_bar", "on_bar_min_load", "on_bar_other_states", "energy_floor", "output_cap", "station_generation", *NUCLEAR_DEFAULTS, *GRID_DEFAULTS, *HYDRO_DEFAULTS,
 }
 ALWAYS_IMPOSED = ("commissioning", "commercial")
 KINDS = ("planned", "forced", "commercial", "commissioning", "reserve_shutdown")
@@ -249,6 +263,18 @@ def validate_section(section: Mapping[str, Any]) -> dict[str, Any]:
     if profile is not None and (not isinstance(profile, str) or not profile.strip()):
         raise OutageError("outages.must_run_profile must name a CSV file (station, month, hour, share) or be null")
     settings["must_run_profile"] = profile.strip() if profile else None
+    on_bar = settings.get("on_bar") or []
+    if not isinstance(on_bar, (list, tuple)) or not all(isinstance(name, str) for name in on_bar):
+        raise OutageError("outages.on_bar must be a list of plant names (plant_name in outages.auxiliary)")
+    settings["on_bar"] = list(on_bar)
+    if both := sorted(set(settings["on_bar"]) & set(settings["must_run"])):
+        raise OutageError(f"outages.on_bar and outages.must_run both list {both}")
+    min_load = settings.get("on_bar_min_load")
+    min_load = ON_BAR_MIN_LOAD if min_load is None else min_load
+    if isinstance(min_load, bool) or not isinstance(min_load, (int, float)) or not 0.0 < min_load <= 1.0:
+        raise OutageError("outages.on_bar_min_load must be a share of the declared capacity in (0, 1]")
+    settings["on_bar_min_load"] = float(min_load)
+    settings["on_bar_other_states"] = str(settings.get("on_bar_other_states") or DEFAULT_OTHER_STATES)
     energy_floor = settings.get("energy_floor") or []
     if not isinstance(energy_floor, (list, tuple)) or not all(isinstance(name, str) for name in energy_floor):
         raise OutageError("outages.energy_floor must be a list of plant names (plant_name in outages.auxiliary)")
@@ -427,6 +453,57 @@ def read_declared(
     if (declared < 0).any().any():
         raise OutageError(f"{path}: negative declared capacity")
     return declared, units
+
+
+def on_bar_minimum(
+    network: pypsa.Network,
+    plants: list[str],
+    units: pd.Index,
+    availability: pd.DataFrame,
+    settings: Mapping[str, Any],
+) -> tuple[pd.DataFrame, dict[str, float]]:
+    """Hourly minimum (per unit of p_nom) of central-station units kept on bar.
+
+    The station as a whole (Tamil Nadu's units plus the other beneficiaries'
+    observed schedule, ``on_bar_other_states``) runs at least
+    ``on_bar_min_load`` of its declared capacity. Tamil Nadu's units cover
+    what the other states' schedule leaves of that minimum, at most their
+    availability, spread in proportion to each unit's availability. Returns
+    the minimum and, per plant, its mean share of the availability.
+    """
+    names = pd.read_csv(_resolve(settings["auxiliary"])).set_index("component").plant_name
+    unknown = sorted(set(plants) - set(names))
+    if unknown:
+        raise OutageError(f"outages.on_bar: plants not in {settings['auxiliary']}: {unknown}")
+    declared, station_units = read_declared(settings["declared_capacity"], settings["declared_units"])
+    station_of = station_units.set_index("component").station
+    other_states = pd.read_csv(_resolve(settings["on_bar_other_states"]), index_col=0, parse_dates=True)
+    snapshots = availability.index
+    minimum, shares = {}, {}
+    for plant in plants:
+        members = units[names.reindex(units).eq(plant).to_numpy()]
+        stations = station_of.reindex(members)
+        if members.empty or stations.isna().any() or stations.nunique() != 1:
+            raise OutageError(
+                f"outages.on_bar: {plant} is not one central station in {settings['declared_units']}"
+            )
+        station = str(stations.iloc[0])
+        mw = availability[members].mul(network.generators.loc[members, "p_nom"].astype(float), axis=1)
+        if station not in other_states:
+            raise OutageError(f"{settings['on_bar_other_states']}: no schedule for station {station}")
+        others = other_states[station].reindex(snapshots)
+        if others.isna().any():
+            raise OutageError(f"{settings['on_bar_other_states']}: {station} misses {int(others.isna().sum())} hours")
+        station_mw = declared[station].reindex(snapshots)
+        if station_mw.isna().any():
+            raise OutageError(f"Declared capacity of {station} misses {int(station_mw.isna().sum())} hours")
+        need = (settings["on_bar_min_load"] * station_mw - others).clip(lower=0.0)
+        total = mw.sum(axis=1)
+        fraction = (need / total.where(total > 0)).clip(upper=1.0).fillna(0.0)
+        for unit in members:
+            minimum[unit] = availability[unit] * fraction
+        shares[plant] = float((fraction * total).sum() / total.sum()) if total.sum() > 0 else 0.0
+    return pd.DataFrame(minimum, index=snapshots), shares
 
 
 def must_run_curve(
@@ -961,6 +1038,24 @@ def apply_outages(
                 + ", ".join(f"{plant} {value:.3f} of availability on average" for plant, value in mean.items())
                 + "; up to the full availability."
             )
+    if settings["on_bar"]:
+        minimum, shares = on_bar_minimum(network, settings["on_bar"], units, availability, settings)
+        kept = minimum.columns
+        # Kept on bar: always committed while available, at least the station's
+        # technical minimum, the rest on cost up to the availability; no ramp
+        # limits (an outage would otherwise need a faster ramp than allowed).
+        network.generators.loc[kept, "committable"] = False
+        for attribute in ("ramp_limit_up", "ramp_limit_down"):
+            if attribute in network.generators:
+                network.generators.loc[kept, attribute] = np.nan
+        network.generators.loc[kept, "p_min_pu"] = 0.0
+        _set_series(network, "p_min_pu", minimum.reindex(index=network.snapshots, fill_value=0.0))
+        notes.append(
+            f"Kept on bar at {settings['on_bar_min_load']:.0%} of the station's declared capacity "
+            "(less the other states' schedule): "
+            + ", ".join(f"{plant} {value:.3f} of availability on average" for plant, value in shares.items())
+            + "; above that on cost."
+        )
     if settings["energy_floor"]:
         floor = energy_floor_spec(
             settings["energy_floor"], units, settings["auxiliary"], settings["station_generation"],

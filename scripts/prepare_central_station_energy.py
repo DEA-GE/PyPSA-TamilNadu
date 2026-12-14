@@ -40,6 +40,12 @@ printed by this script).
     that hour. Above 1 where Tamil Nadu took more than its entitlement (other
     states' surrendered shares of the NLC stations).
 
+``data/model_inputs/central_station_other_states_schedule_FY2025_26.csv``
+    The other beneficiaries' hourly schedule from each station, for
+    ``outages.on_bar``: the station's total schedule (``<code>_sch``) less
+    Tamil Nadu's (``commercial_sch_tamilnadu.csv``), MW averaged over the four
+    blocks of each hour (never below zero), one column per station.
+
     python scripts/prepare_central_station_energy.py [--source-dir "data/source/REA data"] [--inventory <source_inventory.csv>]
 """
 
@@ -58,6 +64,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "data" / "model_inputs" / "central_station_rea_energy_FY2025_26.csv"
 ENTITLEMENT = ROOT / "data" / "model_inputs" / "central_station_tn_entitlement_FY2025_26.csv"
 SHAPE_OUTPUT = ROOT / "data" / "model_inputs" / "central_station_tn_schedule_shape_FY2025_26.csv"
+OTHERS_OUTPUT = ROOT / "data" / "model_inputs" / "central_station_other_states_schedule_FY2025_26.csv"
 BENEFICIARIES = (
     "andhrapradesh", "bihar", "goa", "hvdc", "jk", "karnataka", "kerala", "ndmc", "orrissa", "pondichery",
     "pughvdc", "punjab", "rajasthan", "tamilnadu", "telangana", "trshvdc", "uttarakhand", "uttarpradesh",
@@ -126,6 +133,36 @@ def _final_members(listing: pd.DataFrame, filename: str) -> pd.DataFrame:
     return members
 
 
+def _station_blocks(source_dir: Path, listing: pd.DataFrame, filename: str, column: str, cache: dict) -> pd.DataFrame:
+    """MW per 15-minute block (index: block start) and station from the year's final members of one REA table."""
+    frames = []
+    for member in _final_members(listing, filename).itertuples():
+        frame = pd.read_csv(io.BytesIO(read_archive_member(source_dir, member.virtual_path, cache)), low_memory=False)
+        frame.columns = [str(name).strip() for name in frame.columns]
+        frames.append(frame)
+    frame = pd.concat(frames).drop_duplicates(["date", "time"])
+    return pd.DataFrame(
+        {code: pd.to_numeric(frame[column.format(code=code)], errors="raise").to_numpy() for code in STATIONS},
+        index=pd.DatetimeIndex(_blocks(frame)),
+    )
+
+
+def read_other_states_schedule(source_dir: Path = SOURCE_DIR, inventory: Path = INVENTORY) -> pd.DataFrame:
+    """The other beneficiaries' schedule from each station, MW per hour (station total less Tamil Nadu's)."""
+    listing = pd.read_csv(inventory)
+    cache: dict = {}
+    station = _station_blocks(source_dir, listing, "commercial_sch_isgs.csv", "{code}_sch", cache)
+    tamil_nadu = _station_blocks(source_dir, listing, "commercial_sch_tamilnadu.csv", "{code}", cache)
+    if not station.index.equals(tamil_nadu.index):
+        raise ValueError("The station and Tamil Nadu schedules cover different blocks")
+    others = (station - tamil_nadu).clip(lower=0.0)
+    hourly = others.groupby(others.index.floor("h")).mean()
+    hourly.index.name = "snapshot"
+    if len(hourly) != 8760 or hourly.isna().any().any():
+        raise ValueError(f"The other states' schedule covers {len(hourly)} hours, not 8760")
+    return hourly
+
+
 def read_schedule_shape(
     source_dir: Path = SOURCE_DIR, inventory: Path = INVENTORY, entitlement: Path = ENTITLEMENT
 ) -> pd.DataFrame:
@@ -138,17 +175,7 @@ def read_schedule_shape(
         ("commercial_sch_isgs.csv", "{code}_dc", "declared"),
         ("commercial_sch_tamilnadu.csv", "{code}", "tn_schedule"),
     ):
-        frames = []
-        for member in _final_members(listing, filename).itertuples():
-            frame = pd.read_csv(io.BytesIO(read_archive_member(source_dir, member.virtual_path, cache)), low_memory=False)
-            frame.columns = [str(name).strip() for name in frame.columns]
-            frames.append(frame)
-        frame = pd.concat(frames).drop_duplicates(["date", "time"])
-        stamps = pd.DatetimeIndex(_blocks(frame))
-        values = pd.DataFrame(
-            {code: pd.to_numeric(frame[column.format(code=code)], errors="raise").to_numpy() for code in STATIONS},
-            index=stamps,
-        ) * BLOCK_HOURS
+        values = _station_blocks(source_dir, listing, filename, column, cache) * BLOCK_HOURS
         sums[measure] = values.groupby([values.index.month, values.index.hour]).sum()
     entitled = sums["declared"] * tn_share.reindex(list(STATIONS)).to_numpy()
     shape = pd.concat(
@@ -184,6 +211,10 @@ def main(argv: list[str] | None = None) -> None:
     curve = (by_hour.tn_schedule_mwh / by_hour.tn_entitled_mwh).unstack("hour")
     print(f"Wrote {SHAPE_OUTPUT.relative_to(ROOT)} ({len(shape)} rows). Tamil Nadu's schedule over its entitlement by hour:")
     print(curve.iloc[:, ::2].round(2).to_string())
+    others = read_other_states_schedule(args.source_dir, args.inventory)
+    others.to_csv(OTHERS_OUTPUT, float_format="%.2f")
+    print(f"Wrote {OTHERS_OUTPUT.relative_to(ROOT)} ({len(others)} hours). Other states' schedule, mean MW:")
+    print(others.mean().round(0).to_string())
 
 
 if __name__ == "__main__":

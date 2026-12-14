@@ -15,7 +15,7 @@ OPERATIONS = ["cost_optimal", "tn_practice"]
 # The settings in which the operation scenarios differ; everything else they
 # set is the model characteristics, shared by both.
 OPERATION_KEYS = {
-    ("outages", "must_run"), ("outages", "energy_floor"), ("outages", "output_cap"),
+    ("outages", "must_run"), ("outages", "on_bar"), ("outages", "energy_floor"), ("outages", "output_cap"),
     ("energy_targets", "hydro"), ("energy_targets", "oil_gas"), ("energy_targets", "bio_power"),
     ("exchange_trading", "limit"), ("exchange_trading", "volume_cap"), ("exchange_trading", "bilateral"),
 }
@@ -38,7 +38,7 @@ def test_operation_scenarios_share_the_model_characteristics():
 def test_cost_optimal_holds_no_plant_to_observed_operation():
     config = load_run_config(ROOT / "config" / "runs" / "rolling_full_uc.yaml", ["run.operation=cost_optimal"])
     outages = config["outages"]
-    assert outages["must_run"] == outages["energy_floor"] == outages["output_cap"] == []
+    assert outages["must_run"] == outages["on_bar"] == outages["energy_floor"] == outages["output_cap"] == []
     assert config["energy_targets"]["hydro"] == "water_value"
     assert config["energy_targets"]["oil_gas"] == config["energy_targets"]["bio_power"] == "energy_cap"
     trading = config["exchange_trading"]
@@ -49,6 +49,8 @@ def test_tn_practice_sets_the_coal_practice_of_the_december_tests():
     config = load_run_config(ROOT / "config" / "runs" / "rolling_full_uc.yaml", ["run.operation=tn_practice"])
     outages = config["outages"]
     assert len(outages["must_run"]) == 4 and all("Neyveli" in name for name in outages["must_run"])
+    assert outages["on_bar"] == ["Vallur TPP", "Tuticorin Joint Venture"]
+    assert outages["on_bar_min_load"] == 0.55
     assert outages["energy_floor"] == outages["output_cap"]
     assert {"Mettur TPS", "North Chennai TPS", "ITPCL or Cuddalore TPP"} <= set(outages["energy_floor"])
     assert config["energy_targets"]["hydro"] == "weekly"

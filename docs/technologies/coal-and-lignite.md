@@ -581,11 +581,50 @@ evening hour (up to the observed volume, the model's exchange limit) at about
 1.7–1.9 GW of Tamil Nadu coal unused in the evening and bought only about 40%
 of the observed evening volume.
 
-The operation scenario `tn_practice` sets these three together: the NLC
-lignite stations must-run at Tamil Nadu's share, and the weekly floor and the
-output cap on the eight state and private plants (Mettur, Coastal Energen
-(Muthiara), North Chennai, Tuticorin TPS, ITPCL, OPG, Tuticorin Thermal and
-Neyveli TPS Zero). `cost_optimal` uses none of them. See
+**Kept on bar at the technical minimum (optional).** `outages.on_bar` lists
+central stations whose units never stop while available. In every hour the
+station as a whole, Tamil Nadu's units plus the other beneficiaries'
+observed schedule, runs at least `on_bar_min_load` (0.55) of its declared
+capacity; Tamil Nadu's units cover what the other states leave of that, at
+most their availability, and cost decides the rest. The units are not
+committable and have no ramp limits. The other states' schedule is the
+station's total schedule less Tamil Nadu's in the SRPC Regional Energy
+Accounts, hourly
+(`data/model_inputs/central_station_other_states_schedule_FY2025_26.csv`,
+`scripts/prepare_central_station_energy.py`).
+
+This is how the accounts show Vallur and NTPL running in FY2025-26 (station
+schedule over declared capacity, all beneficiaries):
+
+| Station | 0–6 h | 10–15 h | 18–24 h | Year | Hours at or below 0.57 |
+|---|---|---|---|---|---|
+| Vallur | 0.66 | 0.54 | 0.80 | 0.68 | 44% |
+| NTPL | 0.64 | 0.54 | 0.77 | 0.65 | 51% |
+| NNTPS | 0.92 | 0.69 | 0.98 | 0.87 | 4% |
+
+Vallur and NTPL came down to about 0.55 of their declared capacity at
+midday on 96–97% of days and rose above 0.9 later on 86–87% of days; they
+were never scheduled to zero while capacity was declared, and below 0.45 in
+3–6% of hours. 0.55 is the grid code's technical minimum of central
+stations; CERC's order 2/SM/2025 notes that plants scheduled at their
+minimum in the solar hours "are required to be On-bar to meet the evening
+peak", and CEA's wear-and-tear report (August 2026) that central stations
+back down to about 55% of declared capacity in the solar hours. With the
+other states' observed schedule, the rule gives Tamil Nadu's units a
+minimum of 562 MW at Vallur and 128 MW at NTPL at 10–15 h, against 560 and
+116 MW scheduled; at night and in the evening the minimum (Vallur 530 and
+451 MW, NTPL 222 and 136 MW) lies below Tamil Nadu's schedule (738 and
+797 MW, 280 and 303 MW), and cost decides. Tamil Nadu's schedule fell below
+the minimum in 9–10% of hours. At Vallur, Tamil Nadu's schedule exceeds the
+station's in 29% of hours (most in October–November, when Tamil Nadu's
+energy is 1.02 of the station's); the other states' schedule is then zero.
+
+The operation scenario `tn_practice` sets these together: the NLC lignite
+stations must-run at Tamil Nadu's share, Vallur and NTPL on bar, and the
+weekly floor and the output cap on the eight state and private plants
+(Mettur, Coastal Energen (Muthiara), North Chennai, Tuticorin TPS, ITPCL,
+OPG, Tuticorin Thermal and Neyveli TPS Zero). `cost_optimal` uses none of
+them. See
 [Operation scenarios](../09-scenarios.md#operation-scenarios).
 
 Each run with outages writes `coal_unit_availability.csv` (per unit:

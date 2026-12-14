@@ -24,6 +24,7 @@ python scripts/run_model.py config/runs/rolling_full_uc.yaml --set run.operation
 | Setting | `cost_optimal` | `tn_practice` |
 | --- | --- | --- |
 | NLC lignite stations | Unit commitment on cost | Must-run at Tamil Nadu's scheduled share of their availability (90–96%) |
+| Central coal stations (Vallur, NTPL) | Unit commitment on cost | Never stop while available: at least the station's technical minimum (55% of declared capacity, less the other states' observed schedule), cost decides the rest (`outages.on_bar`) |
 | State and private coal plants (8) | Unit commitment on cost | At least their observed energy each week, at most their best observed day of the month in every hour |
 | Gas and biomass | On cost, within their observed monthly fuel (`energy_targets: energy_cap`, as in CEA's planning studies) | Observed energy: gas every day, biomass every month (`target`) |
 | Large hydro | Weekly water values of the reference annual LP (`energy_targets.hydro: water_value`) | Each station's observed CEA energy every week (`weekly`) |

@@ -3,7 +3,9 @@
 #
 # Coal follows the December 2026 tests (docs/technologies/coal-and-lignite.md):
 # the NLC lignite stations run at Tamil Nadu's scheduled share of their
-# availability; the state and private coal plants produce at least their
+# availability; Vallur and NTPL never stop and run at least at the station's
+# technical minimum (55% of its declared capacity, less the other states'
+# schedule), cost deciding the rest; the state and private coal plants produce at least their
 # observed weekly energy and at most, in every hour, their best observed day
 # of the month. Of the variants tested over 12 weeks, this one came closest to
 # the observed exchange flows (mean hourly error 599 MW, against 651 MW with
@@ -43,6 +45,11 @@ outages:
     - Neyveli (EXT) TPS I
     - Neyveli (EXT) TPS II
     - Neyveli TPS II
+  # operation: central coal stations kept on bar at the technical minimum, as
+  # SRPC's schedules show (midday about 0.55 of declared capacity, never zero)
+  on_bar:
+    - Vallur TPP
+    - Tuticorin Joint Venture
   # operation: state and private coal plants at least at their observed weekly energy
   energy_floor: &state_and_private_coal
     - Mettur TPS
