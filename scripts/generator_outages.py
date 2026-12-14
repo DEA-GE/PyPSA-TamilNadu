@@ -96,6 +96,13 @@ limits). ``must_run_share`` scales that availability per plant (0..1), for
 example to the share of its entitlement Tamil Nadu actually scheduled from a
 central station; listed plants without a share run at their full
 availability, and shares of plants that are not must-run are ignored.
+``must_run_profile`` (a CSV of ``station, month, hour, share``, written by
+``scripts/prepare_central_station_energy.py``) replaces the flat share of the
+central stations it covers by Tamil Nadu's observed daily curve: their minimum
+output is the availability times the share of the snapshot's month and hour
+(at most the availability), their maximum the full availability, so a tight
+hour can use more than Tamil Nadu scheduled on average. Units map to stations
+through ``declared_units``; ``must_run_share`` is ignored for them.
 
 **Weekly energy floor** (``energy_floor``): the listed plants must produce at
 least their observed energy in each period: each Monday-to-Sunday week in
@@ -163,7 +170,7 @@ FORCED_CHOICES = ("none", "actual", "sampled")
 SECTION_KEYS = {
     "enabled", "base_availability", "partial_derating", "central_availability", "resolution",
     "planned", "forced", "seed", "record", "auxiliary", "capability", "declared_capacity",
-    "declared_units", "maintenance_schedule", "must_run", "must_run_share", "energy_floor", "output_cap", "station_generation", *NUCLEAR_DEFAULTS, *GRID_DEFAULTS, *HYDRO_DEFAULTS,
+    "declared_units", "maintenance_schedule", "must_run", "must_run_share", "must_run_profile", "energy_floor", "output_cap", "station_generation", *NUCLEAR_DEFAULTS, *GRID_DEFAULTS, *HYDRO_DEFAULTS,
 }
 ALWAYS_IMPOSED = ("commissioning", "commercial")
 KINDS = ("planned", "forced", "commercial", "commissioning", "reserve_shutdown")
@@ -238,6 +245,10 @@ def validate_section(section: Mapping[str, Any]) -> dict[str, Any]:
     ):
         raise OutageError("outages.must_run_share must map plant names to shares in (0, 1]")
     settings["must_run_share"] = {name: float(value) for name, value in shares.items()}
+    profile = settings.get("must_run_profile")
+    if profile is not None and (not isinstance(profile, str) or not profile.strip()):
+        raise OutageError("outages.must_run_profile must name a CSV file (station, month, hour, share) or be null")
+    settings["must_run_profile"] = profile.strip() if profile else None
     energy_floor = settings.get("energy_floor") or []
     if not isinstance(energy_floor, (list, tuple)) or not all(isinstance(name, str) for name in energy_floor):
         raise OutageError("outages.energy_floor must be a list of plant names (plant_name in outages.auxiliary)")
@@ -416,6 +427,33 @@ def read_declared(
     if (declared < 0).any().any():
         raise OutageError(f"{path}: negative declared capacity")
     return declared, units
+
+
+def must_run_curve(
+    path: str | Path, units_path: str | Path, units: list[str], snapshots: pd.DatetimeIndex
+) -> pd.DataFrame:
+    """Share of availability (snapshots x units) on Tamil Nadu's daily curve, for the units it covers."""
+    curve = pd.read_csv(_resolve(path))
+    missing = {"station", "month", "hour", "share"} - set(curve.columns)
+    if missing:
+        raise OutageError(f"{path}: missing columns {sorted(missing)}")
+    if curve.duplicated(["station", "month", "hour"]).any():
+        raise OutageError(f"{path}: more than one share for a station, month and hour")
+    if (curve.share < 0).any():
+        raise OutageError(f"{path}: negative share")
+    stations = pd.read_csv(_resolve(units_path)).set_index("component").station
+    table = curve.set_index(["month", "hour", "station"]).share.unstack("station")
+    key = pd.MultiIndex.from_arrays([snapshots.month, snapshots.hour])
+    columns = {}
+    for unit in units:
+        station = stations.get(unit)
+        if station is None or station not in table:
+            continue
+        values = table[station].reindex(key)
+        if values.isna().any():
+            raise OutageError(f"{path}: no share for {station} in some months and hours of the run")
+        columns[unit] = values.to_numpy()
+    return pd.DataFrame(columns, index=snapshots)
 
 
 def allocate_declared(
@@ -877,12 +915,24 @@ def apply_outages(
         if unknown:
             raise OutageError(f"outages.must_run: plants not in {settings['auxiliary']}: {unknown}")
         flat = units[plants.reindex(units).isin(settings["must_run"]).to_numpy()]
-        share = plants.reindex(flat).map(settings["must_run_share"]).fillna(1.0)
+        # Units on Tamil Nadu's observed daily curve (must_run_profile) keep
+        # their full availability as the maximum; the curve sets the minimum.
+        curve = pd.DataFrame(index=availability.index)
+        if settings["must_run_profile"]:
+            curve = must_run_curve(
+                settings["must_run_profile"], settings["declared_units"], list(flat), availability.index
+            )
+        shaped = flat[flat.isin(curve.columns)]
+        scaled_units = flat[~flat.isin(curve.columns)]
+        share = plants.reindex(scaled_units).map(settings["must_run_share"]).fillna(1.0)
         if (share < 1.0).any():
             # Only this share of the availability is Tamil Nadu's to run; the
             # rest is neither dispatched nor available.
-            availability[flat] = availability[flat].mul(share, axis=1)
-            _set_series(network, "p_max_pu", availability.reindex(index=network.snapshots, columns=flat, fill_value=0.0))
+            availability[scaled_units] = availability[scaled_units].mul(share, axis=1)
+            _set_series(
+                network, "p_max_pu",
+                availability.reindex(index=network.snapshots, columns=scaled_units, fill_value=0.0),
+            )
         # Must-run units produce their available output in every hour: no
         # commitment decision, minimum output equal to the availability, and
         # no ramp limits (an outage would otherwise need a faster ramp than
@@ -892,11 +942,25 @@ def apply_outages(
             if attribute in network.generators:
                 network.generators.loc[flat, attribute] = np.nan
         network.generators.loc[flat, "p_min_pu"] = network.generators.loc[flat, "p_max_pu"]
-        _set_series(network, "p_min_pu", availability.reindex(index=network.snapshots, columns=flat, fill_value=0.0))
-        scaled = {plant: value for plant, value in settings["must_run_share"].items() if plant in settings["must_run"]}
+        minimum = availability[flat].copy()
+        minimum[shaped] = (availability[shaped] * curve[shaped]).clip(upper=availability[shaped])
+        _set_series(network, "p_min_pu", minimum.reindex(index=network.snapshots, columns=flat, fill_value=0.0))
+        scaled = {
+            plant: value for plant, value in settings["must_run_share"].items()
+            if plant in set(plants.reindex(scaled_units))
+        }
         notes.append(f"Must-run at availability: {len(flat)} units of {', '.join(settings['must_run'])} "
                      f"({network.generators.loc[flat, 'p_nom'].sum():,.0f} MW)"
                      + (f"; share of availability: {', '.join(f'{k} {v:.3f}' for k, v in scaled.items())}." if scaled else "."))
+        if len(shaped):
+            mean = (minimum[shaped].sum() / availability[shaped].sum().where(lambda x: x > 0)).groupby(
+                plants.reindex(shaped).to_numpy()
+            ).mean()
+            notes.append(
+                f"Must-run on Tamil Nadu's observed daily curve ({settings['must_run_profile']}): "
+                + ", ".join(f"{plant} {value:.3f} of availability on average" for plant, value in mean.items())
+                + "; up to the full availability."
+            )
     if settings["energy_floor"]:
         floor = energy_floor_spec(
             settings["energy_floor"], units, settings["auxiliary"], settings["station_generation"],

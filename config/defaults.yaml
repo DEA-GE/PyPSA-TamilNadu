@@ -359,6 +359,15 @@ outages:
     Neyveli (EXT) TPS I: 0.924
     Neyveli (EXT) TPS II: 0.922
     Neyveli (New) TPP /Neyveli Extension: 0.905
+  # Tamil Nadu's observed daily curve for must-run central stations, instead of
+  # the flat share: CSV of station, month, hour and share (its schedule over its
+  # entitled declared capacity, SRPC REA FY2025-26), e.g.
+  # data/model_inputs/central_station_tn_schedule_shape_FY2025_26.csv from
+  # scripts/prepare_central_station_energy.py. Minimum output = availability x
+  # share of the hour's month and hour; maximum = the full availability. Units
+  # map to stations through declared_units; must_run_share is ignored for them.
+  # null: flat must-run.
+  must_run_profile: null
   # Coal plants (plant_name in the auxiliary table) that must produce at least
   # their observed energy (station_generation, net of auxiliary use, at most
   # 95% of their available energy) in each Monday-to-Sunday week, or each

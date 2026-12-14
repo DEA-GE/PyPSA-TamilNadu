@@ -417,6 +417,44 @@ def test_must_run_plants_produce_their_availability_every_hour(tmp_path):
         apply_outages(_network(), {**settings, "must_run": ["Plant X"]})
 
 
+def test_must_run_profile_follows_the_daily_curve(tmp_path):
+    settings = _files(tmp_path, [_row("coal_a", DAYS[1], "planned")])
+    aux = pd.read_csv(settings["auxiliary"]).assign(plant_name=["Plant A", "Plant B"])
+    aux.to_csv(settings["auxiliary"], index=False)
+    # Station "st" (coal_a and coal_b): half its availability before noon, 90% after.
+    profile = pd.DataFrame(
+        [{"station": "st", "month": month, "hour": hour, "share": 0.5 if hour < 12 else 0.9}
+         for month in range(1, 13) for hour in range(24)]
+    )
+    profile_path = tmp_path / "profile.csv"
+    profile.to_csv(profile_path, index=False)
+    run = {**settings, "must_run": ["Plant A"], "must_run_share": {"Plant A": 0.3},
+           "must_run_profile": str(profile_path)}
+
+    network = _network()
+    network.generators.at["coal_a", "marginal_cost"] = 20_000.0  # dearer than gas: at its minimum
+    result = apply_outages(network, run)
+    network.optimize(solver_name="highs")
+    p = network.generators_t.p
+    # The curve x availability (0.92 x 100 MW) is the minimum; the share 0.3 is ignored.
+    assert p["coal_a"]["2025-04-01"].tolist() == pytest.approx([46.0] * 12 + [82.8] * 12)
+    assert p["coal_a"]["2025-04-02"].abs().max() < 1e-6
+    assert network.generators_t.p_max_pu["coal_a"]["2025-04-01"].tolist() == pytest.approx([0.92] * 24)
+    assert any("observed daily curve" in note and "Plant A 0.700" in note for note in result.notes)
+
+    network = _network()
+    network.generators.at["coal_a", "marginal_cost"] = 1_000.0  # cheapest: up to the full availability
+    apply_outages(network, run)
+    network.optimize(solver_name="highs")
+    assert network.generators_t.p["coal_a"]["2025-04-01"].tolist() == pytest.approx([92.0] * 24)
+
+    profile[profile.month != 4].to_csv(profile_path, index=False)
+    with pytest.raises(OutageError, match="no share for st"):
+        apply_outages(_network(), run)
+    with pytest.raises(OutageError, match="must_run_profile"):
+        apply_outages(_network(), {**run, "must_run_profile": 3})
+
+
 def test_must_run_share_scales_the_must_run_output(tmp_path):
     network = _network()
     network.generators.at["coal_a", "marginal_cost"] = 20_000.0

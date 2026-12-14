@@ -490,6 +490,35 @@ sale rose from about 360 to 530 MW (observed about 1,850), and the mean
 error of the free interstate flow fell from 710 to 676 MW. The extra lignite
 displaces other coal rather than raising exports.
 
+**Observed daily curve (optional).** A flat share misses how Tamil Nadu
+ran the central stations through the day: it cut them at midday and took
+them back for the evening. `outages.must_run_profile` names a table of
+Tamil Nadu's schedule over its entitled share of the declared capacity by
+station, month and hour of day
+(`data/model_inputs/central_station_tn_schedule_shape_FY2025_26.csv`,
+written by `scripts/prepare_central_station_energy.py` from the SRPC
+Regional Energy Accounts). For the must-run stations it covers, the minimum
+output in each hour is the availability times the share of that month and
+hour, and the maximum is the full availability, so a tight hour can take
+more than Tamil Nadu scheduled on average; `must_run_share` no longer
+applies to them. Over FY2025-26 the curve is:
+
+| Station | 00 h | 06 h | 12 h | 18 h | 22 h | Year |
+|---|---|---|---|---|---|---|
+| Vallur | 0.89 | 0.92 | 0.63 | 0.94 | 0.90 | 0.83 |
+| NTPL | 0.85 | 0.87 | 0.31 | 0.89 | 0.85 | 0.69 |
+| NNTPS | 0.98 | 0.97 | 0.67 | 0.99 | 0.98 | 0.90 |
+| Neyveli TPS II Stage II | 0.99 | 1.00 | 0.84 | 0.99 | 0.98 | 0.95 |
+
+NTPL's share at 10–14 h is 0.00–0.17 from April to September and 0.45–0.81
+from October to March. Each day's energy spread on its month's curve
+matches the hourly schedule better than spread flat: the mean hourly error
+falls from 0.14 to 0.09 of the availability at Vallur, 0.25 to 0.14 at NTPL
+and 0.10 to 0.07 at NNTPS. Where Tamil Nadu took more than its entitlement
+(Neyveli TPS II, April to September) the minimum is capped at the
+availability, so the curve gives Neyveli TPS II 0.92 of its availability
+against the flat 0.96.
+
 **Comparing the central stations with observed output.** The model's
 units at the central stations are Tamil Nadu's share only; the REA export
 reservations carry the schedules to Andhra Pradesh, Bihar, Karnataka, Kerala
