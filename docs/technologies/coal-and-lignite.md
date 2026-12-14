@@ -525,7 +525,7 @@ Tamil Nadu's schedule in every block of the day: Vallur 563 MW at 10–15 h
 and 830 MW at 18–24 h against 583 and 828 scheduled, NTPL 117 and 304
 against 130 and 293. A flat share gives about 720 and 236 MW at all hours.
 The system as a whole moves the other way: the extra night and evening coal
-makes Tamil Nadu sell at night (−44 to −223 MW, against +214 to +408 MW
+makes Tamil Nadu sell at night (−44 to −182 MW at 0–6 h, against +214 to +408 MW
 bought) and buy about 500 MW less than observed in the evening. Against the
 flat share the mean flow error rises from 566 to 605 MW and the price falls
 further below IEX (mean 1,827 against 2,251 INR/MWh; IEX 3,957). With the
