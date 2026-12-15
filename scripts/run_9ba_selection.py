@@ -66,6 +66,7 @@ from hydro_water_values import (
     hydro_mode,
     monthly_targets as hydro_monthly_targets,
 )
+from demand_adjustment import apply_demand_adjustment
 from rooftop_solar import apply_rooftop_solar
 from exchange_trading import add_exchange_volume_caps, apply_exchange_trading
 from generator_outages import (
@@ -1572,6 +1573,7 @@ def run_selection(
     rooftop_solar: Mapping[str, Any] | None = None,
     outages: Mapping[str, Any] | None = None,
     exchange_trading: Mapping[str, Any] | None = None,
+    demand: Mapping[str, Any] | None = None,
 ) -> dict:
     """Run the 9-BA unit-commitment model for the selected horizon.
 
@@ -1653,6 +1655,7 @@ def _run_selection(
     rooftop_solar: Mapping[str, Any] | None = None,
     outages: Mapping[str, Any] | None = None,
     exchange_trading: Mapping[str, Any] | None = None,
+    demand: Mapping[str, Any] | None = None,
 ) -> dict:
     """Implementation of :func:`run_selection`; profiling is handled there.
 
@@ -1737,6 +1740,13 @@ def _run_selection(
         f"{int(base_network.generators.committable.sum())} committable, "
         f"{len(base_network.links)} links, {len(base_network.stores)} stores)."
     )
+    with profiler.phase("apply_demand_adjustment"):
+        scaled_months = apply_demand_adjustment(base_network, demand)
+    for month, row in scaled_months.iterrows():
+        report(
+            f"Demand of {month} scaled from {row.built_gwh:,.0f} to {row.target_gwh:,.0f} GWh "
+            f"(factor {row.factor:.4f}; shape within the month as built)."
+        )
     with profiler.phase("apply_technologies"):
         added_technologies = apply_technologies(base_network, technologies)
     if not added_technologies.empty:
@@ -1994,6 +2004,7 @@ def _run_selection(
     validation["energy_targets"] = dict(energy_target_policy)
     validation["marginal_cost_overrides_inr_per_mwh"] = dict(cost_overrides)
     validation["rooftop_solar_removed_mw"] = float(removed_rooftop.sum())
+    validation["demand_scaled_months"] = {month: float(row.factor) for month, row in scaled_months.iterrows()}
     validation["run_name"] = run_name
     validation["solver_threads"] = solver_threads
     validation["simplex_strategy"] = simplex_strategy

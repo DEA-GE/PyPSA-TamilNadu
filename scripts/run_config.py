@@ -16,6 +16,7 @@ from typing import Any, Iterable, Mapping
 import yaml
 
 from energy_target_policy import normalise_cost_overrides, normalise_policy
+from demand_adjustment import validate_section as validate_demand
 from rooftop_solar import validate_section as validate_rooftop_solar
 from two_level_grid import TwoLevelGridError, validate_section as validate_grid_section
 from interstate_drawal_limit import DrawalLimitError, validate_section as validate_interstate
@@ -279,6 +280,7 @@ def _validate(config: dict[str, Any]) -> dict[str, Any]:
             solver["crossover"] = config["energy_targets"]["cap_transfer"] == "shadow_price"
         normalise_cost_overrides(config["marginal_costs"])
         config["rooftop_solar"] = validate_rooftop_solar(config["rooftop_solar"])
+        config["demand"] = validate_demand(config["demand"])
     except ValueError as error:
         raise ConfigError(str(error)) from error
 
@@ -411,6 +413,7 @@ def run_selection_kwargs(config: Mapping[str, Any]) -> dict[str, Any]:
         "energy_targets": dict(config["energy_targets"]),
         "marginal_costs": dict(config["marginal_costs"]),
         "rooftop_solar": dict(config["rooftop_solar"]),
+        "demand": dict(config["demand"]),
         "outages": config["outages"],
         "exchange_trading": config["exchange_trading"],
     }

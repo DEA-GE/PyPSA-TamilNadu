@@ -12,8 +12,10 @@ The main limitations across the model. Each chapter lists its own
   district-level commissioning register becomes available.
 - **Vintages.** Installed capacity is the July 2026 vintage, while demand,
   weather and the interstate schedule are FY2025-26.
-- **Demand data.** March 2026 repeats January's demand in the source, about
-  2 TWh too low ([Demand](02-areas-and-demand.md#demand)).
+- **Demand data.** March 2026 repeats January's demand in the source. Runs
+  scale it to Grid-India's monthly energy (12,234 GWh), but the hourly shape
+  is still January's, and the scaled peak is 3.6% above the reported one
+  ([Demand](02-areas-and-demand.md#demand)).
 - **Interstate exchange.** The exchange is a fixed schedule by default, and
   20.8 TWh of REA imports cannot be attributed to a plant; the metered
   correction fixes the total, not the routes.

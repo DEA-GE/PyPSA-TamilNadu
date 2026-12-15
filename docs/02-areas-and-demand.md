@@ -118,12 +118,20 @@ cost within 0.2% of the projection shares; the Erode–Trichy corridor, already
 near its limit, is near it in 64 instead of 55 hours of the July week.
 
 **March 2026.** In the source, March 2026 is an hour-for-hour copy of January
-2026 (10,143 GWh). The fault is in the NITI Dashboard export and affects
-every state; the model keeps the series. Grid-India's daily reports put March
-2026 at about 12.2 TWh, so annual demand is understated by about 2 TWh and
-March results should be read with care.
+2026 (10,143 GWh, peak 17,359 MW). The fault is in the NITI Dashboard export
+and affects every state. Grid-India's daily reports put March 2026 at
+12,234 GWh, peak 20,211 MW on 6 March. As a stand-in until the real hourly
+March demand is available, runs scale the nine area demands of March by one
+factor, 1.2062, so the month matches 12,234 GWh (`demand.monthly_energy_gwh`,
+`scripts/demand_adjustment.py`). Annual demand becomes 133.5 TWh. The shape
+within the month stays January's, so the Pongal dip falls on 15–18 March
+(309–341 GWh a day against a March median of 411). The scaled peak,
+20,938 MW at 18:00 on 5 March, is 3.6% above the reported one and becomes the
+model's annual peak. `demand.monthly_energy_gwh: {}` keeps the series as
+built. Runs before 15 December 2026 used the copy unscaled, about 2 TWh too
+low.
 
 ![Statewide demand by month: energy and peak](figures/demand_monthly.png)
 
-*Monthly energy and peak of the statewide demand. March 2026 (hatched)
-repeats January.*
+*Monthly energy and peak of the statewide demand as built. March 2026
+(hatched) repeats January; runs scale it to 12,234 GWh.*

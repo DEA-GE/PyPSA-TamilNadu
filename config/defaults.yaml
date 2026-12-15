@@ -164,6 +164,15 @@ rooftop_solar:
   # docs/solar-availability-methodology.md section 6).
   include: true
 
+demand:
+  # Scale the nine area demands of whole months to a target energy, GWh per
+  # month ("YYYY-MM": GWh); {} keeps the demand as built. Stand-in until the
+  # real March demand: in the NITI ICED export March 2026 is a copy of January
+  # 2026 (10,143 GWh); Grid-India's daily reports give 12,234 GWh. The shape
+  # within the month stays January's (scripts/demand_adjustment.py).
+  monthly_energy_gwh:
+    "2026-03": 12234
+
 analysis:
   # Run scripts/build_results_report.py on the finished run.
   enabled: true
