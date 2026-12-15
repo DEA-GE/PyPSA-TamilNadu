@@ -36,7 +36,7 @@ def hipo_unavailable_reason() -> str | None:
     if probe.setOptionValue("solver", "hipo") != highspy.HighsStatus.kOk:
         return (
             "the installed highspy has no HiPO; it needs a HiGHS build with HiPO, "
-            "such as TZ-HiGHS (the .venv-tzhighs environment)"
+            "such as TZ-HiGHS (see docs/07-running-the-model.md, TZ-HiGHS environment)"
         )
     runtime = _loaded_cpp_runtime()
     if runtime is not None and runtime[1] < _HIPO_MIN_CPP_RUNTIME:

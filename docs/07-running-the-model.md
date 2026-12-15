@@ -146,8 +146,9 @@ The full-UC MIP is path-dependent, so one week's time is not a verdict; with
 HiPO its schedule was 0.18% cheaper. A neighbour bus can get a different but
 equally optimal price from a different solver (Puducherry, week 1).
 
-To run without HiPO, use `.venv`; to compare, the window logs'
-`lp_solver` column names the solver of every window.
+To run without HiPO, use an environment with the PyPI `highspy` from
+`requirements.txt`; to compare, the window logs' `lp_solver` column names the
+solver of every window.
 
 ### TZ-HiGHS environment
 
@@ -169,6 +170,10 @@ uv pip install --python .venv-tzhighs\Scripts\python.exe --no-deps tz-highspy tz
 
 Then run with that environment's Python, for example
 `.venv-tzhighs\Scripts\python.exe scripts/run_model.py config/runs/reference_annual_lp.yaml --set solver.lp_method=hipo --set run.name=reference_annual_lp_hipo`.
+To make HiPO your own default instead, swap HiGHS in `.venv` itself (the
+last two commands with `.venv`), and keep a copy with the PyPI `highspy` as
+a fallback. `requirements.txt` stays on the PyPI build, and a later
+`uv pip install -r requirements.txt` into `.venv` puts it back over TZ-HiGHS.
 On Windows, HiPO crashes the Python process if pandas is imported before
 `highspy`: its library then runs on pyarrow's 2020 copy of the C++ runtime.
 `run_model.py` imports `highspy` first. In a notebook or another script, put
