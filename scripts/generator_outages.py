@@ -1188,6 +1188,9 @@ def apply_outages(
         commissioned = 1.0 - _combine(shares, ["commissioning"], snapshots, units)
         availability, p_min_scale = smooth_availability(availability, commissioned, settings["resolution"])
         notes.append(f"Availability averaged per {'month' if settings['resolution'] == 'monthly' else 'year'}.")
+    availability, exporting = _less_hourly_exports(network, availability)
+    if exporting:
+        notes.append(f"Availability less the hourly REA export: {', '.join(exporting)}.")
     _set_availability(network, units, base, availability, p_min_scale)
     if settings["must_run"]:
         plants = pd.read_csv(_resolve(settings["auxiliary"])).set_index("component").plant_name
@@ -1538,6 +1541,49 @@ def _cap_at_station_less_exports(
             capped.append(str(row.reservation_generator))
         availability[members] = availability[members].mul(scale, axis=0)
     return availability, capped
+
+
+# The build's sizing of coal plants other than central stations that export
+# through REA reservations (build_9ba_model.OWN_PLANT_SIZING).
+OWN_PLANT_SIZING = "rating less the hourly export"
+
+
+def _less_hourly_exports(
+    network: pypsa.Network, availability: pd.DataFrame, audit_path: Path = EXPORT_AUDIT
+) -> tuple[pd.DataFrame, list[str]]:
+    """Take each own coal plant's hourly REA export off its units' availability.
+
+    The build gives such a plant (OPG, Tulsyan) its full rating and a fixed
+    export reservation; in every hour Tamil Nadu's units get what the
+    plant's available output leaves after that hour's export, shared in
+    proportion to the units' availability. Returns the availability and the
+    REA plants taken off.
+    """
+    if not Path(audit_path).exists():
+        return availability, []
+    audit = pd.read_csv(audit_path)
+    if "tn_capacity_sizing" not in audit:
+        return availability, []
+    rows = audit[audit.tn_capacity_sizing.eq(OWN_PLANT_SIZING)]
+    rows = rows[rows.reservation_generator.isin(network.generators.index)]
+    if rows.empty:
+        return availability, []
+    p_nom = network.generators.p_nom.astype(float)
+    exports = network.get_switchable_as_dense(
+        "Generator", "p_max_pu", inds=pd.Index(rows.reservation_generator)
+    ).reindex(availability.index).mul(p_nom[rows.reservation_generator])
+    availability = availability.copy()
+    taken = []
+    for row in rows.itertuples():
+        members = [c for c in str(row.component_ids).split(";") if c in availability.columns]
+        if not members:
+            continue
+        own_mw = availability[members].mul(p_nom[members], axis=1).sum(axis=1)
+        left = (own_mw - exports[row.reservation_generator]).clip(lower=0.0)
+        scale = (left / own_mw.where(own_mw > 0)).fillna(0.0)
+        availability[members] = availability[members].mul(scale, axis=0)
+        taken.append(str(row.rea_generator_name))
+    return availability, taken
 
 
 COST_AUDIT = ROOT / "model" / "coal_operating_cost_audit.csv"

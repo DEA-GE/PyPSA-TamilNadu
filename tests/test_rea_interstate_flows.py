@@ -154,12 +154,20 @@ def test_central_station_tn_units_get_their_entitlement_share() -> None:
             row["capacity_overlap_mw"],
             tn_mw + row["reserved_capacity_mw"] - row["physical_capacity_mw"],
         )
-    # Other plants keep the rating less the export peak (no overlap).
+    # Other coal plants (OPG, Tulsyan) keep their full rating, less the hourly
+    # export in p_max_pu: the reservation overlaps it.
     others = audit[audit["central_station"].isna()]
-    assert np.allclose(others["capacity_overlap_mw"], 0.0)
+    own = others["tn_capacity_sizing"].eq("rating less the hourly export")
+    assert set(others.loc[own, "carrier"]) == {"coal"}
+    assert np.allclose(others.loc[own, "remaining_tn_dispatchable_capacity_mw"], others.loc[own, "physical_capacity_mw"])
+    assert np.allclose(others.loc[own, "capacity_overlap_mw"], others.loc[own, "reserved_capacity_mw"])
+    # The rest (nuclear, bio-power) keep the rating less the export peak (no overlap).
+    rest = others[~own]
+    assert not rest["carrier"].eq("coal").any()
+    assert np.allclose(rest["capacity_overlap_mw"], 0.0)
     assert np.allclose(
-        others["remaining_tn_dispatchable_capacity_mw"],
-        others["physical_capacity_mw"] - others["reserved_capacity_mw"],
+        rest["remaining_tn_dispatchable_capacity_mw"],
+        rest["physical_capacity_mw"] - rest["reserved_capacity_mw"],
     )
     # Reported installed capacity stays physical.
     by_area = pd.read_csv(MODEL / "capacity_by_balancing_area.csv")

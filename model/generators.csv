@@ -28,13 +28,13 @@ north_chennai_tps__unit_03,Chennai North,210.0,0.55,0.85,,inf,coal,3600.0,True,7
 north_chennai_tps__unit_05,Chennai North,600.0,0.55,0.85,,inf,coal,3940.0,True,1394064.0,1394064.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 north_chennai_tps__unit_04,Chennai North,600.0,0.55,0.85,,inf,coal,3940.0,True,1394064.0,1394064.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 north_chennai_tps__unit_06,Chennai North,800.0,0.55,0.85,,inf,coal,3940.0,True,2323440.0,2323440.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-opg_power_generation_private_ltd__unit_01,Chennai North,4.459999999999994,0.55,0.85,,inf,coal,4280.0,True,16448.479999999978,16448.479999999978,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-opg_power_generation_private_ltd__unit_02,Chennai North,4.459999999999994,0.55,0.85,,inf,coal,4280.0,True,16448.479999999978,16448.479999999978,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+opg_power_generation_private_ltd__unit_01,Chennai North,77.0,0.55,0.85,,inf,coal,4280.0,True,283976.0,283976.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+opg_power_generation_private_ltd__unit_02,Chennai North,77.0,0.55,0.85,,inf,coal,4280.0,True,283976.0,283976.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 opg_power_generation_private_ltd__unit_03,Chennai North,80.0,0.55,0.85,,inf,coal,4280.0,True,295040.0,295040.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-opg_power_generation_private_ltd__unit_04,Chennai North,10.500000000000028,0.55,0.85,,inf,coal,4280.0,True,38724.0000000001,38724.0000000001,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+opg_power_generation_private_ltd__unit_04,Chennai North,180.0,0.55,0.85,,inf,coal,4280.0,True,663840.0,663840.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 tcp_limited__unit_01,Chennai North,63.5,0.55,0.85,,inf,coal,4280.0,True,234188.0,234188.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-tulsyan_nec_limited__unit_01,Chennai North,7.5,0.55,0.85,,inf,coal,4280.0,True,27660.0,27660.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
-tulsyan_nec_limited__unit_02,Chennai North,7.5,0.55,0.85,,inf,coal,4280.0,True,27660.0,27660.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+tulsyan_nec_limited__unit_01,Chennai North,35.0,0.55,0.85,,inf,coal,4280.0,True,129080.0,129080.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
+tulsyan_nec_limited__unit_02,Chennai North,35.0,0.55,0.85,,inf,coal,4280.0,True,129080.0,129080.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 tuticorin_p_tpp__unit_01,Tirunelveli,150.0,0.55,0.85,,inf,coal,4280.0,True,553200.0,553200.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 tuticorin_p_tpp__unit_02,Tirunelveli,150.0,0.55,0.85,,inf,coal,4280.0,True,553200.0,553200.0,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55
 tuticorin_joint_venture__unit_01,Tirunelveli,205.6,0.55,0.85,,inf,coal,4096.0,True,477699.264,477699.264,6.0,4.0,168.0,0.0,0.6,0.6,0.55,0.55

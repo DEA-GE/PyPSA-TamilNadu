@@ -339,9 +339,11 @@ gateway over the grid.
 | EID Parry, Pugalur | Trichy | bio-power | 8 | 5 |
 
 The units that serve Tamil Nadu keep the central stations' entitlement share
-([Coal](technologies/coal-and-lignite.md#central-stations-and-export-reservations)) and elsewhere the rating
-less the export peak, which conserves the physical nameplate and keeps unused
-reserved capacity from serving Tamil Nadu. Released energy targets never
+([Coal](technologies/coal-and-lignite.md#central-stations-and-export-reservations)). OPG and Tulsyan keep their
+full rating less the export of each hour, so Tamil Nadu gets the capacity the
+exports leave. Elsewhere (nuclear) they keep the rating less the export peak,
+which conserves the physical nameplate and keeps unused reserved capacity from
+serving Tamil Nadu. Released energy targets never
 rescale the reservations; their energy is subtracted from the observed total
 first. `model/rea_plant_export_reservation_audit.csv` records each plant.
 

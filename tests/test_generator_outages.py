@@ -14,7 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from generator_outages import (  # noqa: E402
+    OWN_PLANT_SIZING,
     OUTPUT_CAP_META,
+    _less_hourly_exports,
     OutageError,
     add_coal_energy_floor,
     allocate_declared,
@@ -716,3 +718,44 @@ def test_floor_counts_only_the_output_left_after_rea_exports(tmp_path):
     # Without the reservation in the network the plant delivers it all.
     produced, _ = floor(False)
     assert produced == pytest.approx(4 * 920.0, rel=1e-6)
+
+
+def test_own_coal_plant_units_get_what_the_hourly_export_leaves(tmp_path):
+    network = _network()
+    export = np.tile([0.0, 30.0, 92.0, 120.0], len(HOURS) // 4)
+    network.add("Generator", "rea_export_reservation__plant_a", bus="Erode", carrier="coal", p_nom=120.0,
+                p_max_pu=export / 120.0, p_min_pu=export / 120.0)
+    audit = tmp_path / "audit.csv"
+    pd.DataFrame({
+        "rea_generator_name": ["Plant A", "Plant B"],
+        "reservation_generator": ["rea_export_reservation__plant_a", "rea_export_reservation__plant_b"],
+        "component_ids": ["coal_a;coal_b", "coal_b"],
+        "tn_capacity_sizing": [OWN_PLANT_SIZING, OWN_PLANT_SIZING],
+    }).to_csv(audit, index=False)
+    availability = pd.DataFrame({"coal_a": 0.92, "coal_b": 0.46}, index=HOURS)  # 92 + 46 = 138 MW
+
+    result, taken = _less_hourly_exports(network, availability, audit)
+
+    own = result.mul(100.0).sum(axis=1).to_numpy()
+    assert own[:4] == pytest.approx([138.0, 108.0, 46.0, 18.0])
+    assert result["coal_a"].iloc[1] / result["coal_b"].iloc[1] == pytest.approx(2.0)  # shared by availability
+    assert taken == ["Plant A"]  # Plant B's reservation is not in the network
+    unchanged, none = _less_hourly_exports(network, availability, tmp_path / "missing.csv")
+    assert none == [] and unchanged.equals(availability)
+
+
+def test_built_model_gives_opg_its_rating_less_the_hourly_export():
+    model = ROOT / "model"
+    audit = pd.read_csv(model / "rea_plant_export_reservation_audit.csv")
+    opg = audit[audit.rea_generator_name.str.startswith("OPG")]
+    assert set(opg.tn_capacity_sizing) == {OWN_PLANT_SIZING}
+    generators = pd.read_csv(model / "generators.csv").set_index("name")
+    p_max = pd.read_csv(model / "generators-p_max_pu.csv", index_col=0)
+    for row in opg.itertuples():
+        unit = row.component_ids
+        assert generators.at[unit, "p_nom"] == pytest.approx(row.physical_capacity_mw)
+        own = p_max[unit] * generators.at[unit, "p_nom"]
+        exported = p_max[row.reservation_generator] * generators.at[row.reservation_generator, "p_nom"]
+        static = generators.at[unit, "p_max_pu"] * generators.at[unit, "p_nom"]
+        assert (own + exported).max() <= max(static, exported.max()) + 1e-6
+        assert own.max() == pytest.approx(static)  # hours without export: the whole availability

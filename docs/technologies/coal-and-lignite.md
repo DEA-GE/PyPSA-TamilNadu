@@ -4,7 +4,7 @@
 
 Coal and lignite units (carrier `coal`) are the only units with unit
 commitment (`COMMITTABLE_CARRIERS` in `scripts/build_9ba_model.py`). The model
-has 49 committable units with 11,994 MW for Tamil Nadu, and 11 fixed
+has 49 committable units with 12,364 MW for Tamil Nadu, and 11 fixed
 generators that carry other states' shares of nine stations (3,497 MW). The
 physical rating of the fleet is 15,032.5 MW. Observed FY2025-26 generation was
 65,299 GWh, gross of auxiliary consumption.
@@ -13,9 +13,9 @@ physical rating of the fleet is 15,032.5 MW. Observed FY2025-26 generation was
 |---|---|---|---:|---:|---:|
 | North Chennai TPS-I, II, III | Chennai North | 3 × 210, 2 × 600, 1 × 800 | 2,630 | 2,630 | – |
 | NTECL Vallur | Chennai North | 3 × 500 | 1,500 | 1,040 | 844 |
-| OPG Power Gummidipoondi | Chennai North | 4 units, 77–180 | 414 | 99 | 315 |
+| OPG Power Gummidipoondi | Chennai North | 4 units, 77–180 | 414 | 414, less the hourly export | 315 |
 | TCP Limited | Chennai North | 1 × 63.5 | 64 | 64 | – |
-| Tulsyan NEC | Chennai North | 2 × 35 | 70 | 15 | 55 |
+| Tulsyan NEC | Chennai North | 2 × 35 | 70 | 70, less the hourly export | 55 |
 | Mettur TPS-I, II | Erode | 4 × 210, 1 × 600 | 1,440 | 1,440 | – |
 | Coastal Energen Mutiara | Tirunelveli | 2 × 600 | 1,200 | 1,200 | – |
 | Tuticorin TPS | Tirunelveli | 5 × 210 | 1,050 | 1,050 | – |
@@ -56,11 +56,17 @@ so at Vallur, NTPL, NNTPS and TPS-I Expansion the export peak plus Tamil
 Nadu's share exceeds the rating (by 707 MW in total); at the NLC TPS-II
 stations it falls short (by 249 MW). `capacity_overlap_mw` in
 `model/rea_plant_export_reservation_audit.csv` records the difference, and the
-reported installed capacity removes it. OPG and Tulsyan keep the rating less
-the export peak. For OPG (414 MW) that leaves Tamil Nadu 99 MW, although its
-exports through the accounts were only 564 GWh of its 1,745 GWh net
-generation in FY2025-26: the remaining 1,181 GWh need about 135 MW on average,
-more than the 99 MW can give.
+reported installed capacity removes it.
+
+OPG and Tulsyan, which are no central stations, keep their full rating, and
+in every hour their availability is cut by that hour's export schedule
+(hourly `p_max_pu` in the build; with outages on, `generator_outages` takes
+the export off the hourly availability after the outages). Tamil Nadu gets
+what the exports leave in each hour: at OPG 289 MW on average of 352 MW
+available, against 99 MW before December 2026, when the units kept the
+rating less the export peak (315 MW) in every hour although OPG exported
+only 564 GWh of its 1,745 GWh net generation in FY2025-26. The reported
+installed capacity removes the reservations' 370 MW as overlap.
 
 ## Marginal costs
 
@@ -654,10 +660,9 @@ evening up to 1.19 (19 h), with the midday dip deepest in July (midday over
 evening 0.38) and shallowest in November (0.83). The units are not
 committable and have no ramp limits, so the model has no choice at these
 plants; a plant listed here is in none of the other lists. For the eight
-plants of `tn_practice` the curve places 32.6 of 33.2 TWh observed net
-energy; the rest is OPG (0.56 of 1.18 TWh, see
-[Central stations and export reservations](#central-stations-and-export-reservations))
-and a few days on which an outage leaves less than the observed energy.
+plants of `tn_practice` the curve places all but 8 GWh of the 33.2 TWh observed
+net energy; the rest falls on days on which an outage leaves less than the
+observed energy.
 
 The operation scenario `tn_practice` sets these together: the NLC lignite
 stations must-run at Tamil Nadu's share, Vallur and NTPL on bar, and the
