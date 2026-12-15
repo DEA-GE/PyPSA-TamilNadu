@@ -226,7 +226,7 @@ def test_bilateral_defaults_keep_the_schedule_fixed(tmp_path):
         et.validate_section({**settings, "bilateral_hours": [18, 25]})
 
 
-def volume_network(tmp_path, volume_cap: str) -> pypsa.Network:
+def volume_network(tmp_path, volume_cap: str, buffer_mw: float | None = None) -> pypsa.Network:
     """Sunday 6 to Tuesday 8 April 2025: 10 MW bought and 5 MW sold every observed hour; exchange cheap except Monday."""
     hours = pd.date_range("2025-04-06 00:00", "2025-04-08 23:00", freq="h")
     n = pypsa.Network()
@@ -246,8 +246,11 @@ def volume_network(tmp_path, volume_cap: str) -> pypsa.Network:
     trades.to_csv(tmp_path / "trades.csv", index=False)
     pd.DataFrame({"direction": ["import", "export"], "gateway": ["Kerala", "Kerala"],
                   "allocation_share": [1.0, 1.0]}).to_csv(tmp_path / "shares.csv", index=False)
+    if buffer_mw is not None:
+        add_offshore(n, buffer_mw)
     et.apply_exchange_trading(n, et.validate_section({
         "enabled": True, "limit": "headroom", "volume_cap": volume_cap,
+        "export_buffer": ["offshore_wind"] if buffer_mw is not None else [],
         "price": str(tmp_path / "price.csv"), "trades": str(tmp_path / "trades.csv"),
         "gateway_shares": str(tmp_path / "shares.csv"), "access_charge_inr_per_mwh": 241.81,
         "import_steps": [[30000, 0]], "export_steps": [[30000, 0]],
@@ -286,3 +289,44 @@ def test_volume_cap_choices_are_checked(tmp_path):
     assert settings["volume_cap"] == "none"
     with pytest.raises(et.ExchangeTradingError, match="volume_cap"):
         et.validate_section({**settings, "volume_cap": "monthly"})
+
+
+def add_offshore(n: pypsa.Network, available: list[float] | float) -> None:
+    n.add("Carrier", "offshore_wind")
+    pu = pd.Series(available, index=n.snapshots) / 400.0 if isinstance(available, list) else available / 400.0
+    n.add("Generator", "offshore_wind block2", bus="TN", carrier="offshore_wind", p_nom=400.0, p_max_pu=pu)
+
+
+def test_export_buffer_raises_each_hours_sale_cap_by_the_plants_available_output(tmp_path):
+    n = toy_network()
+    add_offshore(n, [100.0, 300.0, 0.0])
+    settings = write_inputs(tmp_path, [9000, 9000, 9000], [0, 0, 0], [200, 0, 50])
+    settings = et.validate_section({**settings, "limit": "observed", "export_buffer": ["offshore_wind"]})
+
+    result = et.apply_exchange_trading(n, settings)
+    n.optimize(solver_name="highs")
+
+    # Exchange dearer than coal: sales go up to the observed sale plus the farm's available MW.
+    exports = -n.generators_t.p.filter(like="exchange_export").sum(axis=1)
+    assert exports.tolist() == pytest.approx([300.0, 300.0, 50.0], abs=1e-6)
+    assert n.meta[et.EXPORT_BUFFER_KEY] == ["offshore_wind"]
+    assert any("export buffer (offshore_wind)" in note for note in result.notes)
+
+
+def test_export_buffer_adds_the_plants_daily_energy_to_the_volume_cap(tmp_path):
+    without = volume_network(tmp_path, "daily").meta[et.VOLUME_CAP_META]["daily_mwh"]["export"]
+    with_buffer = volume_network(tmp_path, "daily", buffer_mw=20.0).meta[et.VOLUME_CAP_META]["daily_mwh"]["export"]
+
+    # 5 MW observed sales every hour (120 MWh a day) plus 20 MW available offshore (480 MWh).
+    assert without["2025-04-07"] == pytest.approx(120.0)
+    assert with_buffer["2025-04-07"] == pytest.approx(600.0)
+
+
+def test_export_buffer_needs_generators_of_its_carriers(tmp_path):
+    n = toy_network()
+    settings = write_inputs(tmp_path, [3000] * 3, [0] * 3, [0] * 3)
+
+    with pytest.raises(et.ExchangeTradingError, match="no generators of carrier"):
+        et.apply_exchange_trading(n, {**settings, "limit": "observed", "export_buffer": ["offshore_wind"]})
+    with pytest.raises(et.ExchangeTradingError, match="export_buffer"):
+        et.validate_section({**settings, "export_buffer": "offshore_wind"})

@@ -19,6 +19,12 @@ solves an annual capacity-expansion LP first, saves the optimised capacities
 
 Added components carry a ``scenario_site`` column with their site name, so the
 optimised capacities can be read back from a solved network.
+
+A site's ``connection_kv`` (optional) is the voltage it connects at. With the
+two-level grid (``grid.two_level``), components of sites at 320 kV or more move
+to their area's 400 kV bus, like the existing plants that connect at 400 or
+765 kV (scripts/two_level_grid.py); without it they stay at the area bus. The
+added components carry the value in a ``connection_kv`` column.
 """
 
 from __future__ import annotations
@@ -36,7 +42,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 OPTIMISE = "optimise"
-SITE_KEYS = {"bus", "capacity_mw", "min_mw", "max_mw", "profile"}
+SITE_KEYS = {"bus", "capacity_mw", "min_mw", "max_mw", "profile", "connection_kv"}
 TECHNOLOGY_COMPONENT = {"battery": "StorageUnit", "offshore_wind": "Generator"}
 TECHNOLOGIES = tuple(TECHNOLOGY_COMPONENT)
 # Parameters each technology needs whenever it has a site, and in addition
@@ -62,6 +68,7 @@ class Site:
     min_mw: float
     max_mw: float
     profile: str
+    connection_kv: float | None = None  # None: the area bus's own level
 
     @property
     def optimise(self) -> bool:
@@ -123,6 +130,11 @@ def parse_sites(section: Mapping[str, Any]) -> list[Site]:
                 min_mw = max_mw = capacity_mw
             if "profile" in settings and technology != "offshore_wind":
                 raise TechnologyError(f"{label}: profile applies to offshore_wind only")
+            connection_kv = settings.get("connection_kv")
+            if connection_kv is not None:
+                connection_kv = _number(connection_kv, f"{label}.connection_kv")
+                if not connection_kv > 0:
+                    raise TechnologyError(f"{label}.connection_kv must be a positive voltage in kV")
             sites.append(
                 Site(
                     technology=technology,
@@ -132,6 +144,7 @@ def parse_sites(section: Mapping[str, Any]) -> list[Site]:
                     min_mw=min_mw,
                     max_mw=max_mw,
                     profile=str(settings.get("profile", name)),
+                    connection_kv=connection_kv,
                 )
             )
     return sites
@@ -185,7 +198,8 @@ def resolve_sites(section: Mapping[str, Any]) -> list[Site]:
         key = (site.technology, site.name)
         if site.optimise and key in fixed:
             capacity = fixed[key]
-            site = Site(site.technology, site.name, site.bus, capacity, capacity, capacity, site.profile)
+            site = Site(site.technology, site.name, site.bus, capacity, capacity, capacity, site.profile,
+                        site.connection_kv)
         resolved.append(site)
     return resolved
 
@@ -360,6 +374,7 @@ def apply_technologies(
             "capital_cost": float(values.get("capital_cost") or 0.0),
             "marginal_cost": float(values.get("marginal_cost") or 0.0),
             "scenario_site": [site.name for site in used],
+            "connection_kv": [math.nan if site.connection_kv is None else site.connection_kv for site in used],
         }
         if technology == "battery":
             network.add(
@@ -389,6 +404,7 @@ def apply_technologies(
                     "site": site.name,
                     "component": site.component_name,
                     "bus": site.bus,
+                    "connection_kv": site.connection_kv,
                     "capacity_mw": site.capacity_mw,
                     "optimise": site.optimise,
                     "min_mw": site.min_mw,

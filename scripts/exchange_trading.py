@@ -47,6 +47,17 @@ when in the day or week the state trades, but not how much more it trades
 than it did. The caps are added to each solve by
 :func:`add_exchange_volume_caps`.
 
+``export_buffer`` lists generator carriers (e.g. ``[offshore_wind]``) whose
+available output is added to the sale limits: each hour's sale cap
+(``observed`` or ``weekly_max``) rises by the carriers' available MW of that
+hour, and a ``volume_cap`` by their available energy of the period. Sales
+above the observed volumes are then possible up to what a new plant could
+produce, at the same exchange price less the access charge. It is meant for
+scenario plants (an offshore wind farm) that the observed trades cannot
+contain; with ``limit: headroom`` and no volume cap there is no limit to
+raise. The carriers' generators must be in the network when trading is
+applied (scenario technologies are).
+
 The network must use the metered interchange basis (the default build): the
 transaction-only basis does not contain the exchange trades.
 
@@ -99,8 +110,9 @@ BILATERAL_DEFAULTS = {
 }
 SECTION_KEYS = {
     "enabled", "limit", "price", "trades", "gateway_shares", "access_charge_inr_per_mwh",
-    "import_steps", "export_steps", "volume_cap", *BILATERAL_DEFAULTS,
+    "import_steps", "export_steps", "volume_cap", "export_buffer", *BILATERAL_DEFAULTS,
 }
+EXPORT_BUFFER_KEY = "exchange_export_buffer"
 
 
 class ExchangeTradingError(ValueError):
@@ -166,6 +178,10 @@ def validate_section(section: Mapping[str, Any]) -> dict[str, Any]:
     if isinstance(charge, bool) or not isinstance(charge, (int, float)) or charge < 0:
         raise ExchangeTradingError("exchange_trading.access_charge_inr_per_mwh must be a non-negative number")
     settings["access_charge_inr_per_mwh"] = float(charge)
+    buffer = settings.get("export_buffer") or []
+    if not isinstance(buffer, (list, tuple)) or not all(isinstance(c, str) and c.strip() for c in buffer):
+        raise ExchangeTradingError("exchange_trading.export_buffer must be a list of generator carriers")
+    settings["export_buffer"] = [c.strip() for c in buffer]
     settings["import_steps"] = _validate_steps("import_steps", settings.get("import_steps"))
     settings["export_steps"] = _validate_steps("export_steps", settings.get("export_steps"))
     settings = {**BILATERAL_DEFAULTS, **settings}
@@ -292,6 +308,18 @@ def gateway_buses(network: pypsa.Network) -> list[str]:
     return sorted(loads.loc[interstate, "bus"].unique())
 
 
+def export_buffer_mw(network: pypsa.Network, carriers: list[str]) -> pd.Series:
+    """Hourly available MW of the generators of ``carriers`` (the export buffer)."""
+    units = network.generators.index[network.generators.carrier.isin(carriers)]
+    missing = sorted(set(carriers) - set(network.generators.carrier.loc[units]))
+    if missing:
+        raise ExchangeTradingError(
+            f"exchange_trading.export_buffer: no generators of carrier(s) {missing} in the network"
+        )
+    p_max_pu = network.get_switchable_as_dense("Generator", "p_max_pu", inds=units)
+    return (p_max_pu * network.generators.loc[units, "p_nom"]).sum(axis=1).reindex(network.snapshots).fillna(0.0)
+
+
 def step_availability(cap: pd.Series, sizes: list[float]) -> tuple[pd.DataFrame, list[float]]:
     """Per-unit availability of each step when the hourly volume is capped at ``cap``.
 
@@ -393,9 +421,23 @@ def apply_exchange_trading(
     limit = settings["limit"]
     caps = None
     if limit == "observed":
-        caps = trades[list(TRADE_COLUMNS.values())]
+        caps = trades[list(TRADE_COLUMNS.values())].copy()
     elif limit == "weekly_max":
         caps = weekly_maximum(settings["trades"], snapshots)
+    buffer_carriers = list(settings.get("export_buffer") or [])
+    buffer = export_buffer_mw(network, buffer_carriers) if buffer_carriers else None
+    buffer_notes = []
+    if buffer is not None:
+        network.meta = {**network.meta, EXPORT_BUFFER_KEY: buffer_carriers}
+        if caps is not None:
+            caps["exchange_export_mw"] = caps["exchange_export_mw"] + buffer
+        raised = [part for part, on in (("hourly sale cap", caps is not None),
+                                        ("sale volume cap", settings.get("volume_cap", "none") != "none")) if on]
+        buffer_notes.append(
+            f"export buffer ({', '.join(buffer_carriers)}): {buffer.mean():,.0f} MW on average, "
+            f"{buffer.sum() / 1e6:.2f} TWh, added to the "
+            + (" and ".join(raised) if raised else "sales, which have no cap to raise (limit headroom)") + "."
+        )
     rows = []
     for direction, steps, carrier in (
         ("import", settings["import_steps"], IMPORT_CARRIER),
@@ -426,6 +468,9 @@ def apply_exchange_trading(
     volume_cap = settings.get("volume_cap", "none")
     if volume_cap != "none":
         volume = daily_volume(settings["trades"])
+        if buffer is not None:
+            extra = buffer.groupby(pd.DatetimeIndex(buffer.index).normalize()).sum()
+            volume["exchange_export_mw"] = volume["exchange_export_mw"].add(extra, fill_value=0.0)
         network.meta = {**network.meta, VOLUME_CAP_META: {
             "period": volume_cap,
             "units": {
@@ -447,6 +492,7 @@ def apply_exchange_trading(
             f"{caps.exchange_export_mw.mean():,.0f} MW on average (observed hourly means "
             f"{trades.exchange_import_mw.mean():,.0f} and {trades.exchange_export_mw.mean():,.0f} MW)."
         )
+    notes.extend(buffer_notes)
     notes.extend(bilateral_notes)
     return ExchangeTradingResult(gateways=gateway_table, steps=pd.DataFrame(rows), notes=notes)
 

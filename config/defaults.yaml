@@ -307,6 +307,8 @@ technologies:
   # run choose it, optionally within min_mw / max_mw. bus defaults to the site
   # name (a balancing area, e.g. "Tirunelveli"); offshore_wind sites also take
   # profile, a column of the profile file (defaults to the site name).
+  # connection_kv (optional): the site's connection voltage; with
+  # grid.two_level, 320 kV or more puts it on the area's 400 kV bus.
   battery: {}
   offshore_wind: {}
   # Limits on the total optimised capacity per technology, in MW, e.g.
@@ -503,6 +505,11 @@ exchange_trading:
   # Monday-to-Sunday weeks in other solves; a look-ahead day gets its own
   # day's volume).
   volume_cap: none
+  # Generator carriers whose available output raises the sale limits, e.g.
+  # [offshore_wind]: each hour's sale cap (observed, weekly_max) rises by
+  # their available MW, a volume cap by their available energy. For scenario
+  # plants that the observed trades cannot contain; [] = none.
+  export_buffer: []
   # Hourly exchange price (timestamp, price_inr_per_mwh): IEX day-ahead price
   # of Tamil Nadu's bid area.
   price: data/source/iex_dam_fy2025_26/iex_dam_tamil_nadu_hourly_fy2025_26.csv

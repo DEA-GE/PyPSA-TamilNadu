@@ -86,6 +86,7 @@ technologies:
   offshore_wind:
     block2:
       bus: Tirunelveli           # the only balancing area offshore wind can connect to
+      connection_kv: 400         # optional: 320 kV or more -> the area's 400 kV bus (two-level grid)
       profile: block2            # column of the profile file; defaults to the site name
       capacity_mw: 1020          # fixed scenario choice, whole 15 MW turbines (68 here)
   totals:                        # optional: total optimised MW per technology

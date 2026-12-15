@@ -88,6 +88,8 @@ def test_sites_are_fixed_or_optimised_with_bus_defaulting_to_the_name():
         ({"capacity_mw": 100, "max_mw": 200}, "apply only with"),
         ({"capacity_mw": 100, "colour": "red"}, "unknown setting"),
         ({"capacity_mw": 100, "profile": "x"}, "offshore_wind only"),
+        ({"capacity_mw": 100, "connection_kv": 0}, "positive voltage"),
+        ({"capacity_mw": 100, "connection_kv": "high"}, "must be a number"),
     ],
 )
 def test_invalid_site_settings_are_rejected(settings, message):
@@ -317,3 +319,22 @@ def test_offshore_scenarios_need_no_capacity_expansion_for_offshore():
         sites = parse_sites(config["technologies"])
         assert all(not site.optimise for site in sites if site.technology == "offshore_wind")
         assert needs_capacity_expansion(config["technologies"]) is optimised
+
+
+def test_site_connection_voltage_is_kept_on_the_component(profiles):
+    network = _network()
+    section = _section(profiles, offshore_wind={"gulf": {"bus": "Tirunelveli", "capacity_mw": 400, "connection_kv": 400}},
+                       battery={"Erode": {"capacity_mw": 250}})
+
+    added = apply_technologies(network, section)
+
+    assert network.generators.at["offshore_wind gulf", "connection_kv"] == 400.0
+    assert pd.isna(network.storage_units.at["battery Erode", "connection_kv"])
+    assert added.set_index("component").at["offshore_wind gulf", "connection_kv"] == 400.0
+
+
+def test_shipped_offshore_scenario_connects_at_400_kv_and_may_sell_its_output():
+    scenario = yaml.safe_load((ROOT / "config" / "scenarios" / "offshore_wind.yaml").read_text(encoding="utf-8"))
+
+    assert scenario["technologies"]["offshore_wind"]["block2"]["connection_kv"] == 400
+    assert scenario["exchange_trading"]["export_buffer"] == ["offshore_wind"]

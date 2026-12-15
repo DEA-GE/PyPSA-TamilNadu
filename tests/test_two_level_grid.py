@@ -210,3 +210,18 @@ def test_sps_relief_adds_to_the_n_minus_1_limit_up_to_the_largest_unit():
     assert too_much.secure_mva == pytest.approx(1000.0)  # at most the whole substation
     with pytest.raises(grid.TwoLevelGridError, match="sps_relief"):
         grid.validate_section({"transformer_n_minus_1": "area", "transformer_sps_relief_mw": {"S1": 95}})
+
+
+def test_scenario_sites_at_400_kv_move_to_the_upper_bus(tmp_path, monkeypatch):
+    settings = _pooling_inputs(tmp_path, monkeypatch)
+    n = small_network()
+    n.add("Generator", "offshore_wind block2", bus="A", p_nom=1020.0, carrier="coal", connection_kv=400.0)
+    n.add("StorageUnit", "battery A", bus="A", p_nom=100.0, connection_kv=float("nan"))
+
+    report = grid.apply_two_level_grid(n, settings)
+
+    assert n.generators.at["offshore_wind block2", "bus"] == "A 400kV"
+    assert n.storage_units.at["battery A", "bus"] == "A"
+    assert n.generators.at["small_plant__unit_01", "bus"] == "A"
+    moved = report[report.level.eq("upper (scenario site)")]
+    assert moved.name.tolist() == ["offshore_wind block2"]

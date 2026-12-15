@@ -35,7 +35,9 @@ time (model/ stays unchanged):
   Its reactance is
   ``transformer_reactance_pu`` on each unit's own rating, in parallel;
 - plants that connect at 400 or 765 kV (data/source/srldc_transmission_elements/
-  tn_plant_connection_levels.csv) move to the upper bus;
+  tn_plant_connection_levels.csv) move to the upper bus, and so do scenario
+  technologies whose site sets ``connection_kv`` of 320 kV or more
+  (scripts/scenario_technologies.py);
 - interstate renewable pooling stations: the wind and solar plants on the
   230 kV collection bus of an interstate pooling station (Tuticorin-II GIS and
   Karur PS) reach the 400 kV grid only through the station's own
@@ -298,6 +300,18 @@ def plants_on_upper_level(network: pypsa.Network, levels: pd.DataFrame, areas: l
     return generators.index[generators.index.str.contains(pattern, regex=True)]
 
 
+def scenario_components_on_upper_level(network: pypsa.Network, areas: list[str]) -> dict[str, pd.Index]:
+    """Scenario generators and storage units at an area bus whose site connects at 320 kV or more."""
+    found = {}
+    for component in ("Generator", "StorageUnit"):
+        static = network.components[component].static
+        if "connection_kv" not in static:
+            continue
+        kv = pd.to_numeric(static.connection_kv, errors="coerce")
+        found[component] = static.index[static.bus.isin(areas) & kv.ge(UPPER_MIN_KV)]
+    return found
+
+
 def dedicated_transformers(network: pypsa.Network, levels: pd.DataFrame, areas: list[str]) -> list[str]:
     """Substations whose transformers serve only plants that move to the upper bus, where those plants exist.
 
@@ -370,6 +384,13 @@ def apply_two_level_grid(network: pypsa.Network, settings: Mapping[str, Any] | N
         report.append({"component": "Generator", "name": name, "level": "upper",
                        "bus0": network.generators.at[name, "bus"], "bus1": None,
                        "rating_mw": float(network.generators.at[name, "p_nom"]), "circuits": None})
+    for component, names in scenario_components_on_upper_level(network, areas).items():
+        static = network.components[component].static
+        static.loc[names, "bus"] = static.loc[names, "bus"].map(upper)
+        for name in names:
+            report.append({"component": component, "name": name, "level": "upper (scenario site)",
+                           "bus0": static.at[name, "bus"], "bus1": None,
+                           "rating_mw": float(static.at[name, "p_nom"]), "circuits": None})
     if dedicated:
         network.meta = {**(network.meta or {}), DEDICATED_KEY: dedicated}
     if settings["reactances"] == "pypsa_eur":

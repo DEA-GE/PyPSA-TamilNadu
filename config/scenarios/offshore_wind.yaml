@@ -2,6 +2,15 @@
 # balancing area (Tirunelveli), with the block 2 capacity factors
 # (config/technologies.yaml). The capacity is a scenario choice, not
 # optimised by the model.
+#
+# The farm connects at 400 kV, to the Tirunelveli 400 kV bus of the two-level
+# grid: the transmission utility's evacuation scheme for Tamil Nadu offshore
+# wind lands at a 400/230 kV pooling station near Avaraikulam (Tirunelveli
+# district, 2 x 500 MVA, expandable to 5 GW; MoP order of 18 March 2025), with
+# its own transformers. Tamil Nadu may sell the farm's output on the exchange
+# on top of its observed sales (exchange_trading.export_buffer): the observed
+# FY2025-26 trades cannot contain a plant that did not exist. No Tamil Nadu
+# export limit is published; see docs/05-imports-and-exports.md.
 
 run:
   name: offshore_wind
@@ -21,6 +30,10 @@ technologies:
     # profile is the column of the profile file (defaults to the site name).
     block2:
       bus: Tirunelveli
+      connection_kv: 400
       # Installed capacity, a scenario choice (whole 15 MW turbines): one
       # block 2 farm of 68 turbines. Change it to set the scenario.
       capacity_mw: 1020
+
+exchange_trading:
+  export_buffer: [offshore_wind]

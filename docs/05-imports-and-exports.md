@@ -492,6 +492,63 @@ of the model, taken against the exchange price:
   of the observed energy, and the real stations' daily output is unrelated
   to the IEX price (correlation −0.03 to 0.00 with the daily average).
 
+- **Export buffer for new plants.** The observed trades cannot contain a
+  plant that did not exist in FY2025-26. `export_buffer` lists generator
+  carriers (the offshore wind scenario sets `[offshore_wind]`) whose available
+  output raises the sale limits:
+  - with `observed` or `weekly_max`, each hour's sale cap rises by the
+    carriers' available MW in that hour;
+  - with a `volume_cap`, each period's sale volume rises by their available
+    energy.
+
+  The extra sales earn the same exchange price less the access charge. The
+  buffer is a volume, not a reservation: the model may sell any power up to
+  it, though in practice it is the plant's surplus.
+
+  **Export limits in Indian sources (checked 15 December 2026).**
+
+  - **Tamil Nadu itself:** no export limit is published. Grid-India's
+    monthly declarations for the state (`data/source/grid_india_ttc_fy2025_26`)
+    cover imports only.
+  - **Southern Region:** the five southern states together can export to the
+    rest of India about 6,400 MW (total transfer capability), or 5,750 MW
+    available after the reliability margin, in NLDC's late-2024 revisions.
+    The Raigarh–Pugalur HVDC link carries at most 3,000 MW northward. Its
+    upgrade to 6,000 MW is approved by the Southern Region power committee
+    but not yet scheduled (58th SRPC agenda, July 2026).
+  - **Southern Tamil Nadu's 400 kV lines:** the same agenda reports repeated
+    violations of the single-outage (N-1) security rule under high renewable
+    output on the 400 kV Madurai–Udumalpet, Tirunelveli–Udumalpet and
+    Madurai–Pugalur lines. In FY2025-26, 2,935 MW of renewables were added in
+    Tamil Nadu without new 400/765 kV lines. The overloading can stop the
+    Raigarh–Pugalur link running northward.
+  - **Exchange congestion was rare.** CERC's monthly short-term market
+    reports:
+
+    | Month | Congestion |
+    |---|---|
+    | March 2025 | Real-time market only, 0.16% of the volume |
+    | June 2025 | Day-ahead market 0.003%, on Southern Region exports, one day; real-time market 0.66% |
+    | July 2025 | Day-ahead market 0.83%, mostly 18–24 h and 0–6 h |
+    | October 2025 | None |
+
+  - **Tamil Nadu's own sales** reached 7,114 MW in one hour (March 2026), and
+    exceeded 2,000 MW in 1,226 hours.
+
+  In the offshore year run of 14 December 2026, the farm's 1,186 GWh of
+  curtailed energy would fit almost entirely (99–100%) under any of these
+  caps on Tamil Nadu's total hourly sales:
+  - its largest observed hourly sale;
+  - its largest observed sale in each month;
+  - the Southern Region's 5,750 MW.
+
+  So a cap on Tamil Nadu's sales alone would not bind. The binding limits
+  are physical: the Southern Region's capacity, shared with Karnataka and
+  Andhra Pradesh, and N-1 security in the south. The model has neither; near
+  Tirunelveli its corridors stay at or below 63% of their rating in the
+  curtailed hours. Results with the buffer are therefore an upper bound on
+  what the farm can export.
+
 Trading needs the metered interchange basis, because the transaction-only
 schedule does not contain the exchange trades. The import limit applies to
 the traded flows too. The step adders are not fitted to the observed

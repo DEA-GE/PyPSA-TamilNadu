@@ -257,6 +257,21 @@ whole 15 MW turbines (`optimisable: false`); `config/scenarios/offshore_wind.yam
 uses one 68-turbine farm, 1,020 MW. It appears in the results as
 `offshore_wind`.
 
+- **Connection level:** the scenario connects the farm at 400 kV
+  (`connection_kv: 400`). With the two-level grid it sits on the Tirunelveli
+  400 kV bus, so it does not pass the area's 400/230 kV transformers. The
+  central transmission utility's evacuation scheme for Tamil Nadu offshore
+  wind lands at a 400/230 kV pooling station of its own near Avaraikulam
+  (Tirunelveli district; 2 × 500 MVA, expandable to 5 GW; Ministry of Power
+  order of 18 March 2025). Until 15 December 2026 the farm sat on the 230 kV
+  bus.
+- **Exchange sales:** the scenario lets Tamil Nadu sell the farm's available
+  output on the exchange on top of its observed sales
+  (`exchange_trading.export_buffer`). Without the buffer, the observed sale
+  limit bound in almost all of the farm's curtailed hours. The export limits
+  that Indian sources report are in
+  [Imports and exports](../05-imports-and-exports.md#exchange-trading-at-iex-prices-optional).
+
 ### Capacity factors
 
 `data/source/ts_power_150m_block2.xlsx` (sheet `wp1_ts_power`) holds one
