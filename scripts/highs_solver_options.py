@@ -173,6 +173,11 @@ def highs_solver_options(
             raise ValueError(f"lp_solver must be 'ipm', 'hipo' or 'simplex', not {lp_solver!r}")
         if lp_solver in {"ipm", "hipo"}:
             options.update({"solver": lp_solver, "run_crossover": "on" if crossover else "off"})
+            if lp_solver == "hipo":
+                # HiPO's own choice (normal equations) stalled at a 2e-5 gap
+                # on the relaxed week-1 LP and restarted with IPX (39 s); the
+                # augmented system converged alone (21 s; IPX 52 s), Dec 2026.
+                options["hipo_system"] = "augmented"
             if ipm_optimality_tolerance is not None:
                 options["ipm_optimality_tolerance"] = ipm_optimality_tolerance
         else:

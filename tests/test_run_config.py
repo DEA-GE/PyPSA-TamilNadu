@@ -192,6 +192,8 @@ def test_annual_lp_method_and_crossover_settings(tmp_path):
     assert run_selection_kwargs(config)["lp_method"] == "hipo"
     hipo = highs_solver_options("none", None, 8, lp_solver="hipo", ipm_optimality_tolerance=1e-7)
     assert hipo["solver"] == "hipo" and hipo["run_crossover"] == "on"
+    assert hipo["hipo_system"] == "augmented"
+    assert "hipo_system" not in highs_solver_options("none", None, 8, lp_solver="ipm")
     assert hipo["ipm_optimality_tolerance"] == 1e-7
     with pytest.raises(ValueError, match="basic solution"):
         etp._check_basic_solution(
