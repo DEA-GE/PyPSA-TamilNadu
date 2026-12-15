@@ -19,6 +19,7 @@ import xarray as xr
 
 from highs_solver_options import (
     DEFAULT_ROLLING_TIME_LIMIT_SECONDS,
+    default_annual_lp_solver,
     highs_solver_options,
     reset_highs_global_scheduler,
 )
@@ -1637,13 +1638,15 @@ def _run_selection(
         raise ValueError("lp_method must be 'Default', 'ipm', 'hipo' or 'simplex'")
     if lp_method != "default" and mode != "annual":
         raise ValueError("lp_method applies to the annual mode only")
-    # The annual LP defaults to the dual simplex: on the battery
-    # capacity-expansion LP, HiGHS' interior point (IPX) needed about 28 min to
-    # build its starting basis and 21 min per iteration.
-    annual_lp_solver = "simplex" if lp_method == "default" else lp_method
+    # The annual LP defaults to HiPO where available, otherwise to the dual
+    # simplex (see default_annual_lp_solver).
+    annual_lp_solver = (
+        (default_annual_lp_solver() if mode == "annual" else "simplex")
+        if lp_method == "default" else lp_method
+    )
     if solver_threads is None:
-        # No-UC simplex solves scale poorly beyond 3 threads; an explicitly
-        # chosen annual interior-point solve (IPX or HiPO) uses 8.
+        # No-UC simplex solves scale poorly beyond 3 threads; an annual
+        # interior-point solve (IPX or HiPO) uses 8.
         solver_threads = (
             8 if unit_commitment in {"full", "relaxed"}
             or (mode == "annual" and annual_lp_solver in {"ipm", "hipo"}) else 3

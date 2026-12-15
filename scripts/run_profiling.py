@@ -923,7 +923,7 @@ def optimize_profiled(
         "snapshots": int(len(network.snapshots)),
         "solver_name": solver_name,
         "solver_options": json.dumps(solver_options, default=_json_default, sort_keys=True),
-        "lp_solver": solver_options.get("solver"),
+        "lp_solver": solver_options.get("solver", solver_options.get("mip_lp_solver")),
         "threads": solver_options.get("threads"),
         "time_limit": solver_options.get("time_limit"),
         "linearized_unit_commitment": bool(create_kwargs.get("linearized_unit_commitment", False)),

@@ -1597,7 +1597,8 @@ def run_rolling_year(
                     max_time_limit_mip_gap if unit_commitment == "full" else None
                 ),
                 "solver_threads": solver_options.get("threads", solver_threads),
-                "lp_solver": solver_options.get("solver"),
+                # Full UC: the root-LP solver when HiPO is used, else empty.
+                "lp_solver": solver_options.get("solver", solver_options.get("mip_lp_solver")),
                 "simplex_strategy": solver_options.get("simplex_strategy"),
                 "solve_attempts": len(attempt_log),
                 "solve_attempt_log": "; ".join(attempt_log),
