@@ -23,6 +23,7 @@ from .metrics import _area_timeseries, coal_own_use_timeseries, generation_by_ca
 ROOT = Path(__file__).resolve().parents[2]
 EMISSION_FACTORS_FILE = ROOT / "config" / "emission_factors.yaml"
 TN_AREA_KIND = "TN balancing area"
+TN_400KV_KIND = "TN balancing area (400 kV)"
 IMPORTS_COLOR = CARRIER_COLORS["imports"]
 
 
@@ -40,10 +41,22 @@ def tn_areas(run: AnalysisRun) -> pd.Index:
     return buses.index[buses.get("kind", pd.Series("", index=buses.index)).eq(TN_AREA_KIND)]
 
 
+def tn_buses(run: AnalysisRun) -> pd.Index:
+    """All Tamil Nadu buses: the balancing areas and, in the two-level grid, their 400 kV buses."""
+    buses = run.network.buses
+    kind = buses.get("kind", pd.Series("", index=buses.index))
+    return buses.index[kind.isin([TN_AREA_KIND, TN_400KV_KIND])]
+
+
 def tn_net_imports(run: AnalysisRun) -> pd.Series:
-    """Hourly net imports into the Tamil Nadu areas (MW), after internal losses."""
+    """Hourly net imports into Tamil Nadu (MW), after internal losses.
+
+    Summed over the areas and their 400 kV buses, so the flows between the two
+    levels cancel and the plants at 400 kV count as Tamil Nadu generation, not
+    as imports.
+    """
     return _area_timeseries(run)["net_import"].reindex(
-        columns=tn_areas(run), fill_value=0.0
+        columns=tn_buses(run), fill_value=0.0
     ).sum(axis=1)
 
 

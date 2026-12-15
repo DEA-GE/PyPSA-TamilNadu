@@ -268,3 +268,21 @@ def test_co2_by_month(run):
 def test_corridor_map_draws(run):
     figure = corridor_map_figure(run, corridor_metrics(run))
     assert figure.axes
+
+
+def test_net_imports_count_plants_at_400_kv_as_tamil_nadu():
+    """Two-level grid: a plant at the area's 400 kV bus is Tamil Nadu generation, not an import."""
+    from results_analysis.emissions import tn_net_imports
+
+    network = pypsa.Network()
+    network.set_snapshots(pd.date_range("2025-04-01", periods=2, freq="h"))
+    network.add("Carrier", "AC")
+    network.add("Bus", ["A", "A 400kV", "N"], carrier="AC")
+    network.buses["kind"] = ["TN balancing area", "TN balancing area (400 kV)", "neighbouring state"]
+    network.add("Generator", "plant", bus="A 400kV", carrier="coal", p_nom=100.0, marginal_cost=1.0)
+    network.add("Generator", "outside", bus="N", carrier="coal", p_nom=500.0, marginal_cost=2.0)
+    network.add("Load", "load", bus="A", p_set=150.0)
+    network.add("Line", ["ICT", "tie"], bus0=["A 400kV", "N"], bus1=["A", "A"], s_nom=500.0, x=0.1, r=0.0)
+    network.optimize(solver_name="highs")
+    run = AnalysisRun(result_dir=Path("."), run_type="single_network", network=network, source_files=(), metadata={})
+    assert tn_net_imports(run).tolist() == pytest.approx([50.0, 50.0])
