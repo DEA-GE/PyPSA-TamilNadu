@@ -60,10 +60,18 @@ from energy_target_policy import (
     policy_tag,
     target_enabled,
 )
-from hydro_water_values import apply_hydro_energy_policy
+from hydro_water_values import (
+    add_allocation_caps,
+    add_monthly_targets,
+    apply_hydro_energy_policy,
+    hydro_mode,
+    monthly_targets as hydro_monthly_targets,
+)
+from demand_adjustment import apply_demand_adjustment
 from rooftop_solar import apply_rooftop_solar
-from exchange_trading import apply_exchange_trading
+from exchange_trading import add_exchange_volume_caps, apply_exchange_trading
 from generator_outages import (
+    add_coal_energy_floor,
     apply_outages,
     coal_own_use,
     gross_coal_for_comparison,
@@ -71,9 +79,15 @@ from generator_outages import (
 )
 from scenario_technologies import apply_technologies, network_fingerprint
 from two_level_grid import apply_two_level_grid
-from grid_outages import apply_grid_outages, write_outputs as write_grid_outage_outputs
+from grid_outages import apply_grid_outages, open_lines_out_of_service, write_outputs as write_grid_outage_outputs
+from hydro_outages import apply_hydro_outages, write_outputs as write_hydro_outage_outputs
 from ists_re_plants import apply_ists_re_plants
-from interstate_drawal_limit import add_drawal_limit, apply_drawal_limit, tag as drawal_limit_tag
+from interstate_drawal_limit import (
+    PASS_THROUGH_KEY,
+    add_drawal_limit,
+    apply_drawal_limit,
+    tag as drawal_limit_tag,
+)
 from results_analysis.loaders import load_observed_capacity
 from results_analysis.metrics import capacity_comparison
 from run_profiling import (
@@ -483,6 +497,25 @@ def _monthly_boundary_targets(parameters: pd.DataFrame, boundary: pd.Timestamp) 
     return (monthly["e_nom_mwh"].astype(float) * 0.50).rename("soc_mwh")
 
 
+def _add_cea_hydro_targets(
+    network: pypsa.Network, snapshots: pd.DatetimeIndex, committed: pd.DatetimeIndex,
+) -> None:
+    """The CEA hydro station generation over the committed days, as the rolling runs impose it.
+
+    ``weekly`` and ``monthly``: each asset's CEA month prorated to the hours
+    solved (the rolling weekly targets spread the month evenly over its days in
+    the same way); ``water_value``: the annual-LP allocation caps. Without them
+    a selected week's turbines were limited only by the measured reservoir
+    boundaries: twelve selected weeks of FY2025-26 generated 2,075 GWh of
+    hydro against 1,203 GWh in the NITI daily record (the rolling run 1,239).
+    """
+    mode = hydro_mode(network)
+    if mode in ("weekly", "monthly"):
+        add_monthly_targets(network, committed, hydro_monthly_targets())
+    else:
+        add_allocation_caps(network, snapshots, committed)
+
+
 def _carrier_energy_by_day(network: pypsa.Network) -> pd.DataFrame:
     weights = network.snapshot_weightings.generators.reindex(network.snapshots)
     weighted = network.generators_t.p.mul(weights, axis=0)
@@ -670,8 +703,12 @@ def _solve_peak_week(
                 ).sum() == float(target),
                 name=f"daily_oil_gas_energy_{date:%Y_%m_%d}",
             )
+        _add_cea_hydro_targets(active_network, active_snapshots, active_snapshots)
         add_transmission_flow_cost(active_network, active_snapshots)
         add_drawal_limit(active_network, active_snapshots)
+        open_lines_out_of_service(active_network, active_snapshots)
+        add_coal_energy_floor(active_network, active_snapshots)
+        add_exchange_volume_caps(active_network, active_snapshots)
 
     report(f"Solving peak week {dates[0].date()} to {dates[-1].date()} ...")
     started = time.perf_counter()
@@ -1150,8 +1187,12 @@ def _solve_selected_weeks(
                         expression = store_e.sel({store_dim: monthly_stores, "snapshot": snapshot})
                         active_network.model.add_constraints(expression >= target - tolerance, name=f"MonthlyHydroStore{label}Lower-{retained_dates[0]:%Y%m%d}")
                         active_network.model.add_constraints(expression <= target + tolerance, name=f"MonthlyHydroStore{label}Upper-{retained_dates[0]:%Y%m%d}")
+                _add_cea_hydro_targets(active_network, active_snapshots, retained_snapshots)
                 add_transmission_flow_cost(active_network, active_snapshots)
                 add_drawal_limit(active_network, active_snapshots)
+                open_lines_out_of_service(active_network, active_snapshots)
+                add_coal_energy_floor(active_network, active_snapshots)
+                add_exchange_volume_caps(active_network, active_snapshots)
 
             report(
                 f"Solving selected week {position}/{len(starts)}: {start.date()} to "
@@ -1533,6 +1574,7 @@ def run_selection(
     rooftop_solar: Mapping[str, Any] | None = None,
     outages: Mapping[str, Any] | None = None,
     exchange_trading: Mapping[str, Any] | None = None,
+    demand: Mapping[str, Any] | None = None,
 ) -> dict:
     """Run the 9-BA unit-commitment model for the selected horizon.
 
@@ -1614,6 +1656,7 @@ def _run_selection(
     rooftop_solar: Mapping[str, Any] | None = None,
     outages: Mapping[str, Any] | None = None,
     exchange_trading: Mapping[str, Any] | None = None,
+    demand: Mapping[str, Any] | None = None,
 ) -> dict:
     """Implementation of :func:`run_selection`; profiling is handled there.
 
@@ -1700,6 +1743,13 @@ def _run_selection(
         f"{int(base_network.generators.committable.sum())} committable, "
         f"{len(base_network.links)} links, {len(base_network.stores)} stores)."
     )
+    with profiler.phase("apply_demand_adjustment"):
+        scaled_months = apply_demand_adjustment(base_network, demand)
+    for month, row in scaled_months.iterrows():
+        report(
+            f"Demand of {month} scaled from {row.built_gwh:,.0f} to {row.target_gwh:,.0f} GWh "
+            f"(factor {row.factor:.4f}; shape within the month as built)."
+        )
     with profiler.phase("apply_technologies"):
         added_technologies = apply_technologies(base_network, technologies)
     if not added_technologies.empty:
@@ -1722,14 +1772,8 @@ def _run_selection(
             f"Rooftop solar left out: removed {len(removed_rooftop)} generators "
             f"({removed_rooftop.sum():,.1f} MW rated); the demand is net of rooftop output."
         )
-    with profiler.phase("apply_two_level_grid"):
-        grid_report = apply_two_level_grid(base_network, grid)
-    if not grid_report.empty:
-        counts = grid_report.groupby(["component", "level"]).size()
-        report(
-            "Two-level grid: "
-            + ", ".join(f"{count} {component} ({level})" for (component, level), count in counts.items())
-        )
+    # The interstate plants come before the two-level grid, which moves the
+    # plants of the interstate pooling stations to the 400 kV buses.
     with profiler.phase("apply_ists_re_plants"):
         plant_report = apply_ists_re_plants(base_network, ists_re_plants)
     seasonal_report = plant_report.attrs.get("wind_seasonal")
@@ -1745,6 +1789,14 @@ def _run_selection(
             + ", ".join(f"{technology} {mw:,.0f} MW" for technology, mw
                         in plant_report.groupby("technology").capacity_mw.sum().items())
             + " taken out of the area fleets"
+        )
+    with profiler.phase("apply_two_level_grid"):
+        grid_report = apply_two_level_grid(base_network, grid)
+    if not grid_report.empty:
+        counts = grid_report.groupby(["component", "level"]).size()
+        report(
+            "Two-level grid: "
+            + ", ".join(f"{count} {component} ({level})" for (component, level), count in counts.items())
         )
     with profiler.phase("apply_outages"):
         outage_result = apply_outages(
@@ -1771,6 +1823,10 @@ def _run_selection(
         grid_outage_result = apply_grid_outages(base_network, outages, grid)
     if grid_outage_result is not None:
         report("Transmission outages: " + " ".join(grid_outage_result.notes))
+    with profiler.phase("apply_hydro_outages"):
+        hydro_outage_result = apply_hydro_outages(base_network, outages)
+    if hydro_outage_result is not None:
+        report(" ".join(hydro_outage_result.notes))
     with profiler.phase("apply_exchange_trading"):
         trading_result = apply_exchange_trading(base_network, exchange_trading)
     if trading_result is not None:
@@ -1842,10 +1898,20 @@ def _run_selection(
         drawal_report = apply_drawal_limit(base_network, interstate)
     if not drawal_report.empty:
         report(
-            f"Tamil Nadu drawal limit ({drawal_limit_tag(base_network)}): "
+            f"Tamil Nadu drawal limit ({str((interstate or {}).get('drawal_limit', 'ttc')).upper()}): "
             f"{drawal_report.limit_mw.min():,.0f}-{drawal_report.limit_mw.max():,.0f} MW; "
             f"fixed interstate schedule leaves at least {drawal_report.headroom_mw.min():,.0f} MW "
             "for the interstate-connected stations"
+        )
+    if (base_network.meta or {}).get(PASS_THROUGH_KEY) == "blocked":
+        report(
+            "Neighbour pass-through blocked: each neighbour sends into Tamil Nadu at most its net "
+            "scheduled supply plus the exchange purchases delivered to it."
+        )
+    if (base_network.meta or {}).get(PASS_THROUGH_KEY) == "charged":
+        report(
+            "Neighbour pass-through charged: power a neighbour sends into Tamil Nadu beyond its net scheduled "
+            f"supply and exchange purchases costs {base_network.meta.get('interstate_pass_through_charge', 0):,.0f} INR/MWh."
         )
     # Lets resumable modes reject checkpoints solved with a different network.
     # The energy-target policy is not visible in the network data when targets
@@ -1918,6 +1984,8 @@ def _run_selection(
         write_outage_outputs(outage_result, output_dir)
     if grid_outage_result is not None:
         write_grid_outage_outputs(grid_outage_result, output_dir)
+    if hydro_outage_result is not None:
+        write_hydro_outage_outputs(hydro_outage_result, output_dir)
     solve_phase = profiler.phase(f"run_{mode}", unit_commitment=unit_commitment)
     with solve_phase:
         modeled, validation, solved_network = _solve_mode(
@@ -1939,6 +2007,7 @@ def _run_selection(
     validation["energy_targets"] = dict(energy_target_policy)
     validation["marginal_cost_overrides_inr_per_mwh"] = dict(cost_overrides)
     validation["rooftop_solar_removed_mw"] = float(removed_rooftop.sum())
+    validation["demand_scaled_months"] = {month: float(row.factor) for month, row in scaled_months.iterrows()}
     validation["run_name"] = run_name
     validation["solver_threads"] = solver_threads
     validation["simplex_strategy"] = simplex_strategy

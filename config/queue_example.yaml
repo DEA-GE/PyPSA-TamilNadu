@@ -1,0 +1,26 @@
+# Example queue for queue.smk: two short rolling runs, the second with an
+# extra setting. Copy it, list your runs, and start it in a terminal:
+#
+#   snakemake -s queue.smk --configfile config/queue_example.yaml --cores 2 --keep-going --rerun-incomplete --rerun-triggers mtime
+#
+# Each run: config (run config file; default common.config), set (overrides
+# as section.key=value, applied after common's) and extends (another run of
+# this queue whose config and settings come first). run.name is the run's
+# name here.
+
+# <name>.log and <name>.done of every run (relative to the repository root).
+log_dir: results/queue
+
+common:
+  config: config/runs/rolling_relaxed.yaml
+  set:
+    - rolling.max_windows=2
+    - run.resume=true
+
+runs:
+  queue_example_plain: {}
+  queue_example_floor:
+    extends: queue_example_plain
+    set:
+      - outages.enabled=true
+      - 'outages.energy_floor=["Mettur TPS"]'

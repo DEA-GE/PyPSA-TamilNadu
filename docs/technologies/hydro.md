@@ -169,7 +169,14 @@ with source and quality.
 - **Selected weeks** use the nearest observed daily storage at the start of
   each independent period and constrain the nearest observed storage at its
   end. `selected_weeks.reservoir_initial_soc_fraction` is only a fallback for
-  assets without an observed or documented proxy level.
+  assets without an observed or documented proxy level. Since December 2026
+  each selected week (and peak week) also gets the CEA station generation of
+  its seven retained days, as the rolling runs do: with `energy_targets.hydro:
+  weekly` or `monthly` each asset's CEA month prorated to those days, with
+  `water_value` the annual-LP allocation caps. Before, only the reservoir
+  boundaries limited the turbines, and twelve selected weeks generated
+  2,075 GWh of hydro against 1,203 GWh in the NITI daily record (now 1,253;
+  the rolling run 1,239 on the same days), most of the excess in the evening.
 - **Rolling runs** start from observed or labelled proxy storage on the first
   day and pass both `StorageUnit` and `Store` state between consecutive
   windows. The five directly observed water stores (Mettur, Periyar,
@@ -393,6 +400,67 @@ Limits of the method:
   a `water_value` run includes it.
 - `cap_source`-style consistency is not checked: after changing the network,
   rerun the annual LP under a new name and point `hydro_value_source` at it.
+
+### Outages (optional)
+
+With `outages.hydro: actual` (and `outages.enabled: true`) each hydro station
+keeps, day by day, the share of its capacity that was not under outage in
+FY2025-26. The record is CEA's Daily Generation Report, Sub-Report 2, which
+gives every station's capacity under outage each day
+(`data/source/cea_dgr_fy2025_26/`,
+`scripts/data_preparation/prepare_cea_hydro_gas_outages.py`). The share scales
+the `p_max_pu` of the station's turbine links, run-of-river units, the
+Suruliyar storage unit and Kadamparai's pump
+(`data/model_inputs/hydro_outage_station_components.csv`; Kundah I–V are
+reported separately and mapped to their units by size). The report gives no
+reason and no planned/forced split, so `outages.planned` and `outages.forced`
+do not apply. The default is `none`.
+
+The six cascades without flow observations (Kundah, Parsons Valley, Pykara,
+Pykara Ultimate, Moyar, Suruliyar) are left out. Their CEA energy is an
+equality target spread evenly over each month's days, and Suruliyar, out for
+whole weeks (20 May–16 June 2025, 14 February–12 March 2026), could not meet
+it: the annual LP was infeasible. Their outages average 7 MW.
+
+On average 473 of 2,178 MW of hydro was out. Most of it is three stations:
+
+| Station | Capacity (MW) | Mean out (MW) | Days with an outage |
+|---|---|---|---|
+| Kadamparai | 400 | 295 | 365 (300 MW out from May 2025) |
+| Mettur Tunnel | 200 | 97 | 252 |
+| Kodayar I | 60 | 60 | 365 (no generation all year) |
+
+Kadamparai's units are reversible, so the outages also take its pumping
+capacity: 100 of 400 MW from May. The SRLDC reports give the causes (unit 2 a
+runner problem from April to October, unit 1 a rotor earth fault from June,
+unit 4 out twice), and unit 1 has been limited to generation by repeated
+runner failures, so the pump may have had even less capacity.
+
+The hydro energy targets stay as they are: the CEA generation they come from
+already happened under these outages. The outages change how much of a
+week's energy a station can put into the peak hours. In a five-week test
+(full unit commitment, `observed` exchange trading) the average evening price
+(18–22 h) rose from 5,048 to 5,276 INR/MWh and the midday price (10–14 h)
+fell from 2,930 to 2,768, against 6,913 and 1,743 at IEX; the hourly
+correlation with IEX rose from 0.63 to 0.68. Without the outage, the model
+pumped 106 GWh at Kadamparai at midday in those five weeks and generated
+from it in the evening.
+
+Both operation scenarios ([Scenarios](../09-scenarios.md#operation-scenarios))
+use `outages.hydro: actual` since December 2026. Over the first 14 weeks of
+two full-UC year runs with the `tn_practice` coal settings (1 April–7 July
+2025), the outages lowered the average available hydro capacity from 1,974 to
+1,455 MW and Kadamparai's pumping from 253 to 91 GWh. Net exchange sales at
+midday (10–14 h) rose from 237 to 383 MW (observed 1,334), the mean hourly
+error of the exchange flows fell from 585 to 554 MW and the evening price
+(18–24 h) rose from 6,190 to 6,540 INR/MWh (IEX 7,579). Unserved energy rose
+from 9.6 to 28.6 GWh, mostly in the evenings of 21–27 April 2025 at Erode and
+Villupuram, where exchange purchases were held to the observed volumes.
+
+The record also has Tamil Nadu's gas stations
+(`type` gas), which the model does not use: with the energy targets or caps
+from the observed generation of each plant, idle plants already have no
+availability.
 
 ### Costs
 

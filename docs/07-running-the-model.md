@@ -89,6 +89,7 @@ the run's `profile/highs/` folder instead.
 | `run.mode` | Choose `daily`, `monthly`, `peak`, `selected_weeks`, `annual`, or `rolling`. The modes and their output behavior are described [below](#run-modes). |
 | `run.name` | Required. Give each study a distinct output folder name. It must start with a letter or number, have at most 80 characters, and contain only letters, numbers, `.`, `_`, or `-`. Reusing a name can reuse checkpoints or overwrite outputs in that folder. |
 | `run.reference_date` | Use a date in `YYYY-MM-DD` format within 1 April 2025–31 March 2026. `daily` runs that date; `monthly` runs every day in its month. It is ignored for the other modes. |
+| `run.operation` | `null` (the default), `cost_optimal` or `tn_practice`: the operation scenario in `config/operation/`, which sets how coal, hydro and trading are dispatched on the shared model characteristics. A run config that sets one of its settings differently is rejected; `--set` still changes one for a run. See [Operation scenarios](09-scenarios.md#operation-scenarios). |
 | `run.resume` | `true` reuses compatible completed selected-week solves or rolling checkpoints; `false` solves them again. It has no effect on daily, monthly, peak, or annual runs. Use a new `run.name` when changing study assumptions. |
 | `selected_weeks.week_starts` | For `selected_weeks` only, list one or more first days of seven-day test periods as `YYYY-MM-DD` dates. Periods must not overlap; the seven days plus warm-up and look-ahead must fit inside the model year. The dates need not be Mondays. |
 | `selected_weeks.warmup_days`, `selected_weeks.lookahead_days` | For `selected_weeks` only, set non-negative whole numbers of extra days before and after each retained week. They affect the solve but are excluded from reported comparisons. The rolling mode always uses its own seven-day accepted window plus one look-ahead day. |
@@ -101,7 +102,7 @@ the run's `profile/highs/` folder instead.
 | `solver.simplex_strategy` | For `annual` and `rolling` only: an integer overriding HiGHS' `simplex_strategy`; `null` (the default) keeps the runner's choice. |
 | `solver.parallel_workers` | Leave as `Default` to use 2 workers for independent daily, monthly, or selected-week solves. Set a positive integer to override it. Peak, annual, and rolling runs use one effective worker regardless of this setting. Active workers × effective solver threads cannot exceed the logical CPUs visible to Python. |
 | `solver.mip_rel_gap` | Target relative optimality gap for `full` mixed-integer solves; `0.01` means 1%. It is ignored by `relaxed` and `none`. |
-| `rolling.time_limit` | For `rolling` only. `Default` sets a per-attempt limit by unit commitment: 300 s for `none`, 700 s for `relaxed` (about 10× a normal coal-only relaxed week), 1,800 s for `full`. A positive number of seconds overrides it; `null` removes the limit. LP windows must still reach optimality. If a window fails, it is retried automatically: `relaxed` retries with the dual simplex; `none` and `full` retry with a different HiGHS random seed and then the serial solver. Each window's `solve_attempts` and `solve_attempt_log` record what happened. `null` disables retries, because a stalled solve never returns. It does not apply to `annual`. |
+| `rolling.time_limit` | For `rolling` only. `Default` sets a per-attempt limit by unit commitment: 300 s for `none`, 700 s for `relaxed` (about 10× a normal coal-only relaxed week), 1,800 s for `full` (a shorter limit saves little: in the `tn_practice` year runs of December 2026, 1,200 s would have saved about 0.6–0.8 h of 7–9 h but left 8–9 of 53 weeks above a 1% gap, against 2–3 at 1,800 s). A positive number of seconds overrides it; `null` removes the limit. LP windows must still reach optimality. If a window fails, it is retried automatically: `relaxed` retries with the dual simplex; `none` and `full` retry with a different HiGHS random seed and then the serial solver. Each window's `solve_attempts` and `solve_attempt_log` record what happened. `null` disables retries, because a stalled solve never returns. It does not apply to `annual`. |
 | `rolling.max_time_limit_mip_gap` | For a time-limited `rolling` run with `full` unit commitment, set the largest acceptable reported MIP gap from 0 to 1. `0.10` allows a window stopped at its time limit to be accepted only if its gap is at most 10%. This is separate from `solver.mip_rel_gap`. |
 | `rolling.max_windows` | For testing only: stop a rolling run after this many windows. Leave as `null` for a full year. |
 | `paths.network`, `paths.results_root` | Input network and output root. Relative paths are resolved from the repository root. |
@@ -113,12 +114,48 @@ the run's `profile/highs/` folder instead.
 | `energy_targets.*` | How the observed energy of oil and gas, nuclear, bio-power and small hydro is imposed: `target` (exact equalities, the default), `availability`, `must_run`, `energy_cap` or `free`, with the availability and cap settings. See [Releasing the energy targets](06-calibration.md#releasing-the-energy-targets). `energy_targets.hydro` sets how the CEA station generation of the hydro plants is imposed: `weekly` (default), `monthly` or `water_value`, with `hydro_backstop` and `hydro_value_source`. See [Water values](technologies/hydro.md#water-values-optional). |
 | `marginal_costs.*` | Marginal-cost overrides (INR/MWh) for every unit of `oil_gas`, `diesel`, `bio_power`, `nuclear` or `small_hydro`, for sensitivity runs; `null` keeps the official costs. |
 | `rooftop_solar.include` | `true` (the default) keeps grid-connected rooftop solar as supply, as built. `false` removes its nine area generators before the solve, because the demand series is already net of rooftop output. See [Rooftop solar](technologies/solar.md#rooftop-solar). |
-| `outages.*` | Coal unit availability; off by default (`outages.enabled: false`, static coal `p_max_pu` 0.85). When on, the hourly availability of the 49 committable coal units follows auxiliary consumption, demonstrated capability, the FY2025-26 maintenance and forced-outage record (or optimised maintenance and sampled outages) and, for the seven central stations, their declared capacity. See [Coal availability](technologies/coal-and-lignite.md#availability-maintenance-and-outages). `outages.nuclear: record` (the default when on) runs Kudankulam and MAPS must-run at 1 − auxiliary consumption less their recorded outages, instead of the daily nuclear target; see [Nuclear](technologies/nuclear-gas-diesel-bio.md#availability-and-outages). `outages.grid`: `none` (the default), `actual` (POWERGRID's recorded outages of inter-area circuits and 400/230 kV transformers, April–September 2025) or `optimise` (shutdowns scheduled on low residual-load days); see [Transmission outages](04-transmission-grid.md#transmission-outages-optional). |
+| `demand.monthly_energy_gwh` | Months whose nine area demands are scaled to a target energy (`"YYYY-MM": GWh`). The default scales March 2026, a copy of January in the source, to Grid-India's 12,234 GWh; `{}` keeps the demand as built. See [Demand](02-areas-and-demand.md#demand). |
+| `outages.*` | Coal unit availability; off by default (`outages.enabled: false`, static coal `p_max_pu` 0.85). When on, the hourly availability of the 49 committable coal units follows auxiliary consumption, demonstrated capability, the FY2025-26 maintenance and forced-outage record (or optimised maintenance and sampled outages) and, for the seven central stations, their declared capacity. See [Coal availability](technologies/coal-and-lignite.md#availability-maintenance-and-outages). `outages.nuclear: record` (the default when on) runs Kudankulam and MAPS must-run at 1 − auxiliary consumption less their recorded outages, instead of the daily nuclear target; see [Nuclear](technologies/nuclear-gas-diesel-bio.md#availability-and-outages). `outages.grid`: `none` (the default), `actual` (POWERGRID's recorded outages of inter-area circuits and 400/230 kV transformers, April–September 2025) or `optimise` (shutdowns scheduled on low residual-load days); see [Transmission outages](04-transmission-grid.md#transmission-outages-optional). `outages.hydro`: `none` (the default) or `actual` (each hydro station's daily capacity under outage from CEA's daily generation report); see [Hydro outages](technologies/hydro.md#outages-optional). `outages.must_run`: coal plants that run at their availability in every hour (empty by default), scaled per plant by `outages.must_run_share` (defaults: Tamil Nadu's scheduled share of its entitlement at the NLC lignite stations), or for central stations on Tamil Nadu's observed daily curve with `outages.must_run_profile` (null by default); `outages.on_bar`: central stations whose units never stop, at least the station's technical minimum (`on_bar_min_load`, 0.55 of declared capacity, less the other states' observed schedule) and on cost above it (empty by default); `outages.energy_floor`: coal plants that must produce their observed weekly energy (empty by default); `outages.output_cap`: coal plants capped in every hour at their best observed day of the month (empty by default); `outages.off_all_year`: coal plants with no output and no commitment decision (empty by default); `outages.daily_energy`: coal plants fixed at their observed daily energy on Tamil Nadu's daily schedule shape of `outages.daily_energy_shape_stations` (Vallur and NTPL; empty by default); the floor, cap and daily energy count a plant's observed energy net of its REA exports (`outages.export_mapping`, `outages.export_hourly`); see [Must-run plants](technologies/coal-and-lignite.md#availability-maintenance-and-outages). |
 | `grid.*` | `grid.two_level: true` gives every Tamil Nadu area a 400 kV bus joined to its existing bus by the area's 400/230 and 400/110 kV transformers (N-1), splits corridors and ties by circuit voltage and moves 400/765 kV plants up; off by default. See [Two voltage levels](04-transmission-grid.md#two-voltage-levels-per-balancing-area-optional). |
 | `interstate.*` | `interstate.drawal_limit`: `ttc` (the default) limits Tamil Nadu's drawal from the interstate grid in every hour to Grid-India's declared total transfer capability of the month, `atc` to the available transfer capability, `none` leaves only the per-tie ratings. See [Tamil Nadu import limit](05-imports-and-exports.md#tamil-nadu-import-limit-grid-india). |
 | `exchange_trading.*` | `exchange_trading.enabled: true` takes Tamil Nadu's observed power-exchange trades out of the fixed interstate schedule and lets the model buy and sell at the hourly IEX price of Tamil Nadu's bid area; off by default. See [Exchange trading](05-imports-and-exports.md#exchange-trading-at-iex-prices-optional). |
 | `ists_re_plants.*` | `ists_re_plants.enabled: true` runs the 13 interstate-connected wind and solar plants at Tuticorin, Karur and Pugalur on their FY2025-26 output and shrinks the area fleets by their capacity; `ists_re_plants.wind_seasonal: true` reshapes every other wind generator to the plants' monthly pattern. Both off by default. See [Interstate wind and solar plants](technologies/wind.md#interstate-wind-and-solar-plants-on-their-real-output-optional). |
-| `technologies.*` | Batteries and offshore wind added for a scenario; empty by default, so runs use the model as it is. See [Scenarios](09-scenarios.md#running-scenarios). |
+| `technologies.*` | Batteries and offshore wind added for a scenario; empty by default, so runs use the model as it is. See [Scenarios](09-scenarios.md#running-investment-scenarios). |
+
+## Queueing runs
+
+Long runs are started in a terminal of their own, not from an editor or an
+agent session, so they keep going when that session ends. Several runs are
+queued with Snakemake and `queue.smk`: a queue file lists each run's config
+file and overrides, and Snakemake solves up to `--cores` of them side by side.
+
+```powershell
+snakemake -s queue.smk --configfile config/queue_example.yaml --cores 3 --keep-going --rerun-incomplete --rerun-triggers mtime
+snakemake -s queue.smk --configfile config/queue_example.yaml --cores 3 -n   # list what would run
+```
+
+```yaml
+log_dir: results/queue          # <name>.log and <name>.done of every run
+common:                         # every run, before its own settings
+  config: config/runs/reference_annual_lp.yaml
+  set: [run.mode=rolling, formulation.unit_commitment=full, run.resume=true]
+runs:
+  floor_year:                   # the run name (run.name)
+    set: ['outages.energy_floor=["Mettur TPS"]']
+  cap_year:
+    extends: floor_year         # floor_year's config and settings, then its own
+    set: ['outages.output_cap=["Mettur TPS"]']
+```
+
+Each run takes one of the `--cores` slots: a unit-commitment window uses
+about one core whatever `solver.threads` says (1.1 cores on average in the
+FY2025-26 full-UC year runs). Runs earlier in the file start first. A run
+writes `<name>.log` to `log_dir` and, when it finishes, `<name>.done`. A run
+that stops (an error, Ctrl+C, a closed terminal) has no `.done`, so the next
+invocation starts it again, and with `run.resume: true` a rolling run
+continues from its last finished window. Runs with a `.done` are skipped;
+delete it to run one again. `--rerun-triggers mtime` keeps finished runs from
+running again when the queue file changes.
 
 ### Solver defaults and HiPO
 

@@ -3,6 +3,7 @@
 #   snakemake --cores 8                                    every scenario
 #   snakemake --cores 8 --config scenarios=[baseline,battery]
 #   snakemake --cores 8 -n                                 show what would run
+#   snakemake --cores 8 --config operation=cost_optimal    on the other operation scenario
 #
 # Values can be changed for one invocation with --config key=value.
 
@@ -11,7 +12,12 @@
 scenario_dir: config/scenarios
 # Scenarios to run, by file name without .yaml; empty runs them all.
 scenarios: []
-# Where each scenario's runs and the cross-scenario comparison are written.
+# Operation scenario every scenario runs on (config/operation/<name>.yaml):
+# tn_practice (coal, hydro and trading as Tamil Nadu ran them in FY2025-26) or
+# cost_optimal (dispatch on cost as far as the data allow); empty for neither.
+operation: tn_practice
+# Where each scenario's runs and the cross-scenario comparison are written,
+# in a subfolder per operation scenario.
 results_dir: results/scenarios
 # Scenario the others are compared with in the effects reports.
 baseline_scenario: baseline

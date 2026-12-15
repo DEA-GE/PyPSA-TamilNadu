@@ -175,3 +175,105 @@ def test_srldc_outages_repeating_a_powergrid_outage_are_dropped():
     merged = prep.merge_sources(powergrid, srldc)
     assert merged.source.tolist() == ["powergrid", "srldc", "srldc"]
     assert merged.start.tolist()[1:] == [pd.Timestamp("2025-05-03 09:00"), pd.Timestamp("2025-05-01 09:00")]
+
+
+def test_left_out_pooling_transformers_are_not_mapped_to_the_area(monkeypatch, tmp_path):
+    import two_level_grid
+
+    assert go.DEDICATED_KEY == two_level_grid.DEDICATED_KEY
+    n, circuits, units = _network()
+    units = pd.concat([units, pd.DataFrame({"bus": ["P1", "P1"], "kv": ["400/230"] * 2, "ict_id": [1, 2],
+                                            "mva": [500.0, 500.0], "area": ["A"] * 2})], ignore_index=True)
+    n.meta = {go.DEDICATED_KEY: ["P1"]}
+    record = _record(a={"kind": "ict", "category": "forced", "bus": "P1", "ict_id": 1, "ict_kv": "400/230",
+                        "start": pd.Timestamp("2025-04-02 00:00"), "end": pd.Timestamp("2025-04-02 02:00")})
+    path = tmp_path / "record.csv"
+    record.to_csv(path, index=False)
+    units_path = tmp_path / "units.csv"
+    units.to_csv(units_path, index=False)
+    monkeypatch.setattr("two_level_grid.read_circuits", lambda path: circuits)
+
+    elements = go.modelled_elements(n, circuits, units)
+    go.apply_grid_outages(n, {"enabled": True, "grid": "actual", "grid_record": str(path),
+                              "planned": "actual", "forced": "actual"},
+                          {"transformers": str(units_path), "transformer_n_minus_1": "substation"})
+
+    assert not elements.bus.eq("P1").any()
+    limit = n.get_switchable_as_dense("Line", "s_max_pu")["A" + go.ICT_SUFFIX]
+    assert limit.eq(0.5).all()
+
+
+def test_sps_relief_keeps_its_share_when_a_unit_is_out(monkeypatch, tmp_path):
+    n, circuits, units = _network()
+    # S1: 315 + 315 + 500 MVA. N-1 with 95 MW relief (100 MVA at pf 0.95): 630 + 100 = 730.
+    # With the 500 MVA unit out: 315 + 100 = 415.
+    record = _record(a={"kind": "ict", "category": "forced", "bus": "S1", "ict_id": 3, "ict_kv": "400/230",
+                        "start": pd.Timestamp("2025-04-02 00:00"), "end": pd.Timestamp("2025-04-02 02:00")})
+    path = tmp_path / "record.csv"
+    record.to_csv(path, index=False)
+    units_path = tmp_path / "units.csv"
+    units.to_csv(units_path, index=False)
+    monkeypatch.setattr("two_level_grid.read_circuits", lambda path: circuits)
+    go.apply_grid_outages(n, {"enabled": True, "grid": "actual", "grid_record": str(path),
+                              "planned": "actual", "forced": "actual"},
+                          {"transformers": str(units_path), "transformer_n_minus_1": "substation",
+                           "transformer_power_factor": 0.95, "transformer_sps_relief_mw": {"S1": 95.0}})
+    limit = n.get_switchable_as_dense("Line", "s_max_pu")["A" + go.ICT_SUFFIX]
+    assert limit["2025-04-02 01:00"] == pytest.approx(0.5 * 415.0 / 730.0)
+
+
+def _triangle(open_hook: bool, drop_line: bool = False) -> pypsa.Network:
+    """A -> C through the direct line or through B. The direct line is out in the second hour."""
+    n = pypsa.Network()
+    n.set_snapshots(HOURS[:2])
+    for bus in ("A", "B", "C"):
+        n.add("Bus", bus, v_nom=400.0)
+    n.add("Line", "A–B", bus0="A", bus1="B", x=10.0, s_nom=1000.0)
+    n.add("Line", "B–C", bus0="B", bus1="C", x=10.0, s_nom=1000.0)
+    if not drop_line:
+        n.add("Line", "A–C", bus0="A", bus1="C", x=10.0, s_nom=1000.0)
+        n.lines_t.s_max_pu["A–C"] = pd.Series([1.0, 0.0], index=n.snapshots)
+    n.add("Generator", "gen", bus="A", p_nom=1000.0, marginal_cost=10.0)
+    n.add("Generator", "shed", bus="C", p_nom=1000.0, marginal_cost=10_000.0)
+    n.add("Load", "load", bus="C", p_set=300.0)
+    n.optimize(solver_name="highs", extra_functionality=go.open_lines_out_of_service if open_hook else None)
+    return n
+
+
+def test_line_with_every_circuit_out_leaves_the_voltage_law():
+    # Without the hook the zero-flow line holds A and C at the same angle, so
+    # nothing can reach C through B and the load is shed.
+    locked = _triangle(open_hook=False)
+    assert locked.generators_t.p.loc[HOURS[1], "shed"] == pytest.approx(300.0)
+    opened = _triangle(open_hook=True)
+    assert opened.generators_t.p.loc[HOURS[1], "shed"] == pytest.approx(0.0, abs=1e-6)
+    without = _triangle(open_hook=False, drop_line=True)
+    flows = opened.lines_t.p0.loc[HOURS[1], ["A–B", "B–C"]]
+    assert flows.to_numpy() == pytest.approx(without.lines_t.p0.loc[HOURS[1], ["A–B", "B–C"]].to_numpy())
+    assert opened.lines_t.p0.loc[HOURS[1], "A–C"] == pytest.approx(0.0, abs=1e-6)
+    # In service, the line takes its share: 2/3 direct, 1/3 through B.
+    assert opened.lines_t.p0.loc[HOURS[0], "A–C"] == pytest.approx(200.0)
+    assert opened.lines_t.p0.loc[HOURS[0], "A–B"] == pytest.approx(100.0)
+
+
+@pytest.mark.parametrize("rule, category, expected", [
+    ("n_minus_1", "forced", 0.25),  # 315 + 315 left, one more dropped: 315 of 630
+    ("rating", "forced", 0.5),      # the outage is the contingency: 630 of 630
+    ("rating", "planned", 0.25),    # planned outages keep N-1
+])
+def test_forced_outage_rule_for_the_units_left(monkeypatch, tmp_path, rule, category, expected):
+    n, circuits, units = _network()
+    record = _record(a={"kind": "ict", "category": category, "bus": "S1", "ict_id": 3, "ict_kv": "400/230",
+                        "start": pd.Timestamp("2025-04-02 00:00"), "end": pd.Timestamp("2025-04-02 02:00")})
+    path = tmp_path / "record.csv"
+    record.to_csv(path, index=False)
+    units_path = tmp_path / "units.csv"
+    units.to_csv(units_path, index=False)
+    monkeypatch.setattr("two_level_grid.read_circuits", lambda path: circuits)
+    go.apply_grid_outages(n, {"enabled": True, "grid": "actual", "grid_record": str(path),
+                              "planned": "actual", "forced": "actual"},
+                          {"transformers": str(units_path), "transformer_n_minus_1": "substation",
+                           "transformer_forced_outage": rule})
+    limit = n.get_switchable_as_dense("Line", "s_max_pu")["A" + go.ICT_SUFFIX]
+    assert limit["2025-04-02 01:00"] == pytest.approx(expected)
+    assert limit["2025-04-02 03:00"] == pytest.approx(0.5)

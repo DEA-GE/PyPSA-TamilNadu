@@ -1,0 +1,25 @@
+month,fiscal_year,domestic_price_usd_per_mmbtu,apm_ceiling_usd_per_mmbtu,apm_price_usd_per_mmbtu,inr_per_usd,apm_price_inr_per_mmbtu,price_source
+2023-04,2023-24,,6.5,6.5,81.9685,532.8,"PPAC notification for 8-30 April 2023 (scan, not read); APM at the ceiling under the pricing of 7 April 2023"
+2023-05,2023-24,8.27,6.5,6.5,82.2977,534.94,PPAC notification
+2023-06,2023-24,7.58,6.5,6.5,82.2252,534.46,PPAC notification
+2023-07,2023-24,7.48,6.5,6.5,82.1565,534.02,PPAC notification
+2023-08,2023-24,7.85,6.5,6.5,82.8122,538.28,PPAC notification
+2023-09,2023-24,8.6,6.5,6.5,83.07,539.95,PPAC notification
+2023-10,2023-24,,6.5,6.5,83.2162,540.91,not read; APM at the ceiling (formula price above US$7.4 in every month read)
+2023-11,2023-24,9.12,6.5,6.5,83.266,541.23,PPAC notification
+2023-12,2023-24,8.47,6.5,6.5,83.254,541.15,PPAC notification
+2024-01,2023-24,,6.5,6.5,83.1119,540.23,not read; APM at the ceiling (formula price above US$7.4 in every month read)
+2024-02,2023-24,,6.5,6.5,82.9485,539.17,not read; APM at the ceiling (formula price above US$7.4 in every month read)
+2024-03,2023-24,8.17,6.5,6.5,83.0214,539.64,PPAC notification
+2025-04,2025-26,7.26,6.75,6.75,85.5768,577.64,PPAC notification
+2025-05,2025-26,6.93,6.75,6.75,85.2462,575.41,PPAC notification
+2025-06,2025-26,6.41,6.75,6.41,85.8765,550.47,PPAC notification
+2025-07,2025-26,6.89,6.75,6.75,86.1714,581.66,PPAC notification
+2025-08,2025-26,7.02,6.75,6.75,87.5695,591.09,PPAC notification
+2025-09,2025-26,6.99,6.75,6.75,88.3214,596.17,PPAC notification
+2025-10,2025-26,6.96,6.75,6.75,88.3691,596.49,PPAC notification
+2025-11,2025-26,6.55,6.75,6.55,88.8444,581.93,PPAC notification
+2025-12,2025-26,6.48,6.75,6.48,90.035,583.43,PPAC notification
+2026-01,2025-26,6.25,6.75,6.25,90.9025,568.14,FIPI Policy & Economic Report (PPAC notice is a scan)
+2026-02,2025-26,6.21,6.75,6.21,90.7458,563.53,FIPI Policy & Economic Report (PPAC notice is a scan)
+2026-03,2025-26,6.81,6.75,6.75,92.8182,626.52,FIPI Policy & Economic Report (PPAC notice is a scan)

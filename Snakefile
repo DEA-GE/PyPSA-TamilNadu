@@ -1,10 +1,14 @@
 """Scenario workflow for the Tamil Nadu nine-balancing-area model.
 
-Every config in config/scenarios/ is a scenario (see config/workflow.yaml):
+Every config in config/scenarios/ is a scenario (see config/workflow.yaml).
+Each runs on top of the operation scenario of config/workflow.yaml
+(operation: tn_practice or cost_optimal, config/operation/), which sets how
+plants and trades are dispatched; results go to <results_dir>/<operation>/:
 
     snakemake --cores 8                                      all scenarios
     snakemake --cores 8 --config scenarios=[baseline,battery]
     snakemake --cores 8 -n                                   show what would run
+    snakemake --cores 8 --config operation=cost_optimal      on the other operation scenario
 
 For each scenario:
 
@@ -43,7 +47,10 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from scenario_technologies import has_optimised_sites, load_parameters  # noqa: E402
 
 SCENARIO_DIR = Path(config["scenario_dir"])
-RESULTS = Path(config["results_dir"])
+# Operation scenario every scenario runs on (config/operation/<name>.yaml).
+OPERATION = config.get("operation") or None
+RESULTS = Path(config["results_dir"]) / OPERATION if OPERATION else Path(config["results_dir"])
+OPERATION_OVERRIDES = [f"run.operation={OPERATION}"] if OPERATION else []
 OVERRIDES = list(config.get("overrides") or [])
 EXPANSION = config.get("capacity_expansion") or {}
 THREADS = int(config.get("threads_per_run", 8))
@@ -72,11 +79,20 @@ def _scenario_file(name):
     return SCENARIO_DIR / f"{name}.yaml"
 
 
-def _technologies(name):
-    """The scenario's technologies section on top of the defaults."""
+def _section(name, section):
+    """One section of the scenario's config on top of the operation scenario and the defaults."""
     raw = yaml.safe_load(_scenario_file(name).read_text(encoding="utf-8")) or {}
     defaults = yaml.safe_load((ROOT / "config" / "defaults.yaml").read_text(encoding="utf-8"))
-    return {**defaults["technologies"], **(raw.get("technologies") or {})}
+    operation = {}
+    if OPERATION:
+        path = ROOT / "config" / "operation" / f"{OPERATION}.yaml"
+        operation = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return {**defaults[section], **(operation.get(section) or {}), **(raw.get(section) or {})}
+
+
+def _technologies(name):
+    """The scenario's technologies section on top of the defaults."""
+    return _section(name, "technologies")
 
 
 def optimises(name):
@@ -84,10 +100,8 @@ def optimises(name):
 
 
 def _outages(name):
-    """The scenario's outages section on top of the defaults."""
-    raw = yaml.safe_load(_scenario_file(name).read_text(encoding="utf-8")) or {}
-    defaults = yaml.safe_load((ROOT / "config" / "defaults.yaml").read_text(encoding="utf-8"))
-    return {**defaults["outages"], **(raw.get("outages") or {})}
+    """The scenario's outages section on top of the operation scenario and the defaults."""
+    return _section(name, "outages")
 
 
 def schedules_maintenance(name):
@@ -112,6 +126,8 @@ def scenario_inputs(wildcards):
     """Files a scenario's runs depend on, so edits trigger a rerun."""
     technologies = _technologies(wildcards.scenario)
     files = [_scenario_file(wildcards.scenario), "config/defaults.yaml"]
+    if OPERATION:
+        files.append(f"config/operation/{OPERATION}.yaml")
     if technologies.get("data"):
         files.append(technologies["data"])
     profiles = (load_parameters(technologies).get("offshore_wind") or {}).get("profiles")
@@ -151,6 +167,7 @@ rule maintenance_schedule:
             [
                 sys.executable, "scripts/schedule_maintenance.py",
                 str(_scenario_file(wildcards.scenario)), str(output[0]), "--threads", str(threads),
+                *[argument for item in OPERATION_OVERRIDES for argument in ("--set", item)],
             ],
             check=True,
         )
@@ -166,6 +183,7 @@ rule capacity_expansion:
     params:
         overrides=lambda wildcards: [
             "run.name=capacity_expansion",
+            *OPERATION_OVERRIDES,
             "run.mode=annual",
             "formulation.unit_commitment=none",
             f"paths.results_root={(RESULTS / wildcards.scenario).as_posix()}",
@@ -196,6 +214,7 @@ rule operation:
     params:
         overrides=lambda wildcards: [
             "run.name=operation",
+            *OPERATION_OVERRIDES,
             f"paths.results_root={(RESULTS / wildcards.scenario).as_posix()}",
             *_schedule_override(wildcards.scenario),
             *OVERRIDES,

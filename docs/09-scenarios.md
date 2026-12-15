@@ -1,14 +1,59 @@
 [Model guide](README.md) › **9 Scenarios**
 
-# Scenarios: batteries and offshore wind
+# Scenarios: operation, batteries and offshore wind
 
-Scenarios add technologies to the model: batteries in any balancing area and
-offshore wind off Tirunelveli. Their assumptions are in
-[Battery storage](technologies/storage.md) and
-[Offshore wind](technologies/wind.md#offshore-wind-scenario); this chapter
-explains how to run them.
+The model has two kinds of scenario, which are not mixed:
 
-## Running scenarios
+- **Operation scenarios** set how plants and trades are dispatched: on cost
+  as far as the data allow, or as Tamil Nadu ran them in FY2025-26.
+- **Investment scenarios** add technologies on top of an operation scenario:
+  batteries in any balancing area and offshore wind off Tirunelveli. Their
+  assumptions are in [Battery storage](technologies/storage.md) and
+  [Offshore wind](technologies/wind.md#offshore-wind-scenario).
+
+## Operation scenarios
+
+An operation scenario is a file in `config/operation/`, selected with
+`run.operation` in a run config or on the command line:
+
+```powershell
+python scripts/run_model.py config/runs/rolling_full_uc.yaml --set run.operation=tn_practice
+python scripts/run_model.py config/runs/rolling_full_uc.yaml --set run.operation=cost_optimal
+```
+
+| Setting | `cost_optimal` | `tn_practice` |
+| --- | --- | --- |
+| NLC lignite stations | Unit commitment on cost | Must-run at Tamil Nadu's scheduled share of their availability (90–96%) |
+| Central coal stations (Vallur, NTPL) | Unit commitment on cost | Never stop while available: at least the station's technical minimum (55% of declared capacity, less the other states' observed schedule), cost decides the rest (`outages.on_bar`) |
+| State and private coal plants (8) | Unit commitment on cost | At least their observed energy each week, at most their best observed day of the month in every hour |
+| Gas and biomass | On cost, within their observed monthly fuel (`energy_targets: energy_cap`, as in CEA's planning studies) | Observed energy: gas every day, biomass every month (`target`) |
+| Large hydro | Weekly water values of the reference annual LP (`energy_targets.hydro: water_value`) | Each station's observed CEA energy every week (`weekly`) |
+| Exchange trading | At the IEX price: each week at most the observed weekly purchases and sales (`volume_cap: weekly`), each hour at most the week's busiest observed hour (`limit: weekly_max`) | Each hour at most the observed purchases and sales (`limit: observed`) |
+| Evening bilateral imports | Bought at the CERC peak contract price (`bilateral: dispatchable`) | Observed schedule (`bilateral: fixed`) |
+
+Both scenarios share the model characteristics: the two-level grid with
+substation N-1, Grid-India's import limit (TTC), the pass-through charge,
+the interstate wind and solar plants on their real output, coal, nuclear and
+large hydro outages and POWERGRID's transmission outages, nuclear at its availability,
+small hydro at its observed availability, and exchange trading at IEX
+prices. `tests/test_operation_scenarios.py` checks that the two files differ
+only in the settings in the table.
+
+`tn_practice` reproduces FY2025-26 operation. Its coal settings come from the
+December 2026 tests: of the variants tested over 12 weeks, it came closest to
+the observed exchange flows (see
+[Coal and lignite](technologies/coal-and-lignite.md)). `cost_optimal` shows
+what the same system would do if every plant and trade followed cost.
+
+The scenario's settings are applied after `config/defaults.yaml` and before
+the run config. A run config that sets one of them to another value is
+rejected, so a run cannot mix the two scenarios by accident; `--set` still
+changes a setting for one run. The run's saved `run_config.yaml` names the
+scenario in its header and contains all its settings, so it repeats the run
+exactly. `run.operation: null` (the default) applies neither scenario, so the
+run configs in `config/runs/` keep their own settings.
+
+## Running investment scenarios
 
 Scenarios add technologies to the model and are run with
 [Snakemake](https://snakemake.readthedocs.io/). Each scenario is one config file
@@ -16,14 +61,16 @@ in `config/scenarios/`; add a scenario by adding a file there.
 
 | File | Scenario |
 | --- | --- |
-| `baseline.yaml` | The model as it is |
+| `baseline.yaml` | The model on the operation scenario, without added technologies |
 | `battery.yaml` | Baseline plus 2-hour lithium-ion batteries, capacity optimised in all nine balancing areas |
 | `offshore_wind.yaml` | Baseline plus offshore wind (IEA 15 MW turbines) in Tirunelveli |
 | `battery_offshore_wind.yaml` | Baseline plus both |
 
 A scenario config is a run config (any section of `config/defaults.yaml`)
-plus a `technologies` section. All four use the same operational settings as
-`config/runs/rolling_relaxed.yaml`, so their results compare like for like.
+plus a `technologies` section. All four run on the operation scenario set in
+`config/workflow.yaml` (`operation: tn_practice` by default) and use the run
+settings of `config/runs/rolling_relaxed.yaml`, so their results compare like
+for like.
 The offshore-wind capacity settings are examples to replace with the
 project data. Each site's capacity is either fixed or optimised:
 
@@ -70,6 +117,7 @@ Run the scenarios:
 snakemake --cores 8                                       # every scenario
 snakemake --cores 8 --config scenarios=[baseline,battery] # a selection
 snakemake --cores 8 -n                                    # list what would run
+snakemake --cores 8 --config operation=cost_optimal       # on the cost-optimisation scenario
 snakemake --cores 8 --config 'overrides=["rolling.max_windows=2"]'   # quick test
 ```
 
@@ -78,24 +126,24 @@ For each scenario the workflow:
 0. **Maintenance schedule** (only with `outages.planned: optimise`): PyPSA
    chooses the coal units' maintenance dates once, on the base network without
    the scenario's technologies, and saves them to
-   `results/scenarios/<scenario>/maintenance_schedule.csv`; both runs below use
+   `results/scenarios/<operation>/<scenario>/maintenance_schedule.csv`; both runs below use
    it, so scenarios with the same outage settings share the same dates.
 1. **Capacity expansion** (only if a site is `optimise`): solves the full year
    as one LP without unit commitment (`run.mode: annual`), with the optimised
    capacities as decision variables, and saves the chosen capacities to
-   `results/scenarios/<scenario>/optimised_capacities.csv`. Rolling, monthly and
+   `results/scenarios/<operation>/<scenario>/optimised_capacities.csv`. Rolling, monthly and
    selected-week runs solve periods separately and could not choose one
    capacity for the year, so capacities are sized in this one continuous LP.
 2. **Operation**: runs the scenario's own settings (here the rolling year with
    relaxed unit commitment) with those capacities fixed
    (`technologies.fixed_capacities`). Results and the report are in
-   `results/scenarios/<scenario>/<mode label>/operation/`.
+   `results/scenarios/<operation>/<scenario>/<mode label>/operation/`.
 3. **Comparison**: writes headline tables of all scenarios side by side to
-   `results/scenarios/comparison/`: system metrics, generation and capacity by
+   `results/scenarios/<operation>/comparison/`: system metrics, generation and capacity by
    carrier, operating costs, and the capacities each scenario added.
 4. **Effects**: for every scenario other than the baseline (when the baseline
    runs too), quantifies what its added technologies change, in
-   `results/scenarios/effects/<scenario>/effects_report.html` with the tables as
+   `results/scenarios/<operation>/effects/<scenario>/effects_report.html` with the tables as
    CSV. For offshore wind: available, generated and curtailed energy, capacity
    factor, market value and capture ratio; what each MWh of offshore wind
    replaces (by carrier, in net imports into Tamil Nadu, and in onshore
@@ -116,8 +164,8 @@ For each scenario the workflow:
    `python scripts/workflow/scenario_effects.py <baseline summary> <scenario summary> <output folder>`.
 
 Each run records where it wrote its results in
-`results/scenarios/<scenario>/<capacity_expansion|operation>.yaml`. Snakemake
-reruns a scenario when its config, `config/defaults.yaml`,
+`results/scenarios/<operation>/<scenario>/<capacity_expansion|operation>.yaml`. Snakemake
+reruns a scenario when its config, the operation scenario's file, `config/defaults.yaml`,
 `config/technologies.yaml`, the profile file, the outage inputs (when
 `outages.enabled`) or the `model/` network changes.
 Workflow settings, including extra run settings for every scenario, are in

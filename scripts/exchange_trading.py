@@ -30,13 +30,38 @@ price, while the contracted part (long-term, GNA, T-GNA, REMC) stays fixed:
   further steps with non-decreasing adders form a convex merit-order curve,
   so the problem stays a linear programme.
 
-Two trade limits are available (``limit``): ``headroom`` leaves the volume to
-the steps and to the interconnector capacity not used by the fixed flows;
+Three trade limits are available (``limit``): ``headroom`` leaves the volume
+to the steps and to the interconnector capacity not used by the fixed flows;
 ``observed`` caps each hour's imports and exports at the observed exchange
-imports and exports, filled step by step.
+imports and exports, filled step by step; ``weekly_max`` caps each hour's
+imports and exports at the largest hourly import and export observed in its
+calendar week (Monday to Sunday), so the exchange price decides in which hours
+of the week the state trades, up to volumes it actually traded that week.
+
+``volume_cap`` adds a cap on the traded energy on top of the hourly limit:
+``daily`` caps each day's purchases and sales at the state's observed
+exchange purchases and sales of that day, ``weekly`` each week's. A weekly
+cap covers a rolling window's committed days (Monday-to-Sunday weeks in other
+solves); a look-ahead day gets its own day's volume. The price then decides
+when in the day or week the state trades, but not how much more it trades
+than it did. The caps are added to each solve by
+:func:`add_exchange_volume_caps`.
 
 The network must use the metered interchange basis (the default build): the
 transaction-only basis does not contain the exchange trades.
+
+Bilateral purchases (``bilateral``): Tamil Nadu's short-term bilateral
+imports (T-GNA in SRPC's composite schedule, ``bilateral_trades``) are part
+of the fixed schedule, so their contract price never sets a price in the
+model. ``dispatchable`` takes the observed bilateral imports in the hours
+``bilateral_hours`` (default 18-24 h, the evening block of Tamil Nadu's
+short-term tenders) out of the fixed schedule the same way, and adds a
+``Bilateral`` bus with one-way buy links (the same access charge and gateway
+shares as exchange purchases) and a supply up to the observed MW of each
+hour, at the month's contract price (``bilateral_price``, column
+``bilateral_price_column``: CERC's monthly sale price of peak-hour contracts
+through traders, all India, by default). The model then buys that power only
+when it needs it at that price.
 """
 
 from __future__ import annotations
@@ -48,6 +73,7 @@ from typing import Any
 
 import pandas as pd
 import pypsa
+import xarray as xr
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKET_BUS = "IEX"
@@ -55,10 +81,25 @@ REVERSAL_PREFIX = "interstate_exchange_observed_trades_"
 IMPORT_CARRIER = "exchange_import"
 EXPORT_CARRIER = "exchange_export"
 LINK_CARRIER = "exchange_access"
-LIMIT_CHOICES = ("headroom", "observed")
+GATEWAY_SPLIT_KEY = "exchange_gateway_split"
+LIMIT_CHOICES = ("headroom", "observed", "weekly_max")
+VOLUME_CAP_CHOICES = ("none", "daily", "weekly")
+VOLUME_CAP_META = "exchange_volume_cap"
+TRADE_COLUMNS = {"import": "exchange_import_mw", "export": "exchange_export_mw"}
+BILATERAL_CHOICES = ("fixed", "dispatchable")
+BILATERAL_BUS = "Bilateral"
+BILATERAL_CARRIER = "bilateral_import"
+BILATERAL_REVERSAL_PREFIX = "interstate_bilateral_observed_purchases_"
+BILATERAL_DEFAULTS = {
+    "bilateral": "fixed",
+    "bilateral_trades": "data/model_inputs/tn_bilateral_trades_FY2025_26.csv",
+    "bilateral_hours": [18, 24],
+    "bilateral_price": "data/source/cerc_short_term_market_fy2025_26/cerc_short_term_market_monthly_fy2025_26.csv",
+    "bilateral_price_column": "trader_peak",
+}
 SECTION_KEYS = {
     "enabled", "limit", "price", "trades", "gateway_shares", "access_charge_inr_per_mwh",
-    "import_steps", "export_steps",
+    "import_steps", "export_steps", "volume_cap", *BILATERAL_DEFAULTS,
 }
 
 
@@ -111,6 +152,12 @@ def validate_section(section: Mapping[str, Any]) -> dict[str, Any]:
     if limit not in LIMIT_CHOICES:
         raise ExchangeTradingError(f"exchange_trading.limit must be one of {list(LIMIT_CHOICES)}, got {settings.get('limit')!r}")
     settings["limit"] = limit
+    volume_cap = str(settings.get("volume_cap", "none")).strip().lower()
+    if volume_cap not in VOLUME_CAP_CHOICES:
+        raise ExchangeTradingError(
+            f"exchange_trading.volume_cap must be one of {list(VOLUME_CAP_CHOICES)}, got {settings.get('volume_cap')!r}"
+        )
+    settings["volume_cap"] = volume_cap
     for key in ("price", "trades", "gateway_shares"):
         if not settings.get(key):
             raise ExchangeTradingError(f"exchange_trading.{key} must name a CSV file")
@@ -121,7 +168,43 @@ def validate_section(section: Mapping[str, Any]) -> dict[str, Any]:
     settings["access_charge_inr_per_mwh"] = float(charge)
     settings["import_steps"] = _validate_steps("import_steps", settings.get("import_steps"))
     settings["export_steps"] = _validate_steps("export_steps", settings.get("export_steps"))
+    settings = {**BILATERAL_DEFAULTS, **settings}
+    settings["bilateral"] = str(settings["bilateral"]).strip().lower()
+    if settings["bilateral"] not in BILATERAL_CHOICES:
+        raise ExchangeTradingError(f"exchange_trading.bilateral must be one of {list(BILATERAL_CHOICES)}")
+    hours = settings["bilateral_hours"]
+    if (not isinstance(hours, (list, tuple)) or len(hours) != 2
+            or not all(isinstance(h, int) and not isinstance(h, bool) for h in hours)
+            or not 0 <= hours[0] < hours[1] <= 24):
+        raise ExchangeTradingError("exchange_trading.bilateral_hours must be [start, end] hours, 0 <= start < end <= 24")
+    settings["bilateral_hours"] = [int(h) for h in hours]
+    for key in ("bilateral_trades", "bilateral_price", "bilateral_price_column"):
+        if not settings.get(key):
+            raise ExchangeTradingError(f"exchange_trading.{key} must be set")
+        settings[key] = str(settings[key])
     return settings
+
+
+def read_bilateral(settings: Mapping[str, Any], snapshots: pd.DatetimeIndex) -> pd.DataFrame:
+    """Observed bilateral imports in the bilateral hours (MW) and their monthly contract price (INR/MWh)."""
+    frame = pd.read_csv(_resolve(settings["bilateral_trades"]), parse_dates=["snapshot"], index_col="snapshot")
+    if "bilateral_import_mw" not in frame:
+        raise ExchangeTradingError(f"{settings['bilateral_trades']}: no bilateral_import_mw column")
+    volume = frame["bilateral_import_mw"].reindex(snapshots)
+    if volume.isna().any():
+        raise ExchangeTradingError(f"{settings['bilateral_trades']}: no trades for {int(volume.isna().sum())} snapshot(s)")
+    start, end = settings["bilateral_hours"]
+    hour = pd.DatetimeIndex(snapshots).hour
+    volume = volume.where((hour >= start) & (hour < end), 0.0).astype(float)
+    prices = pd.read_csv(_resolve(settings["bilateral_price"]), index_col="month")
+    column = settings["bilateral_price_column"]
+    if column not in prices:
+        raise ExchangeTradingError(f"{settings['bilateral_price']}: no column {column!r}")
+    price = prices[column].reindex(pd.DatetimeIndex(snapshots).strftime("%Y-%m"))
+    if price.isna().any():
+        raise ExchangeTradingError(f"{settings['bilateral_price']}: no {column} for {int(price.isna().sum())} snapshot(s)")
+    return pd.DataFrame({"volume_mw": volume.to_numpy(), "price_inr_per_mwh": price.to_numpy(dtype=float)},
+                        index=snapshots)
 
 
 def read_price(path: str | Path, snapshots: pd.DatetimeIndex) -> pd.Series:
@@ -146,6 +229,37 @@ def read_trades(path: str | Path, snapshots: pd.DatetimeIndex) -> pd.DataFrame:
     if trades.isna().any().any():
         raise ExchangeTradingError(f"{path}: no trades for {int(trades.isna().any(axis=1).sum())} snapshot(s)")
     return trades.astype(float)
+
+
+def weekly_maximum(path: str | Path, snapshots: pd.DatetimeIndex) -> pd.DataFrame:
+    """Largest observed hourly exchange import and export (MW) of each snapshot's week.
+
+    Weeks run Monday to Sunday and their maxima come from the whole trades
+    file, so a solve covering part of a week (a warm-up or look-ahead day, a
+    rolling window) gets the same limit as a full-year solve.
+    """
+    frame = pd.read_csv(_resolve(path), parse_dates=["snapshot"], index_col="snapshot")
+    columns = list(TRADE_COLUMNS.values())
+    missing = set(columns) - set(frame.columns)
+    if missing:
+        raise ExchangeTradingError(f"{path}: missing columns {sorted(missing)}")
+    maximum = frame[columns].groupby(frame.index.to_period("W-SUN")).max()
+    snapshots = pd.DatetimeIndex(snapshots)
+    caps = maximum.reindex(snapshots.to_period("W-SUN"))
+    caps.index = snapshots
+    if caps.isna().any().any():
+        raise ExchangeTradingError(f"{path}: no trades in the week of {int(caps.isna().any(axis=1).sum())} snapshot(s)")
+    return caps.astype(float)
+
+
+def daily_volume(path: str | Path) -> pd.DataFrame:
+    """Observed exchange imports and exports per day (MWh), from the whole hourly trades file."""
+    frame = pd.read_csv(_resolve(path), parse_dates=["snapshot"], index_col="snapshot")
+    columns = list(TRADE_COLUMNS.values())
+    missing = set(columns) - set(frame.columns)
+    if missing:
+        raise ExchangeTradingError(f"{path}: missing columns {sorted(missing)}")
+    return frame[columns].groupby(frame.index.normalize()).sum().astype(float)
 
 
 def read_gateway_shares(path: str | Path, gateways: list[str]) -> pd.DataFrame:
@@ -242,16 +356,55 @@ def apply_exchange_trading(
         network.add("Load", f"{REVERSAL_PREFIX}{bus.lower().replace(' ', '_')}", bus=bus,
                     carrier="electricity", p_set=reversal)
 
-    observed = settings["limit"] == "observed"
+    # The gateway shares of the market links, for a solve that keeps the
+    # exchange from carrying power between neighbours
+    # (interstate.pass_through: blocked, scripts/interstate_drawal_limit.py).
+    split = {
+        "buy": {f"{MARKET_BUS} buy via {bus}": float(shares.at[bus, "import"]) for bus in gateways},
+        "sell": {f"{MARKET_BUS} sell via {bus}": float(shares.at[bus, "export"]) for bus in gateways},
+    }
+    bilateral_notes = []
+    if settings.get("bilateral", "fixed") == "dispatchable":
+        bilateral = read_bilateral(settings, snapshots)
+        if BILATERAL_BUS in network.buses.index:
+            raise ExchangeTradingError(f"The network already has a {BILATERAL_BUS} bus")
+        if BILATERAL_CARRIER not in network.carriers.index:
+            network.add("Carrier", BILATERAL_CARRIER, nice_name="bilateral import")
+        extra = {"kind": "bilateral contracts"} if "kind" in network.buses else {}
+        network.add("Bus", BILATERAL_BUS, carrier="AC", x=float(xy.x), y=float(xy.y), **extra)
+        for bus in gateways:
+            network.add("Link", f"{BILATERAL_BUS} buy via {bus}", bus0=BILATERAL_BUS, bus1=bus, carrier=LINK_CARRIER,
+                        p_nom=access[bus], efficiency=1.0, marginal_cost=charge)
+            network.add("Load", f"{BILATERAL_REVERSAL_PREFIX}{bus.lower().replace(' ', '_')}", bus=bus,
+                        carrier="electricity", p_set=bilateral.volume_mw * shares.at[bus, "import"])
+        size = max(float(bilateral.volume_mw.max()), 1.0)
+        network.add("Generator", BILATERAL_CARRIER, bus=BILATERAL_BUS, carrier=BILATERAL_CARRIER, p_nom=size,
+                    committable=False, p_max_pu=bilateral.volume_mw / size, p_min_pu=0.0,
+                    marginal_cost=bilateral.price_inr_per_mwh)
+        split["bilateral_buy"] = {f"{BILATERAL_BUS} buy via {bus}": float(shares.at[bus, "import"]) for bus in gateways}
+        start, end = settings["bilateral_hours"]
+        active = bilateral.volume_mw.gt(0)
+        bilateral_notes.append(
+            f"bilateral purchases {start:02d}-{end:02d} h dispatchable: {bilateral.volume_mw.sum() / 1e6:.2f} TWh "
+            f"taken out of the fixed schedule, up to the observed MW at {settings['bilateral_price_column']} "
+            f"{bilateral.price_inr_per_mwh[active].min():,.0f}-{bilateral.price_inr_per_mwh[active].max():,.0f} INR/MWh."
+        )
+    network.meta = {**(network.meta or {}), GATEWAY_SPLIT_KEY: split}
+    limit = settings["limit"]
+    caps = None
+    if limit == "observed":
+        caps = trades[list(TRADE_COLUMNS.values())]
+    elif limit == "weekly_max":
+        caps = weekly_maximum(settings["trades"], snapshots)
     rows = []
-    for direction, steps, carrier, cap in (
-        ("import", settings["import_steps"], IMPORT_CARRIER, trades["exchange_import_mw"]),
-        ("export", settings["export_steps"], EXPORT_CARRIER, trades["exchange_export_mw"]),
+    for direction, steps, carrier in (
+        ("import", settings["import_steps"], IMPORT_CARRIER),
+        ("export", settings["export_steps"], EXPORT_CARRIER),
     ):
         sizes = [size for size, _ in steps]
         availability = None
-        if observed:
-            availability, sizes = step_availability(cap, sizes)
+        if caps is not None:
+            availability, sizes = step_availability(caps[TRADE_COLUMNS[direction]], sizes)
         sign = 1.0 if direction == "import" else -1.0
         for k, ((_, adder), size) in enumerate(zip(steps, sizes)):
             name = f"{carrier}_{k + 1}"
@@ -266,8 +419,86 @@ def apply_exchange_trading(
         "import_share": shares["import"].to_numpy(), "export_share": shares["export"].to_numpy(),
     })
     notes = [
-        f"{settings['limit']} limit, access charge {charge:,.2f} INR/MWh on trades;",
+        f"{limit} limit, access charge {charge:,.2f} INR/MWh on trades;",
         f"observed exchange trades taken out of the fixed schedule: {trades.exchange_import_mw.sum() / 1e6:.2f} TWh "
         f"imports, {trades.exchange_export_mw.sum() / 1e6:.2f} TWh exports over the network's snapshots.",
     ]
+    volume_cap = settings.get("volume_cap", "none")
+    if volume_cap != "none":
+        volume = daily_volume(settings["trades"])
+        network.meta = {**network.meta, VOLUME_CAP_META: {
+            "period": volume_cap,
+            "units": {
+                direction: [row["generator"] for row in rows if row["direction"] == direction]
+                for direction in TRADE_COLUMNS
+            },
+            "daily_mwh": {
+                direction: {f"{day:%Y-%m-%d}": float(value) for day, value in volume[column].items()}
+                for direction, column in TRADE_COLUMNS.items()
+            },
+        }}
+        notes.append(
+            f"{volume_cap} volume cap: traded energy per {'day' if volume_cap == 'daily' else 'week'} "
+            "at most the observed exchange imports and exports of that period."
+        )
+    if limit == "weekly_max":
+        notes.append(
+            f"weekly maximum limit: imports up to {caps.exchange_import_mw.mean():,.0f} MW and exports up to "
+            f"{caps.exchange_export_mw.mean():,.0f} MW on average (observed hourly means "
+            f"{trades.exchange_import_mw.mean():,.0f} and {trades.exchange_export_mw.mean():,.0f} MW)."
+        )
+    notes.extend(bilateral_notes)
     return ExchangeTradingResult(gateways=gateway_table, steps=pd.DataFrame(rows), notes=notes)
+
+
+def add_exchange_volume_caps(
+    network: pypsa.Network,
+    snapshots: pd.DatetimeIndex,
+    periods: list[pd.DatetimeIndex] | None = None,
+) -> None:
+    """extra_functionality hook: traded energy per day or week at most the observed volume.
+
+    ``daily``: one cap per calendar day. ``weekly``: one cap per entry of
+    ``periods`` (a rolling window's committed days), by default each
+    Monday-to-Sunday week of ``snapshots``; solved hours outside ``periods``
+    (the look-ahead day) get one cap per day. Each cap is the observed
+    volume of the period's days, prorated by the share of each day solved.
+    """
+    spec = (network.meta or {}).get(VOLUME_CAP_META)
+    if not spec:
+        return
+    snapshots = pd.DatetimeIndex(snapshots)
+    model = network.model
+    dispatch = model["Generator-p"]
+    dimension = next(d for d in dispatch.dims if d != "snapshot")
+    weights = network.snapshot_weightings.generators.reindex(snapshots).astype(float)
+    days = snapshots.normalize()
+    if spec["period"] == "daily":
+        groups = [snapshots[days == day] for day in days.unique()]
+    else:
+        if periods is None:
+            monday = days - pd.to_timedelta(snapshots.dayofweek, unit="D")
+            groups = [snapshots[monday == week] for week in monday.unique()]
+        else:
+            groups = [snapshots.intersection(pd.DatetimeIndex(period)) for period in periods]
+            covered = pd.DatetimeIndex([]).append(groups) if groups else pd.DatetimeIndex([])
+            rest = snapshots.difference(covered)
+            groups += [rest[rest.normalize() == day] for day in rest.normalize().unique()]
+    for direction, column in TRADE_COLUMNS.items():
+        units = [unit for unit in spec["units"][direction] if unit in network.generators.index]
+        if not units:
+            continue
+        daily = pd.Series(spec["daily_mwh"][direction], dtype=float)
+        daily.index = pd.to_datetime(daily.index)
+        sign = 1.0 if direction == "import" else -1.0
+        for group in groups:
+            if not len(group):
+                continue
+            hours = weights.reindex(group)
+            day_hours = hours.groupby(group.normalize()).sum()
+            if daily.reindex(day_hours.index).isna().any():
+                raise ExchangeTradingError(f"No observed exchange {direction}s for some days of {group[0]:%Y-%m-%d}")
+            observed = float((daily.reindex(day_hours.index) * day_hours / 24.0).sum())
+            weight = xr.DataArray(hours.to_numpy(), dims="snapshot", coords={"snapshot": group})
+            energy = (dispatch.sel({dimension: units, "snapshot": group}) * weight).sum() * sign
+            model.add_constraints(energy <= observed, name=f"ExchangeVolume-{direction}-{group[0]:%Y%m%d%H}")

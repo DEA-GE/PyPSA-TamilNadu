@@ -1,0 +1,26 @@
+change,sno,owner,kv,bus0,bus1,circuit,tower,conductor,length_km,date,source,note
+remove,303,,,,,,,,,2023-05-13,SR Annual Compendium 2023-24 Table 34 rows 1-2,Tirunelveli-Kochi circuit 1 LILO at Kottayam (Kerala); the workbook has Tirunelveli-Kottayam (L0523)
+remove,304,,,,,,,,,2023-09-21,SR Annual Compendium 2023-24 Table 34 rows 3-4,Tirunelveli-Kochi circuit 2 LILO at Kottayam; the workbook has Tirunelveli-Kottayam (L0524)
+remove,257,,,,,,,,,2023-10-24,SR Annual Compendium 2023-24 Table 34 rows 11-14,Pugalur PG-Pugalur HVDC circuit 1 LILO at Karur PS
+remove,258,,,,,,,,,2023-10-24,SR Annual Compendium 2023-24 Table 34 rows 11-14,Pugalur PG-Pugalur HVDC circuit 2 LILO at Karur PS
+add,,Karur Transmission Ltd,400,KARUR PS,PUGALUR HVDC,1,D/C,QUAD ACSR MOOSE,17.0,2023-10-24,SR Annual Compendium 2023-24 Table 34 row 11,Karur PS-Pugalur PG sections are workbook circuits L0520 and L0522
+add,,Karur Transmission Ltd,400,KARUR PS,PUGALUR HVDC,2,D/C,QUAD ACSR MOOSE,17.0,2023-10-24,SR Annual Compendium 2023-24 Table 34 row 12,
+remove,346,,,,,,,,,2024-02-12,SR Annual Compendium 2023-24 Table 34 rows 17-20,Kalivandapattu-Pugalur circuit 2 LILO at Ariyalur; the workbook has both sections (L0517 and L0518)
+add,,TANTRANSCO,765,NORTH CHENNAI PS,NCTPS STG3,1,D/C,HEXA ACSR ZEBRA,6.37,2024-01-13,SR Annual Compendium 2023-24 Table 33 row 28,
+add,,TANTRANSCO,765,NORTH CHENNAI PS,NCTPS STG3,2,D/C,HEXA ACSR ZEBRA,6.37,2024-01-13,SR Annual Compendium 2023-24 Table 33 row 27,
+add,,TANTRANSCO,400,OTTAPIDARAM,UDANGUDI,1,D/C,QUAD ACSR MOOSE,70.68,2023-12-15,SR Annual Compendium 2023-24 Table 33 row 23,
+add,,TANTRANSCO,400,OTTAPIDARAM,UDANGUDI,2,D/C,QUAD ACSR MOOSE,70.68,2023-12-15,SR Annual Compendium 2023-24 Table 33 row 24,The annual compendium 2024-25 (Table 64 row 15) lists line 2 again (76 km) on 13.09.2024
+rename,538,,,ARASUR-PG,,,,,,,"Compendium 2023 rows 538-539 (ARASUR-ARASUR, 17 km D/C)",The line joins POWERGRID's Arasur 400/230 kV substation to the state's Arasur 230 kV substation (OSM: 8 km apart)
+rename,539,,,ARASUR-PG,,,,,,,"Compendium 2023 rows 538-539 (ARASUR-ARASUR, 17 km D/C)",
+add,,TANTRANSCO,230,SHOOLAGIRI,UDDANAPALLI,2,S/C,SINGLE ACSR ZEBRA,18.35,2024-04-13,SR Annual Compendium 2024-25 Table 64 row 1,Listed as Hosur PG-Udanapalli circuit 2; conductor of circuit 1 assumed
+remove,379,,,,,,,,,2024-07-25,SR Annual Compendium 2024-25 Table 65 rows 5-8,SEPC-Thenampatty circuit 1 LILO at Ottapidaram
+remove,380,,,,,,,,,2024-07-25,SR Annual Compendium 2024-25 Table 65 rows 5-8,SEPC-Thenampatty circuit 2 LILO at Ottapidaram
+add,,TANTRANSCO,400,SEPC,OTTAPIDARAM,1,D/C,TWIN ACSR MOOSE,29.58,2024-07-25,SR Annual Compendium 2024-25 Table 65 row 5,Conductor of the LILO'd line assumed
+add,,TANTRANSCO,400,SEPC,OTTAPIDARAM,2,D/C,TWIN ACSR MOOSE,29.58,2024-07-25,SR Annual Compendium 2024-25 Table 65 row 7,
+add,,TANTRANSCO,400,THENAMPATTY,OTTAPIDARAM,1,D/C,TWIN ACSR MOOSE,22.608,2024-07-25,SR Annual Compendium 2024-25 Table 65 row 6,
+add,,TANTRANSCO,400,THENAMPATTY,OTTAPIDARAM,2,D/C,TWIN ACSR MOOSE,22.608,2024-07-25,SR Annual Compendium 2024-25 Table 65 row 8,
+remove,360,,,,,,,,,2024-09-10,SR Annual Compendium 2024-25 Table 65 rows 1-4,Kayathar-Thenampatty circuit 1 LILO at Virudhunagar
+add,,TANTRANSCO,400,VIRUDHUNAGAR,KAYATHAR 400/230/110,1,D/C,TWIN ACSR MOOSE,88.637,2024-09-10,SR Annual Compendium 2024-25 Table 65 row 1,Conductor of the LILO'd line assumed
+add,,TANTRANSCO,400,VIRUDHUNAGAR,THENAMPATTY,1,D/C,TWIN ACSR MOOSE,74.529,2024-09-10,SR Annual Compendium 2024-25 Table 65 row 2,
+remove,378,,,,,,,,,2026-02-27,SR Annual Compendium 2025-26 Table 58 rows 7-8,S V Chathram-NCTPS circuit 2 LILO at Ennore SEZ (circuit assumed as in the workbook's L0544)
+add,,TANTRANSCO,400,NCTPS STG2,ENNORE SEZ,1,D/C,TWIN ACSR MOOSE,7.241,2026-02-27,SR Annual Compendium 2025-26 Table 58 row 7,The S V Chathram-Ennore SEZ section is workbook circuit L0544; conductor of the LILO'd line assumed

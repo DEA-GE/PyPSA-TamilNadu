@@ -4,7 +4,7 @@
 
 Coal and lignite units (carrier `coal`) are the only units with unit
 commitment (`COMMITTABLE_CARRIERS` in `scripts/build_9ba_model.py`). The model
-has 49 committable units with 11,994 MW for Tamil Nadu, and 11 fixed
+has 49 committable units with 12,364 MW for Tamil Nadu, and 11 fixed
 generators that carry other states' shares of nine stations (3,497 MW). The
 physical rating of the fleet is 15,032.5 MW. Observed FY2025-26 generation was
 65,299 GWh, gross of auxiliary consumption.
@@ -13,9 +13,9 @@ physical rating of the fleet is 15,032.5 MW. Observed FY2025-26 generation was
 |---|---|---|---:|---:|---:|
 | North Chennai TPS-I, II, III | Chennai North | 3 × 210, 2 × 600, 1 × 800 | 2,630 | 2,630 | – |
 | NTECL Vallur | Chennai North | 3 × 500 | 1,500 | 1,040 | 844 |
-| OPG Power Gummidipoondi | Chennai North | 4 units, 77–180 | 414 | 99 | 315 |
+| OPG Power Gummidipoondi | Chennai North | 4 units, 77–180 | 414 | 414, less the hourly export | 315 |
 | TCP Limited | Chennai North | 1 × 63.5 | 64 | 64 | – |
-| Tulsyan NEC | Chennai North | 2 × 35 | 70 | 15 | 55 |
+| Tulsyan NEC | Chennai North | 2 × 35 | 70 | 70, less the hourly export | 55 |
 | Mettur TPS-I, II | Erode | 4 × 210, 1 × 600 | 1,440 | 1,440 | – |
 | Coastal Energen Mutiara | Tirunelveli | 2 × 600 | 1,200 | 1,200 | – |
 | Tuticorin TPS | Tirunelveli | 5 × 210 | 1,050 | 1,050 | – |
@@ -56,8 +56,17 @@ so at Vallur, NTPL, NNTPS and TPS-I Expansion the export peak plus Tamil
 Nadu's share exceeds the rating (by 707 MW in total); at the NLC TPS-II
 stations it falls short (by 249 MW). `capacity_overlap_mw` in
 `model/rea_plant_export_reservation_audit.csv` records the difference, and the
-reported installed capacity removes it. OPG and Tulsyan keep the rating less
-the export peak.
+reported installed capacity removes it.
+
+OPG and Tulsyan, which are no central stations, keep their full rating, and
+in every hour their availability is cut by that hour's export schedule
+(hourly `p_max_pu` in the build; with outages on, `generator_outages` takes
+the export off the hourly availability after the outages). Tamil Nadu gets
+what the exports leave in each hour: at OPG 289 MW on average of 352 MW
+available, against 99 MW before December 2026, when the units kept the
+rating less the export peak (315 MW) in every hour although OPG exported
+only 564 GWh of its 1,745 GWh net generation in FY2025-26. The reported
+installed capacity removes the reservations' 370 MW as overlap.
 
 ## Marginal costs
 
@@ -288,18 +297,26 @@ series, states "Actual generation is gross generation". `gross` uses 1.0 and
 
 Auxiliary consumption (% of gross generation) per unit is in
 `data/model_inputs/coal_auxiliary_consumption.csv`
-(`scripts/prepare_coal_outages.py`), capacity-weighted 7.9%:
+(`scripts/prepare_coal_outages.py`), capacity-weighted 8.4%:
 
 | Basis | Units | Values |
 |---|---:|---|
-| CEA actual 2017-18 (NITI export, `data/source/NITI dashboard/auxiliary consumption Tamil Nadu`) | 36 | Vallur 6.46, Mettur-II 6.79, Muthiara 7.07, ITPCL 7.51, NLC TPS-I Exp 7.70, NCTPS-I 7.97, Tuticorin TPS 8.28, NTPL 8.59, Mettur-I 8.64, NLC TPS-II 9.25, TAQA 9.78, Tuticorin (P) 12.36, NLC TPS-II Exp 12.61 |
+| FY2025-26 accounts: 1 − (SRPC REA ex-bus output + supply to the NLC mines) / CEA gross generation (`data/model_inputs/central_station_rea_energy_FY2025_26.csv`, `scripts/prepare_central_station_energy.py`) | 13 | NNTPS 7.00 (July–March; the accounts carry its mine supply from July), NLC TPS-I Exp 11.41, NLC TPS-II 11.87, NLC TPS-II Exp 16.23 |
+| CEA actual 2017-18 (NITI export, `data/source/NITI dashboard/auxiliary consumption Tamil Nadu`) | 25 | Vallur 6.46, Mettur-II 6.79, Muthiara 7.07, ITPCL 7.51, NCTPS-I 7.97, Tuticorin TPS 8.28, NTPL 8.59, Mettur-I 8.64, TAQA 9.78, Tuticorin (P) 12.36 |
 | TNERC approved FY2025-26 (Order 07 of 2022, Table 4-41) | 3 | NCTPS-II and III 7.00 |
-| CERC 2024 norm, Reg. 70(E) | 3 | NNTPS 6.75 (500 MW with steam-driven feed pumps 5.25 + 1.5 for lignite CFBC), SEPC 5.25 |
+| CERC 2024 norm, Reg. 70(E) | 1 | SEPC 5.25 (500 MW and above with steam-driven feed pumps) |
 | Assumption | 7 | OPG, TCP, Tulsyan 10.0 (no CERC norm below 200 MW) |
 
-The feed-pump drive of NNTPS and SEPC is assumed; with electric pumps the
-norms would be 9.5% and 8.0%. CEA's 2017-18 value for NCTPS-I (7.97%) is below
-TNERC's approved 8.5% and its 2016-21 actuals (9.05–10.40%).
+The NLC lignite stations' earlier values (CEA 2017-18: TPS-I Exp 7.70, TPS-II
+9.25, TPS-II Exp 12.61; CERC norm for NNTPS 6.75) were 0.25–3.7 points below
+the FY2025-26 accounts. Their ex-bus output is net of what a station draws
+from the grid while its units are off, so the account values are the
+stations' effective own use. For the central stations the value changes only
+the reported gross generation (`coal_own_use`) and the energy floor: their
+availability is their declared capacity, which is ex-bus. SEPC's feed-pump
+drive is assumed; with electric pumps the norm would be 8.0%. CEA's 2017-18
+value for NCTPS-I (7.97%) is below TNERC's approved 8.5% and its 2016-21
+actuals (9.05–10.40%).
 
 **Capability (partial deratings).** The outage record lists only whole units
 out; a running unit that cannot reach full load (mill problems, wet or poor
@@ -455,6 +472,206 @@ generation add the auxiliary consumption back: the runner's daily table has a
 add to coal, and the report's generation tables show it as `own_use_gwh`. All
 other results (dispatch, energy balance, costs) stay net.
 
+**Must-run plants (optional).** `outages.must_run` lists plants (by
+`plant_name` in `coal_auxiliary_consumption.csv`) whose units run at their
+hourly availability in every hour: they are not committable, their minimum
+output equals their availability and their ramp limits are dropped (an
+outage step would otherwise make the unit infeasible). The list is empty by
+default. In FY2025-26 Tamil Nadu scheduled 90–96% of its entitlement from
+the four NLC lignite stations (Neyveli (New) TPP /Neyveli Extension, Neyveli
+(EXT) TPS I and II, Neyveli TPS II; 13 units, Tamil Nadu's share 1,770 MW):
+7.4 of 8.0 TWh in the SRPC Regional Energy Account. Unit commitment loads
+them at 57–77% at midday. `outages.must_run_share` sets the share of its
+availability a must-run plant produces and may produce; the defaults are
+those scheduled shares (Neyveli TPS II 0.960, TPS I Expansion 0.924, TPS II
+Expansion 0.922, NNTPS 0.905), and the rest of Tamil Nadu's entitlement is
+neither dispatched nor available. The share is annual: Tamil Nadu took more
+than its entitlement from Neyveli TPS II from April to September (102–108%
+by month and stage) and less from November to March (73–98%). Over the 12
+selected weeks (full unit commitment, weekly floor on Mettur and Muthiara,
+December 2026) the shares cut lignite by 186 GWh; other coal (North Chennai,
+ITPCL, Vallur) made up 152 GWh of it, and the interstate flows and prices
+barely moved (mean flow error 655 → 651 MW). A test over the 12
+selected weeks (full unit commitment, interstate flows fixed) with the
+lignite stations must-run changed little: coal output rose from 127 to 129
+GWh/day (NITI net about 164), Tamil Nadu's midday (12–14 h) net exchange
+sale rose from about 360 to 530 MW (observed about 1,850), and the mean
+error of the free interstate flow fell from 710 to 676 MW. The extra lignite
+displaces other coal rather than raising exports.
+
+**Observed daily curve (optional).** A flat share misses how Tamil Nadu
+ran the central stations through the day: it cut them at midday and took
+them back for the evening. `outages.must_run_profile` names a table of
+Tamil Nadu's schedule over its entitled share of the declared capacity by
+station, month and hour of day
+(`data/model_inputs/central_station_tn_schedule_shape_FY2025_26.csv`,
+written by `scripts/prepare_central_station_energy.py` from the SRPC
+Regional Energy Accounts). For the must-run stations it covers, the minimum
+output in each hour is the availability times the share of that month and
+hour, and the maximum is the full availability, so a tight hour can take
+more than Tamil Nadu scheduled on average; `must_run_share` no longer
+applies to them. Over FY2025-26 the curve is:
+
+| Station | 00 h | 06 h | 12 h | 18 h | 22 h | Year |
+|---|---|---|---|---|---|---|
+| Vallur | 0.89 | 0.92 | 0.63 | 0.94 | 0.90 | 0.83 |
+| NTPL | 0.85 | 0.87 | 0.31 | 0.89 | 0.85 | 0.69 |
+| NNTPS | 0.98 | 0.97 | 0.67 | 0.99 | 0.98 | 0.90 |
+| Neyveli TPS II Stage II | 0.99 | 1.00 | 0.84 | 0.99 | 0.98 | 0.95 |
+
+NTPL's share at 10–14 h is 0.00–0.17 from April to September and 0.45–0.81
+from October to March. Each day's energy spread on its month's curve
+matches the hourly schedule better than spread flat: the mean hourly error
+falls from 0.14 to 0.09 of the availability at Vallur, 0.25 to 0.14 at NTPL
+and 0.10 to 0.07 at NNTPS. Where Tamil Nadu took more than its entitlement
+(Neyveli TPS II, April to September) the minimum is capped at the
+availability, so the curve gives Neyveli TPS II 0.92 of its availability
+against the flat 0.96.
+
+In the 12 selected weeks under `tn_practice` (December 2026 test), with
+Vallur and NTPL added to the must-run list, the curve puts these stations on
+Tamil Nadu's schedule in every block of the day: Vallur 563 MW at 10–15 h
+and 830 MW at 18–24 h against 583 and 828 scheduled, NTPL 117 and 304
+against 130 and 293. A flat share gives about 720 and 236 MW at all hours.
+The system as a whole moves the other way: the extra night and evening coal
+makes Tamil Nadu sell at night (−44 to −182 MW at 0–6 h, against +214 to +408 MW
+bought) and buy about 500 MW less than observed in the evening. Against the
+flat share the mean flow error rises from 566 to 605 MW and the price falls
+further below IEX (mean 1,827 against 2,251 INR/MWh; IEX 3,957). With the
+central stations on their schedule, the remaining night and evening surplus
+lies elsewhere in the supply or the demand.
+
+**Comparing the central stations with observed output.** The model's
+units at the central stations are Tamil Nadu's share only; the REA export
+reservations carry the schedules to Andhra Pradesh, Bihar, Karnataka, Kerala
+and Telangana. Station-wide output (CEA daily report, NITI ICED) is larger
+than these two together, for reasons none of which is energy scheduled to
+Tamil Nadu: Puducherry's schedules (0.96 TWh in FY2025-26 from the six
+stations; Puducherry has no load in the model), supply to the NLC lignite
+mines (0.52 TWh from Neyveli TPS II; 0.22 TWh from Neyveli (New) TPP in July
+to March, the months the accounts carry it) and auxiliary consumption (see
+the table above). Neyveli TPS II, for example: CEA gross 5.90 TWh; ex-bus
+4.67 TWh (Tamil Nadu 2.16, the five states 2.07, Puducherry 0.29, the rest
+losses and deviation from schedule); mine supply 0.52 TWh; auxiliary
+consumption 0.70 TWh (11.9%). The model's Tamil Nadu units produced 2.18 TWh
+in a full-year run with the station must-run. For a fair comparison use the
+REA schedule to Tamil Nadu
+(`data/model_inputs/central_station_rea_energy_FY2025_26.csv`,
+`schedule_tamilnadu`), not station output.
+
+**Weekly energy floor (optional).** `outages.energy_floor` lists plants that
+must produce at least their observed energy in each Monday-to-Sunday week
+(each window's seven committed days in rolling runs); the model chooses the
+hours. The observed energy is the station's daily generation in CEA's Daily
+Generation Report, Sub-Report 2
+(`data/model_inputs/tn_coal_station_daily_generation_FY2025_26.csv`, from
+`data/source/cea_dgr_fy2025_26/`), net of the plant's auxiliary consumption,
+and at most 95% of the plant's available energy in the period, so that
+start-ups and minimum up and down times leave it reachable. A shortfall
+variable at 30,000 INR/MWh keeps a window feasible if unit commitment still
+cannot reach it. The list is empty by default. It is meant for plants that run
+far more than their energy charge explains. In FY2025-26 Mettur generated
+7.0 TWh net of auxiliary use and Coastal Energen (Muthiara TPP) 4.7 TWh; an
+annual LP (no unit commitment, outages on, December 2026) dispatched 1.1 and
+2.2 TWh. The floor's shadow price lowers the
+plants' effective cost in the solve, so it also changes prices.
+
+**Observed output cap (optional).** `outages.output_cap` lists plants whose
+output is capped in every hour at their best day of the month in the same CEA
+report, as an average MW net of auxiliary consumption (a plant-level
+constraint; the plant still chooses which units run). It stands in for the
+partial deratings, coal supply and quality limits and short outages that the
+outage record misses: a plant that never averaged more than that on any day
+of the month is taken to have been unable to. With the floor, the floor's
+available energy counts the capped output.
+
+**REA exports.** A plant that sells part of its output to other states
+through its fixed export reservation (OPG of the eight plants below) delivers
+that part outside its own units. The floor, the cap and the daily energy
+therefore take the plant's observed energy net of its daily export in the
+Regional Energy Accounts
+(`data/model_inputs/rea_plant_export_hourly_FY2025_26.csv`, matched to the
+units through `rea_plant_export_mapping.csv`). Without the reservation in the
+network the full energy counts. The list is empty by default. The
+reason to try it: in FY2025-26 Tamil Nadu bought on the exchange in every
+evening hour (up to the observed volume, the model's exchange limit) at about
+6,500 INR/MWh, above the energy charge of its coal, while the model left
+1.7–1.9 GW of Tamil Nadu coal unused in the evening and bought only about 40%
+of the observed evening volume.
+
+**Kept on bar at the technical minimum (optional).** `outages.on_bar` lists
+central stations whose units never stop while available. In every hour the
+station as a whole, Tamil Nadu's units plus the other beneficiaries'
+observed schedule, runs at least `on_bar_min_load` (0.55) of its declared
+capacity; Tamil Nadu's units cover what the other states leave of that, at
+most their availability, and cost decides the rest. A plant that is not a
+central station runs at least 0.55 of its available output, at most its
+output cap. The units are not committable and have no ramp limits. The other
+states' schedule is the
+station's total schedule less Tamil Nadu's in the SRPC Regional Energy
+Accounts, hourly
+(`data/model_inputs/central_station_other_states_schedule_FY2025_26.csv`,
+`scripts/prepare_central_station_energy.py`).
+
+This is how the accounts show Vallur and NTPL running in FY2025-26 (station
+schedule over declared capacity, all beneficiaries):
+
+| Station | 0–6 h | 10–15 h | 18–24 h | Year | Hours at or below 0.57 |
+|---|---|---|---|---|---|
+| Vallur | 0.66 | 0.54 | 0.80 | 0.68 | 44% |
+| NTPL | 0.64 | 0.54 | 0.77 | 0.65 | 51% |
+| NNTPS | 0.92 | 0.69 | 0.98 | 0.87 | 4% |
+
+Vallur and NTPL came down to about 0.55 of their declared capacity at
+midday on 96–97% of days and rose above 0.9 later on 86–87% of days; they
+were never scheduled to zero while capacity was declared, and below 0.45 in
+3–6% of hours. 0.55 is the grid code's technical minimum of central
+stations; CERC's order 2/SM/2025 notes that plants scheduled at their
+minimum in the solar hours "are required to be On-bar to meet the evening
+peak", and CEA's wear-and-tear report (August 2026) that central stations
+back down to about 55% of declared capacity in the solar hours. With the
+other states' observed schedule, the rule gives Tamil Nadu's units a
+minimum of 562 MW at Vallur and 128 MW at NTPL at 10–15 h, against 560 and
+116 MW scheduled; at night and in the evening the minimum (Vallur 530 and
+451 MW, NTPL 222 and 136 MW) lies below Tamil Nadu's schedule (738 and
+797 MW, 280 and 303 MW), and cost decides. Tamil Nadu's schedule fell below
+the minimum in 9–10% of hours. At Vallur, Tamil Nadu's schedule exceeds the
+station's in 29% of hours (most in October–November, when Tamil Nadu's
+energy is 1.02 of the station's); the other states' schedule is then zero.
+
+**Off all year (optional).** `outages.off_all_year` lists plants that
+produced nothing in the year: no output and no commitment decision. TCP
+Limited and Tuticorin (P) TPP have no generation in the CEA report and
+Tulsyan NEC is not in it; the outage record already leaves them at zero or
+near zero availability, so the list only removes their unit-commitment
+variables.
+
+**Observed daily energy (optional).** `outages.daily_energy` lists plants
+that produce their observed daily energy (the same CEA report, net of
+auxiliary consumption and exports) on a fixed hourly curve: Tamil Nadu's
+average daily schedule shape of Vallur and NTPL in the Regional Energy
+Accounts, per month
+(`data/model_inputs/central_station_tn_schedule_shape_FY2025_26.csv`,
+`outages.daily_energy_shape_stations`), times the plant's available output in
+the hour, at most the available output. The CEA report gives only daily
+energy for state and private plants; the curve borrows the shape the
+central stations were scheduled on: at midday 0.68 of the day's mean, in the
+evening up to 1.19 (19 h), with the midday dip deepest in July (midday over
+evening 0.38) and shallowest in November (0.83). The units are not
+committable and have no ramp limits, so the model has no choice at these
+plants; a plant listed here is in none of the other lists. For the eight
+plants of `tn_practice` the curve places all but 8 GWh of the 33.2 TWh observed
+net energy; the rest falls on days on which an outage leaves less than the
+observed energy.
+
+The operation scenario `tn_practice` sets these together: the NLC lignite
+stations must-run at Tamil Nadu's share, Vallur and NTPL on bar, and the
+weekly floor and the output cap on the eight state and private plants
+(Mettur, Coastal Energen (Muthiara), North Chennai, Tuticorin TPS, ITPCL,
+OPG, Tuticorin Thermal and Neyveli TPS Zero). `cost_optimal` uses none of
+them. See
+[Operation scenarios](../09-scenarios.md#operation-scenarios).
+
 Each run with outages writes `coal_unit_availability.csv` (per unit:
 availability source, auxiliary consumption, capability or station factor, base
 availability, hours out by kind, mean availability), and
@@ -476,7 +693,12 @@ is about 2 TWh too low ([Demand](../02-areas-and-demand.md#demand)).*
 
 - State stations, SEPC and TAQA use NITI ICED's FY2024-25 variable costs, a
   year before the modelled one; imported coal prices fell further into
-  FY2025-26. ITPCL's and Coastal Energen's April–June 2025 charge is an
+  FY2025-26. For the TNPGCL stations these equal TNERC's 2022 multi-year
+  projections for FY2024-25 (Order No. 07 of 2022, Table 4-47: Tuticorin 3.97,
+  Mettur-I 5.01, Mettur-II 4.99, North Chennai I 3.60 and II 3.94 INR/kWh),
+  made with coal prices of INR 4,200–5,600/t (Table 4-45), not actual costs.
+  TNERC's true-up of FY2023-24 has actual charges, but its website did not
+  respond on 3 December 2026. ITPCL's and Coastal Energen's April–June 2025 charge is an
   estimate. The small private plants (Tuticorin private TPP, OPG, TCP,
   Tulsyan) still use SEPC's FY2023-24 charge: no later value was found.
 - Mettur is dispatched on cost and runs far less than observed. CEA's

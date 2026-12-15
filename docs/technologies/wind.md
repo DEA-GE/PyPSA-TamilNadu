@@ -115,7 +115,11 @@ area profiles: 2,638 MW of wind and 398 MW of solar.
   the transformer inventory. It has `p_max_pu` = output / capacity and can be
   curtailed. The area's wind or solar fleet, rooftop excluded, shrinks by the
   same capacity, pro rata. `basis: scheduled` uses the REMC schedules only.
-  The run writes `ists_re_plants.csv`.
+  The run writes `ists_re_plants.csv`. With the two-level grid, the plants
+  of Tuticorin-II GIS and Karur PS (including Sprng Akshaya Urja, accounted
+  under Pugalur but connected at Karur PS) move to the area's 400 kV bus,
+  because their stations' 230 kV buses have no state line
+  ([Grid](../04-transmission-grid.md#two-voltage-levels-per-balancing-area-optional)).
 
 **Seasonal wind shape from the plants** (`ists_re_plants.wind_seasonal: true`,
 off by default; works with or without `enabled`):

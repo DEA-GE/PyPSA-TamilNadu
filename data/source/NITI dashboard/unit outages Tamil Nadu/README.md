@@ -43,3 +43,18 @@ MAPS 1-2), supplied on 2026-11-20:
 `data/model_inputs/coal_unit_outages_FY2025_26.csv` and
 `data/model_inputs/nuclear_unit_outages_FY2025_26.csv`, used by
 `scripts/generator_outages.py`.
+
+A fifth export covers Tamil Nadu's hydro units, supplied on 2026-12-03:
+
+- `Electricity_Forced_Outage1796295533961_hydro.xlsx`: forced outages of 48
+  hydro units (1,461 MW), 4 July 2017 to 30 July 2019 only; NITI has no later
+  hydro outages. Reasons: technical reason (on average 129 MW out, 8.8% of
+  the capacity), reserve shutdown / low schedule (51 MW), no demand from
+  distribution / reserve shutdown (36 MW), raw water unavailability (4 MW),
+  technical grid. Outages are heavy-tailed: half last one day, a few units
+  were out for more than a year (Aliyar, Kundah IV unit 12, Bhavani Kattalai
+  Barrage III). Kadamparai is not in the export.
+
+It is kept for reference. The model's hydro outages for FY2025-26 come from
+CEA's Daily Generation Report Sub-report 2 instead
+(`data/source/cea_dgr_fy2025_26/`).

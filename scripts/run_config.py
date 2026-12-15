@@ -16,6 +16,7 @@ from typing import Any, Iterable, Mapping
 import yaml
 
 from energy_target_policy import normalise_cost_overrides, normalise_policy
+from demand_adjustment import validate_section as validate_demand
 from rooftop_solar import validate_section as validate_rooftop_solar
 from two_level_grid import TwoLevelGridError, validate_section as validate_grid_section
 from interstate_drawal_limit import DrawalLimitError, validate_section as validate_interstate
@@ -30,6 +31,8 @@ from scenario_technologies import (
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULTS_PATH = ROOT / "config" / "defaults.yaml"
+# Operation scenarios (run.operation): config/operation/<name>.yaml.
+OPERATION_DIR = ROOT / "config" / "operation"
 
 RUN_MODES = {"daily", "monthly", "peak", "selected_weeks", "annual", "rolling"}
 UNIT_COMMITMENT_MODES = {"full", "relaxed", "none"}
@@ -119,11 +122,47 @@ def _number(value: Any, label: str, *, allow_none: bool = False) -> float | None
     return float(value)
 
 
+def operation_names() -> list[str]:
+    """The operation scenarios in config/operation/."""
+    return sorted(path.stem for path in OPERATION_DIR.glob("*.yaml"))
+
+
+def operation_settings(name: str, base: Mapping[str, Any]) -> dict[str, Any]:
+    """Settings of operation scenario ``name``, checked against the keys of ``base``."""
+    path = OPERATION_DIR / f"{name}.yaml"
+    if not path.exists():
+        raise ConfigError(f"run.operation: no operation scenario '{name}'; available: {operation_names()}")
+    data = _read_yaml(path)
+    if "run" in data:
+        raise ConfigError(f"{path}: an operation scenario cannot set the run section")
+    _merge(dict(base), data, str(path))
+    return data
+
+
+def _check_operation_conflicts(data: Mapping[str, Any], operation: Mapping[str, Any], name: str, source: str) -> None:
+    """Reject a config file that sets an operation scenario's setting to another value."""
+    for section, values in operation.items():
+        given = data.get(section) or {}
+        for key, value in (values or {}).items():
+            if key in given and given[key] != value:
+                raise ConfigError(
+                    f"{source} sets {section}.{key}: {given[key]!r}, but operation scenario {name} "
+                    f"(config/operation/{name}.yaml) sets it to {value!r}. Remove it from the config "
+                    f"file, or change it for one run with --set {section}.{key}=..."
+                )
+
+
 def _validate(config: dict[str, Any]) -> dict[str, Any]:
     run = config["run"]
     if not run.get("name"):
         raise ConfigError("run.name is required: set a distinct output folder name")
     run["name"] = str(run["name"])
+    if run.get("operation") is not None:
+        run["operation"] = str(run["operation"])
+        if run["operation"] not in operation_names():
+            raise ConfigError(
+                f"run.operation must be null or one of {operation_names()}, got {run['operation']!r}"
+            )
     mode = str(run["mode"]).strip().lower()
     if mode not in RUN_MODES:
         raise ConfigError(f"run.mode must be one of {sorted(RUN_MODES)}, got {run['mode']!r}")
@@ -248,6 +287,7 @@ def _validate(config: dict[str, Any]) -> dict[str, Any]:
             solver["crossover"] = config["energy_targets"]["cap_transfer"] == "shadow_price"
         normalise_cost_overrides(config["marginal_costs"])
         config["rooftop_solar"] = validate_rooftop_solar(config["rooftop_solar"])
+        config["demand"] = validate_demand(config["demand"])
     except ValueError as error:
         raise ConfigError(str(error)) from error
 
@@ -299,9 +339,16 @@ def load_run_config(
 
     Sections named in ``ignore_sections`` are taken from the defaults, not
     from the config file (e.g. a scenario's technologies).
+
+    The operation scenario named by ``run.operation`` (in the config file or
+    a --set) is applied after the defaults and before the config file; a
+    config file that sets one of its settings to another value is rejected,
+    so the two cannot be mixed by accident. --set overrides still apply last.
     """
     defaults = _read_yaml(Path(defaults_path))
     config = copy.deepcopy(defaults)
+    data: dict[str, Any] = {}
+    source = "(defaults)"
     if path is not None:
         config_path = Path(path)
         if not config_path.exists():
@@ -309,9 +356,22 @@ def load_run_config(
         data = _read_yaml(config_path)
         for section in ignore_sections:
             data.pop(section, None)
-        config = _merge(config, data, str(config_path))
-    for text in overrides:
-        config = _merge(config, parse_override(text), f"--set {text}")
+        source = str(config_path)
+    parsed = [(text, parse_override(text)) for text in overrides]
+    operation = (defaults.get("run") or {}).get("operation")
+    if isinstance(data.get("run"), Mapping) and "operation" in data["run"]:
+        operation = data["run"]["operation"]
+    for _, override in parsed:
+        if "operation" in (override.get("run") or {}):
+            operation = override["run"]["operation"]
+    if operation is not None:
+        settings = operation_settings(str(operation), config)
+        _check_operation_conflicts(data, settings, str(operation), source)
+        config = _merge(config, settings, f"operation {operation}")
+    if path is not None:
+        config = _merge(config, data, source)
+    for text, override in parsed:
+        config = _merge(config, override, f"--set {text}")
     return _validate(config)
 
 
@@ -360,6 +420,7 @@ def run_selection_kwargs(config: Mapping[str, Any]) -> dict[str, Any]:
         "energy_targets": dict(config["energy_targets"]),
         "marginal_costs": dict(config["marginal_costs"]),
         "rooftop_solar": dict(config["rooftop_solar"]),
+        "demand": dict(config["demand"]),
         "outages": config["outages"],
         "exchange_trading": config["exchange_trading"],
     }

@@ -754,11 +754,14 @@ def apply_tn_export_capacity_allocations(
     return adjusted, allocations
 
 
+OWN_PLANT_SIZING = "rating less the hourly export"
+
+
 def build_rea_plant_export_reservations(
     generators: pd.DataFrame,
     metadata: pd.DataFrame,
     snapshots: pd.Series,
-) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Reserve modeled plant capacity for verified REA export schedules.
 
     Each matched REA plant receives one non-committable fixed-dispatch export
@@ -771,8 +774,17 @@ def build_rea_plant_export_reservations(
       take Tamil Nadu's undrawn share (unrequisitioned surplus), so the export
       peak plus Tamil Nadu's share can exceed the rating; the export schedule
       is the actual one, and Tamil Nadu then is not drawing its share;
-    - elsewhere, the rating less the export peak, so total nameplate is
-      conserved and the reserved block cannot serve Tamil Nadu.
+    - at the other coal plants (OPG, Tulsyan), their full rating; in every
+      hour their availability is cut by the export schedule of that hour
+      (returned as hourly ``p_max_pu``), so the export and Tamil Nadu's
+      output together stay within the plant's availability, and Tamil Nadu
+      gets the capacity the exports leave in that hour;
+    - elsewhere (nuclear), the rating less the export peak, so total
+      nameplate is conserved and the reserved block cannot serve Tamil Nadu.
+
+    Returns the generators, their metadata, the reservations' fixed profiles,
+    the own units' hourly ``p_max_pu`` (coal plants other than central
+    stations) and the audit.
     """
     hourly = pd.read_csv(REA_PLANT_EXPORT_HOURLY_FILE, parse_dates=["snapshot"])
     source_audit = pd.read_csv(REA_PLANT_EXPORT_AUDIT_FILE)
@@ -795,6 +807,7 @@ def build_rea_plant_export_reservations(
     adjusted = generators.copy()
     expanded_metadata = metadata.copy()
     fixed_profiles: dict[str, np.ndarray] = {}
+    own_profiles: dict[str, np.ndarray] = {}
     audit_rows: list[dict[str, object]] = []
     for plant_name, plant_rows in hourly.groupby("generator_name", sort=False):
         audit_plant = source_audit.loc[
@@ -831,6 +844,17 @@ def build_rea_plant_export_reservations(
             station = str(stations.iloc[0])
             retained_share = float(entitlement[station])
             sizing = f"Tamil Nadu entitlement share of {station}"
+        elif str(matched["carrier"].iloc[0]) == "coal":
+            station = ""
+            retained_share = 1.0
+            sizing = OWN_PLANT_SIZING
+            # The plant's static availability less the export of the hour,
+            # shared over its units in proportion to their available output.
+            p_max = matched["p_max_pu"].astype(float).to_numpy()
+            available_mw = float((matched["p_nom"].astype(float).to_numpy() * p_max).sum())
+            fraction = (available_mw - profile).clip(lower=0.0) / available_mw
+            for name, unit_p_max in zip(matched["name"], p_max):
+                own_profiles[str(name)] = unit_p_max * fraction.to_numpy()
         else:
             station = ""
             retained_share = (plant_capacity_mw - peak_mw) / plant_capacity_mw
@@ -905,6 +929,7 @@ def build_rea_plant_export_reservations(
     for column in numeric_columns:
         adjusted[column] = pd.to_numeric(adjusted[column], errors="raise")
     fixed = pd.DataFrame(fixed_profiles, index=pd.RangeIndex(len(model_snapshots)))
+    own = pd.DataFrame(own_profiles, index=pd.RangeIndex(len(model_snapshots)))
     audit = pd.DataFrame(audit_rows)
     expected_mapped_gwh = float(source_audit.loc[
         source_audit["reservation_status"].eq("mapped_to_model_generator"), "energy_GWh"
@@ -913,7 +938,7 @@ def build_rea_plant_export_reservations(
         raise AssertionError("Modeled plant reservations do not conserve mapped REA export energy")
     if adjusted["name"].duplicated().any():
         raise AssertionError("REA export reservation generator names are not unique")
-    return adjusted, expanded_metadata, fixed, audit
+    return adjusted, expanded_metadata, fixed, own, audit
 
 
 def allocated_name(original: str, area: str, split: bool) -> str:
@@ -3125,6 +3150,7 @@ def main() -> None:
         generators,
         generator_metadata,
         rea_export_reservation_profiles,
+        rea_export_own_unit_profiles,
         rea_export_reservation_audit,
     ) = build_rea_plant_export_reservations(
         generators, generator_metadata, snapshots
@@ -3335,6 +3361,8 @@ def main() -> None:
     ) = apply_solar_capacity_trajectory(generator_profiles, generators, snapshots)
     for name in rea_export_reservation_profiles.columns:
         generator_profiles[name] = rea_export_reservation_profiles[name].to_numpy()
+    for name in rea_export_own_unit_profiles.columns:
+        generator_profiles[name] = rea_export_own_unit_profiles[name].to_numpy()
     # Monthly observed energy equalities supersede the inherited placeholder
     # profile for small hydro. Make its timing dispatchable up to nameplate.
     small_hydro_names = generators.loc[

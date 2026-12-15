@@ -15,6 +15,72 @@ IEX prices.
 TWh. The Western Region, over the Raigarh–Pugalur HVDC link, supplies most
 imports; Karnataka and Kerala take most exports.*
 
+## Overview: what is fixed and what the model decides
+
+Defaults as of 8 December 2026; the sections below give the details.
+
+1. **Topology.** The neighbours (Andhra Pradesh, Karnataka, Kerala, Western
+   Region) are single buses without load, not joined to each other. Each
+   [interstate tie](#interstate-ties) is a pair of one-way links rated per
+   circuit, delivering 97% of what it sends and carrying TNERC's short-term
+   charge (241.81 INR/MWh). With the two-level grid a tie's 400/765 kV and
+   HVDC part lands on the area's 400 kV bus, its 230 kV part on the 230 kV
+   bus. Puducherry is part of the AC grid (`grid.puducherry: ac`), without
+   load or schedule, so it only carries power through.
+2. **The fixed schedule.** Loads at the neighbour buses fix Tamil Nadu's
+   exchange with each neighbour in every hour; the grid only chooses the route
+   over that neighbour's ties. Three layers: the resolved transactions of the
+   SRPC Regional Energy Accounts (27.8 TWh imports, 15.5 TWh exports), the
+   unresolved exports spread by gateway shares (8.0 TWh), and a
+   [metered correction](#metered-interchange-default) that makes the net import
+   after losses equal the metered 13.72 TWh in every hour (13.4 TWh imports,
+   1.9 TWh exports). Untraced flows are placed by the gateway shares (imports:
+   Western Region 59%, Karnataka 23%, Andhra Pradesh 18%). In the fixed
+   schedule every contracted flow costs nothing at the margin, so none of them
+   sets a price.
+3. **Plants inside Tamil Nadu that serve other states.** Fifteen named plants
+   get [export reservations](#exports-from-named-tamil-nadu-plants), generators
+   pinned to their hourly export schedule (15.5 TWh) whose energy flows over
+   the grid to the gateway export loads. The central stations serve Tamil
+   Nadu with their entitlement share; the interstate wind and solar plants at
+   Tuticorin and Karur run on their metered output (`ists_re_plants`).
+4. **Limits on the total.** [Grid-India's import limit](#tamil-nadu-import-limit-grid-india)
+   (`interstate.drawal_limit: ttc`) caps the drawal in every hour. The
+   [pass-through charge](#interstate-ties) (`interstate.pass_through:
+   charged`, 1,000 INR/MWh) prices power that a neighbour sends into Tamil
+   Nadu beyond its schedule and its exchange or bilateral purchases.
+5. **What the model decides.** With [exchange trading](#exchange-trading-at-iex-prices-optional)
+   on, the observed exchange trades leave the fixed schedule and Tamil Nadu
+   buys and sells on an `IEX` bus at the hourly IEX price, up to the observed
+   volumes (`limit: observed`). With [`bilateral: dispatchable`](#bilateral-purchases-optional)
+   the evening short-term bilateral imports leave it too and are bought back,
+   up to the observed MW, at the month's contract price.
+
+**What the fixed schedule contains, by hour.** SRPC's composite schedule for
+Tamil Nadu (`commercial_sch_tamilnadu.csv` in the REA archives) splits the
+scheduled drawal into channels; FY2025-26 means, MW (imports positive):
+
+| Channel | 00–05 h | 10–14 h | 18–22 h |
+|---|---:|---:|---:|
+| Central-station allocations (long-term) | 4,450 | 3,300 | 4,620 |
+| GNA contracts | 2,400 | 1,850 | 2,770 |
+| Short-term bilateral (T-GNA) imports | 1,230 | 750 (none June–January) | 2,300 |
+| Renewable energy market (REMC) | 35 | 540 | 150 |
+| Power exchanges, net | +220 | −1,700 | +370 |
+
+Tamil Nadu takes less central-station and GNA power at midday and sells about
+1,700 MW on the exchanges; in the evening it buys about 2,300 MW of
+short-term bilateral power and a little on the exchanges. The fixed schedule
+keeps these contracted flows as they were, so it already contains the
+dispatcher's choices; only the flows the model decides show whether it is
+short or long of power at the same times as the real state.
+
+**Weak points.** The routing of the metered correction and of untraced flows
+comes from gateway shares, not real paths. Contracted flows cannot be reduced
+or priced. With the observed limit the model sells only a quarter of the
+observed exchange sales: an LP can back coal down at midday, while the real
+fleet kept running and sold its surplus.
+
 ## Interstate ties
 
 The workbook's 24 directional interstate links form 12 ties:
@@ -55,8 +121,90 @@ The workbook's 24 directional interstate links form 12 ties:
   injection over all its ties by impedance, so the smallest tie (the 249 MW
   Sullurpeta–Gummidipoondi 220 kV line) would cap the whole import. As links,
   each tie is limited by its own rating.
-- **Puducherry** has its two ties but no scheduled exchange, so they carry no
-  flow.
+- **Pass-through.** Because each neighbour is one bus with freely
+  controllable ties, power can leave Tamil Nadu through one tie and come
+  straight back through another, bypassing Tamil Nadu's own grid. In the
+  FY2025-26 runs this happened in 30–37% of hours: 4.6–4.7 TWh a year
+  without exchange trading and 6.3 TWh with it, when the ties carry no
+  per-MWh charge, almost all through Kerala (for example 4.7 GW from
+  Tirunelveli and Madurai into Kerala and 4.2 GW back into Coimbatore, partly
+  backwards on the Pugalur–Thrissur HVDC, at 13:00 on 20 August 2025).
+  `interstate.pass_through: blocked` caps, in every hour, each neighbour's
+  flow into Tamil Nadu at its net scheduled supply (its fixed loads, when
+  negative) plus the exchange purchases delivered to it
+  (`scripts/interstate_drawal_limit.py`). A solution without pass-through
+  always meets the cap; with it, power can pass through a neighbour only up
+  to the exchange trades at that neighbour. With exchange trading on, the
+  market bus links all neighbours, and with only the cap the model moved the
+  bypass there: it sold at the Kerala border and bought at the Andhra
+  Pradesh and Karnataka borders in the same hour (about 1.6 GW at midday in
+  the 5-week test), paying the access charge twice. So the block also splits
+  purchases and sales over the neighbours in the fixed gateway shares that
+  take the observed trades out of the schedule; power can then move between
+  neighbours only if the model buys and sells in the same hour, within the
+  trade limits and in the pattern the shares fix. `charged` (the default
+  since 8 December 2026) allows the same excess but charges it
+  `pass_through_charge_inr_per_mwh` (1,000 INR/MWh), like a wheeling charge
+  across the neighbour's own network or the hurdle rates of production-cost
+  models; `allowed` keeps the earlier behaviour.
+
+  A 5-week full unit-commitment test (the weeks and settings of the
+  trade-limit test below, `limit: observed`) showed that the bypass was
+  relieving the 230 kV level of the two-level grid:
+
+  | | `allowed` | `blocked` |
+  |---|---|---|
+  | Power through neighbours and the exchange (GWh) | 574 | 813 |
+  | Net exchange purchase, 10–14 h (MW; observed −1,341) | −3 | +277 |
+  | Median price 10–14 h, 7–13 July: Madurai / Trichy (INR/MWh) | 1,618 / 2,389 | 0 / 6,034 |
+  | Wind and solar curtailed (GWh) | 0.6 | 169 |
+  | Unserved energy, almost all at Villupuram (GWh) | 0 | 13 |
+
+  The blocked run still moves power through neighbours and the exchange,
+  but only as the block allows: 532 GWh by buying and selling in the same
+  hour within the trade limits (in the pattern the shares fix) and 282 GWh
+  through neighbours up to their exchange trades. Neither can carry the
+  south's power north freely any more.
+
+  The Madurai–Trichy 230 kV corridor (917 MW) is at its limit in 86–100% of
+  midday hours in four of the five weeks even with the bypass, while the
+  parallel 400 kV line has room (2,232 of 7,085 MW at 12:00 on 8 July): in the
+  linear power flow the 230 kV path takes its share by impedance. With the
+  block, the south's midday solar and wind is curtailed at Madurai, Trichy's
+  230 kV area runs short, and Villupuram loses the Puducherry path around its
+  transformers. Tamil Nadu buys more at midday, not less, so the block did
+  not become the default.
+
+  The 230 kV representation has since been reviewed
+  ([Transmission grid](04-transmission-grid.md#reactances-of-the-corridors)):
+  PyPSA-Eur reactances bring the corridor close to SRLDC's record, Puducherry
+  is part of the AC grid, and the NLC TS-II protection scheme raises
+  Villupuram's transformer limit. With these, the charge works where the
+  block did not. 5-week test (`ge_pud_pypsaeur_weeks`, `ge_charge250_weeks`,
+  `ge_charge1000_weeks`, `ge_charge3000_weeks`, without the protection
+  scheme):
+
+  | Charge (INR/MWh) | none | 250 | 1,000 | 3,000 |
+  |---|---|---|---|---|
+  | Power from neighbours beyond their schedule (GWh) | 919 | 835 | 630 | 200 |
+  | Load-weighted price (IEX 4,178) | 4,517 | 4,600 | 4,678 | 4,837 |
+  | Hourly correlation with IEX / MAE | 0.68 / 1,449 | 0.68 / 1,490 | 0.72 / 1,433 | 0.74 / 1,429 |
+  | Gas (GWh) | 29 | 35 | 48 | 60 |
+  | Unserved energy, Villupuram (GWh) | 1.3 | 4.6 | 4.9 | 4.5 |
+
+  Most of what is left goes through Andhra Pradesh (195 of 200 GWh at
+  3,000), where it relieves Villupuram and Chennai. With the protection
+  scheme, the charge of 1,000 cuts the excess from 406 to 275 GWh and
+  unserved energy is 0.6 GWh (the table in [Transmission grid](04-transmission-grid.md#two-voltage-levels-per-balancing-area-optional)).
+  The higher charge correlates better with IEX because the price rises in
+  the hours where Tamil Nadu has to buy; IEX is a check here, not a target.
+- **Puducherry** has its two ties but no scheduled exchange. With
+  `grid.puducherry: ac` (the default) they are AC lines and Puducherry is a
+  bus of the grid ([Transmission grid](04-transmission-grid.md#two-voltage-levels-per-balancing-area-optional)),
+  so the flow through it follows the impedances and no pass-through rule
+  applies. With `link` and pass-through allowed, the ties can carry power
+  between Villupuram and Chennai South, and between Villupuram's 400 kV and
+  230 kV buses, at will; with `pass_through: blocked` they carry none.
 
 ## Interstate exchange: a fixed schedule
 
@@ -191,9 +339,11 @@ gateway over the grid.
 | EID Parry, Pugalur | Trichy | bio-power | 8 | 5 |
 
 The units that serve Tamil Nadu keep the central stations' entitlement share
-([Coal](technologies/coal-and-lignite.md#central-stations-and-export-reservations)) and elsewhere the rating
-less the export peak, which conserves the physical nameplate and keeps unused
-reserved capacity from serving Tamil Nadu. Released energy targets never
+([Coal](technologies/coal-and-lignite.md#central-stations-and-export-reservations)). OPG and Tulsyan keep their
+full rating less the export of each hour, so Tamil Nadu gets the capacity the
+exports leave. Elsewhere (nuclear) they keep the rating less the export peak,
+which conserves the physical nameplate and keeps unused reserved capacity from
+serving Tamil Nadu. Released energy targets never
 rescale the reservations; their energy is subtracted from the observed total
 first. `model/rea_plant_export_reservation_audit.csv` records each plant.
 
@@ -305,7 +455,42 @@ of the model, taken against the exchange price:
   import at the gateway would appear to save it.
 - **Volume.** `limit: headroom` (the default) leaves the volume to the steps
   and to the interstate capacity left by the fixed flows; `observed` caps
-  each hour's imports and exports at the observed exchange trades.
+  each hour's imports and exports at the observed exchange trades;
+  `weekly_max` caps each hour's imports and exports at the largest hourly
+  import and export observed in the same week (Monday to Sunday). Under
+  `weekly_max` the exchange price decides in which hours of the week Tamil
+  Nadu trades, up to the volumes it traded in its busiest hour that week;
+  the traded energy is not capped.
+
+  `volume_cap` caps the traded energy on top of the hourly limit: `daily`
+  holds each day's purchases and sales to the observed exchange purchases
+  and sales of that day, `weekly` each week's. In a rolling run the week is
+  the window's committed days, and the look-ahead day gets its own day's
+  volume; other solves use Monday-to-Sunday weeks. Without a volume cap,
+  a full-year unit-commitment run with `limit: headroom` (the `cost_optimal`
+  settings of 10 December 2026) bought 21.8 TWh on the exchange and sold
+  3.4 TWh, against 5.3 and 7.2 TWh observed, and ran Tamil Nadu's coal at
+  27 TWh, against 60 TWh: as a price taker with unlimited volume, the state
+  replaced its own coal with purchases at night and at midday.
+
+  A 5-week full unit-commitment test (weeks starting 7 and 28 April, 7 July
+  and 13 October 2025 and 16 February 2026; annual gas cap, bio-power
+  must-run, hydro outages) compared the two limits:
+
+  | | `observed` | `weekly_max` | Observed |
+  |---|---|---|---|
+  | Net exchange purchase, 10–14 h (MW) | −3 | +566 | −1,342 |
+  | Net exchange purchase, 18–22 h (MW) | +103 | −417 | +308 |
+  | Price, 18–22 h (INR/MWh; IEX 6,912) | 5,309 | 6,968 | |
+  | Hourly price correlation with IEX | 0.67 | 0.94 | |
+  | Gas generation (GWh) | 26 | 46 | 130 |
+
+  Under `weekly_max` the prices follow IEX, but the model, as a price taker,
+  buys at midday and sells in the evening: the reverse of what Tamil Nadu
+  did. The evening sales come mostly from Mettur (+290 MW), diesel and gas,
+  and the midday purchases replace coal. Gas still generates about a third
+  of the observed energy, and the real stations' daily output is unrelated
+  to the IEX price (correlation −0.03 to 0.00 with the daily average).
 
 Trading needs the metered interchange basis, because the transaction-only
 schedule does not contain the exchange trades. The import limit applies to
@@ -325,3 +510,74 @@ reaches its sell limit in 62–79% of the hours, with a median 0.2–0.9 GW of
 coal and diesel left that a sale would pay for, while Tamil Nadu bought. The
 model holds energy back at midday and has more than the real state to sell in
 the evening.
+
+## Bilateral purchases (optional)
+
+Tamil Nadu buys power for the evening through short-term bilateral contracts
+(T-GNA in SRPC's composite schedule): 12.1 TWh in FY2025-26, 4.9 TWh of it
+between 18:00 and 24:00, the evening block of its short-term tenders
+(`data/model_inputs/tn_bilateral_trades_FY2025_26.csv`, from
+`scripts/prepare_exchange_trades.py`). In the fixed schedule these imports
+cost nothing at the margin, so their price, about 8–10 INR/kWh in the
+evening, never sets a price in the model. CERC's monthly reports put peak
+contracts through traders at 8,110–9,790 INR/MWh in every month of the year
+(`data/source/cerc_short_term_market_fy2025_26`). CERC counts 5.7 TWh of
+short-term bilateral purchases by Tamil Nadu, less than the T-GNA imports:
+not every T-GNA import is a traded contract.
+
+`exchange_trading.bilateral: dispatchable` (default `fixed`; needs
+`exchange_trading.enabled`) takes the observed bilateral imports in
+`bilateral_hours` (default 18–24 h) out of the fixed schedule, as the
+exchange trades are, and lets the model buy them back on a `Bilateral` bus:
+up to the observed MW of each hour, at the month's CERC peak-contract price
+(`bilateral_price_column: trader_peak`), with the same short-term charge,
+interstate loss and gateway shares as exchange purchases. The rest of the
+T-GNA imports stays fixed.
+
+**12-week LP test** (8 December 2026): one week a month, reference annual LP
+settings with the defaults of 8 December (`bil_fixed_12w`,
+`bil_dispatch_12w`):
+
+| | `fixed` | `dispatchable` | Observed |
+|---|---|---|---|
+| Price, all hours (INR/MWh) | 4,246 | 4,774 | IEX 3,957 |
+| Price, 18–24 h | 4,961 | 6,882 | IEX 6,456; CERC peak contracts 8,980 |
+| Price, 10–14 h | 3,320 | 3,371 | IEX 1,877 |
+| Hourly correlation with IEX / MAE | 0.54 / 1,685 | 0.70 / 1,526 | |
+| Bilateral imports, 18–24 h | 1,117 GWh (fixed) | 236 GWh | 1,117 GWh |
+| Coal | 10,602 GWh | 11,314 GWh | |
+| Unserved energy | 0 | 0 | |
+
+At the contract price the model buys 21% of the evening volume Tamil Nadu
+bought: 59% in the April week, 44% in May, 9–33% from June to December and
+0–2% from January to March. It runs its own coal instead (+7%), and the
+evening price rises to the cost of the units it then needs, close to IEX's
+evening average. Midday prices do not change. So the model's own fleet can
+cover most of the evening at less than the contract price, where Tamil Nadu
+contracted the power ahead of the season (its summer 2025 contracts ran from
+1 February to 31 May; see the README of the CERC data).
+
+**Price and hours.** The same 12 weeks with other prices for the evening
+imports (`bil_flat4000_12w` … `bil_flat7000_12w`, `bil_rtc_12w`) and with
+every hour's T-GNA imports dispatchable at the round-the-clock contract price
+(`bil_allhours_rtc_12w`, `bilateral_hours: [0, 24]`):
+
+| Evening price of the imports (INR/MWh) | fixed | 4,000 | 5,000 | 6,000 | 7,000 | RTC (4,600–6,440) | peak (8,110–9,790) | all hours, RTC |
+|---|---|---|---|---|---|---|---|---|
+| Evening volume bought | 100% | 63% | 39% | 25% | 24% | 28% | 21% | 33% |
+| Price 18–24 h (IEX 6,456) | 4,961 | 5,018 | 5,395 | 5,821 | 6,260 | 5,735 | 6,882 | 5,807 |
+| Price 10–14 h (IEX 1,877) | 3,320 | 3,323 | 3,343 | 3,370 | 3,370 | 3,371 | 3,371 | 3,716 |
+| Hourly correlation with IEX / MAE | 0.54 / 1,685 | 0.56 / 1,684 | 0.60 / 1,681 | 0.64 / 1,647 | 0.68 / 1,592 | 0.63 / 1,654 | 0.70 / 1,526 | 0.59 / 1,827 |
+| Coal (GWh; NITI 15,307 gross) | 10,602 | 10,971 | 11,212 | 11,308 | 11,313 | 11,299 | 11,314 | 12,458 |
+
+Even at 4,000 INR/MWh, about the cost of the dearest coal unit the model
+runs in the evening, the model buys only 63% of the evening volume. Above
+6,000 it buys about a quarter, the energy it is short of in the April and May
+weeks, and in those hours the contract price sets the evening price: the
+better evening fit comes from that. The model's evening coal has 800–4,700 MW
+to spare in the fixed run, while the real fleet's average output (NITI, gross)
+was about as high as the model's available capacity. Making the midday
+imports optional as well raises the midday price further (3,716): Tamil Nadu
+took its round-the-clock contracts at midday and sold its surplus on the
+exchange, which a model that can back coal down freely at midday does not
+reproduce.

@@ -249,15 +249,90 @@ obligations), not a reason to change the costs.
 
 | Station | INR/MWh | Basis | Source |
 |---|---:|---|---|
-| Valuthur GTPS | 5,290 | FY2023-24 approved after true-up | TNERC true-up, Table 2-42 |
-| Kuttalam GTPS | 5,470 | FY2023-24 approved after true-up | TNERC true-up, Table 2-42 |
-| Thirumakottai GTPS | 6,570 | FY2023-24 approved after true-up (normative heat rate; TNPDCL filed 14,440) | TNERC true-up, Table 2-42 |
+| Valuthur GTPS | 5,730 | FY2023-24 approved after true-up (5,290) × 1.083 | TNERC true-up, Table 2-42; PPAC gas price |
+| Kuttalam GTPS | 5,920 | FY2023-24 approved after true-up (5,470) × 1.083 | TNERC true-up, Table 2-42; PPAC gas price |
+| Thirumakottai GTPS | 7,120 | FY2023-24 approved after true-up (6,570; normative heat rate, TNPDCL filed 14,440) × 1.083 | TNERC true-up, Table 2-42; PPAC gas price |
 | Basin Bridge GTPS (naphtha) | 13,570 | FY2019-20 approved (pre-2024: no generation in FY2023-24) | TNERC Order 07/2022, Table 3-47 |
 | PPN (Pillaiperumalnallur) | 6,410 | FY2016-17 approved (pre-2024: no purchases in FY2023-24) | TNERC Order 07/2022, Table 3-49 |
+
+The energy charge of a gas station is its fuel cost, and the three
+gas-fired stations burn APM gas (domestic gas from ONGC's nomination fields,
+supplied by GAIL). TNERC's latest approved charges are for FY2023-24, when
+the APM price was at its US$6.50/MMBtu ceiling all year (INR 538/MMBtu at
+82.78 INR/US$). In FY2025-26 the ceiling was US$6.75 and the monthly price
+US$6.21–6.75, on average US$6.60, or INR 583/MMBtu at 88.37 INR/US$: 8.3%
+more (`data/source/ppac_domestic_gas_price/`). The FY2023-24 charges are
+scaled by that ratio. NITI ICED's power purchase analysis gives much lower
+"variable costs" for these stations (INR 1.74–1.88/kWh). They are TNERC's
+2022 multi-year projections for FY2024-25 (Order No. 07 of 2022, Table 4-47:
+Valuthur 1.83, Kuttalam 1.88, Thirumakottai 1.74), made with the gas prices
+of FY2020-21 (INR 8.5–9.4/SCM, Table 4-45), when the APM price was
+US$1.79–2.39/MMBtu, so they are not used.
+
+**Cost build-up.** TNERC's energy charge is the normative heat rate times the
+landed gas price, per kWh sent out:
+
+| | Valuthur | Kuttalam |
+|---|---:|---:|
+| GCV of the gas (kcal/SCM, TNERC 2022, Table 4-44) | 9,719 | 10,417 |
+| Normative heat rate (kcal/kWh) and auxiliary consumption (TNERC 2022, Tables 4-41, 4-42) | 1,850; 6% | 1,850; 6% |
+| APM gas, FY2025-26 (INR/MMBtu) | 583 | 583 |
+| GAIL pipeline tariff (INR/MMBtu; PNGRB, from 1 August 2022) | 9.63 (Ramnad sub-network) | 43.82 (Narimanam–Kuthalam) |
+| Landed gas price implied by the FY2023-24 true-up, × 1.083 (INR/SCM) | 28.3 | 31.4 |
+| Energy charge at the normative heat rate (INR/kWh) | 5.73 | 5.92 |
+| Gas burnt per kWh generated, FY2025-26 (SCM/kWh, CEA monthly gas reports) | 0.264 | 0.205 |
+| Heat rate at that consumption (kcal/kWh) | 2,564 | 2,135 |
+| Fuel cost at the actual heat rate (INR/kWh sent out) | 7.9 | 6.8 |
+
+The landed price is the FY2023-24 charge divided by the normative gas burn
+(1,850 / GCV / 0.94 SCM/kWh), so it includes the pipeline tariff, GAIL's
+marketing margin (INR 200 per 1,000 SCM on APM gas) and state VAT. The
+stations burn more gas than the norm because they run part-loaded on short
+supply (`data/source/cea_gas_supply_fy2025_26/`): Valuthur received 51% of its
+0.89 MMSCMD allocation and Kuttalam 84% of 0.45 over the seven reported
+months; Thirumakottai and Pillaiperumalnallur received no gas. TNPGCL bears
+the difference (TNERC allows the normative heat rate), so the model's energy
+charges are what TNPDCL pays; the fuel the state actually burns costs 20–40%
+more per kWh.
 
 Gas plants that did not run in FY2025-26 (Basin Bridge, PPN, Thirumakottai)
 get no availability with plant-level availability profiles, so their older
 charges matter only in `availability_source: carrier` or `free` runs.
+
+**How the gas stations are operated.** The Tamil Nadu Electricity Grid Code,
+2026 dispatches every station except hydro, nuclear and renewable ones in
+merit order of variable cost, gas included; it sets no must-run status for
+gas. In practice the stations are limited by gas supply: the 2026-27 Energy
+Policy Note describes Valuthur and Kuttalam as "constrained by gas supply"
+and one Valuthur unit was put on standby from 20 January 2026 to reduce
+generation cost. A Climate Policy Initiative case study (2020) reports that
+the fleet runs largely as baseload because of the take-or-pay terms of its
+gas contracts: each plant pays for the agreed gas volume whether or not it is
+used. The Comptroller and Auditor General found that Kuttalam and Valuthur
+Phase II paid INR 38.83 crore of minimum guaranteed off-take charges to GAIL
+for gas not drawn during forced outages (Report No. 5 of 2017). Gas paid for regardless costs nothing at the margin, so the energy
+charge above does not explain the observed output. With `energy_cap` the
+cap is a maximum and gas runs only when the price exceeds its energy charge:
+in the five-week test with a weekly cap it produced a quarter of its
+observed energy. The daily target (`energy_targets.oil_gas: target`)
+reproduces the observed output instead.
+
+Sources: Tamil Nadu Electricity Grid Code, 2026 (Gazette, 11 March 2026),
+https://www.stationeryprinting.tn.gov.in/gazette/2026/10_VI_2_2026.pdf;
+Climate Policy Initiative, *Electricity market reform: Tamil Nadu case
+study* (December 2020),
+https://www.climatepolicyinitiative.org/wp-content/uploads/2020/12/Electricity-market-reform-Tamil-Nadu-case-study-December-2020.pdf;
+Energy Policy Note 2026-27 (secondary summary),
+https://essaaracademy.in/docs/policy-notes-2026/TN_Energy_Policy_Note_2026-27_Highlighted.pdf;
+PPAC domestic gas price notifications, https://ppac.gov.in/natural-gas/gas-price;
+TNERC, Order No. 07 of 2022,
+https://jmkresearch.com/wp-content/uploads/2022/09/tnerc-tariff-order-FY-2023.pdf;
+PNGRB, tariff order for the Narimanam–Kuthalam and Ramnad sub-networks of
+GAIL's Cauvery basin network (29 July 2022),
+https://www.pngrb.gov.in/pdf/orders/NKMRMD_TO_29072022.pdf; CEA monthly gas
+supply reports, https://npp.gov.in/public-reports/cea/monthly/fuel/;
+CAG, Report No. 5 of 2017 (Public Sector Undertakings, Government of Tamil
+Nadu), https://cag.gov.in/uploads/download_audit_report/2017/Report_No_5_of_2017_-_Public_Sector_Undertakings_Government_of_Tamil_Nadu.pdf.
 
 Sources:
 
@@ -307,6 +382,14 @@ within the period remain optimisation decisions. Bio-power is observed only as
 a state total, so released targets always scale it per carrier.
 `energy_cap` treats it as fuel-limited with 60% availability
 ([Calibration](../06-calibration.md#releasing-the-energy-targets)).
+
+**Operation.** The Tamil Nadu Electricity Grid Code, 2026 takes renewable
+generating stations, which it defines as any station "based on a renewable
+source of energy", out of merit order: they "shall be requisitioned first".
+Bio-power therefore produces what its fuel allows, and bagasse plants export
+their surplus while the sugar mill crushes. `energy_targets.bio_power:
+must_run` with `availability_period: monthly` represents this: each month's
+observed energy, spread evenly over its hours, whatever the price.
 
 **Costs** (`data/model_inputs/plant_operating_costs.csv`):
 

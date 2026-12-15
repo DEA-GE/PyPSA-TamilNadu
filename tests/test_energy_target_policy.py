@@ -445,3 +445,24 @@ def test_observed_energy_is_consistent_across_frequencies(carrier):
     daily = observed_energy_mwh(carrier, "D")
     assert len(monthly) == 12 and len(daily) == 365
     assert daily.resample("MS").sum().to_numpy() == pytest.approx(monthly.to_numpy())
+
+
+def test_weekly_energy_cap_sums_observed_days_per_monday_week(tmp_path, monkeypatch):
+    # Two Monday-to-Sunday weeks from 7 April 2025: 100 MWh a day, then 300 MWh a day.
+    _plant_files(tmp_path, monkeypatch, [("Base", 3.0), ("Idle", 0.0), ("Gone", 0.0)])
+    days = pd.date_range("2025-04-07", periods=14, freq="D")
+    observed = pd.Series([100.0] * 7 + [300.0] * 7, index=days)
+    monkeypatch.setattr(policy_module, "observed_energy_mwh",
+                        lambda carrier, frequency: observed.resample(frequency).sum())
+    network = _cheap_gas_network(hours=14 * 24)
+    network.set_snapshots(pd.date_range("2025-04-07", periods=14 * 24, freq="h"))
+    _, _, report, _ = apply_energy_target_policy(
+        network, {"oil_gas": "energy_cap", "cap_period": "weekly", "cap_transfer": "prorate"}, {}
+    )
+    caps = report.loc[report["kind"].eq("energy_cap") & report["plant"].eq("Base")]
+    assert caps["period_start"].tolist() == ["2025-04-07T00:00:00", "2025-04-14T00:00:00"]
+    assert caps["cap_mwh"].tolist() == pytest.approx([700.0, 2100.0])
+    network.optimize(solver_name="highs", extra_functionality=lambda n, s: policy_module.add_energy_caps(n, s))
+    gas = network.generators_t.p["base_1"]
+    assert gas[:"2025-04-13"].sum() == pytest.approx(700.0, rel=1e-6)
+    assert gas["2025-04-14":].sum() == pytest.approx(2100.0, rel=1e-6)

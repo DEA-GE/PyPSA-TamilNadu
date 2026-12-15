@@ -129,3 +129,84 @@ def test_exempt_substations_keep_all_their_units():
         grid.validate_section({"transformer_n_minus_1": "area", "transformer_n_minus_1_exempt": ["S1"]})
     with pytest.raises(grid.TwoLevelGridError, match="list of substation names"):
         grid.validate_section({"transformer_n_minus_1_exempt": "S1"})
+
+
+def _pooling_inputs(tmp_path, monkeypatch):
+    """Area A has a state substation S1 and a pooling station P1 whose transformers serve only plant_p."""
+    units = pd.DataFrame({
+        "area": ["A", "A", "A", "A", "B", "B"], "bus": ["S1", "S1", "P1", "P1", "S2", "S2"],
+        "kv": ["400/230"] * 6, "ict_id": [1, 2, 1, 2, 1, 2], "mva": [315.0, 315.0, 500.0, 500.0, 315.0, 315.0],
+    })
+    levels = pd.DataFrame({
+        "pattern": ["^big_plant", "^ists_re_plant__pool_"], "level": [400, 400], "plant": ["big", "pool plants"],
+        "basis": ["test", "test"], "dedicated_transformers": [None, "P1"],
+    })
+    units.to_csv(tmp_path / "units.csv", index=False)
+    levels.to_csv(tmp_path / "levels.csv", index=False)
+    monkeypatch.setattr(grid, "read_circuits", lambda path: CIRCUITS)
+    return {"two_level": True, "transformers": str(tmp_path / "units.csv"), "plant_levels": str(tmp_path / "levels.csv"),
+            "transformer_n_minus_1": "substation"}
+
+
+def test_pooling_station_plants_move_up_and_take_their_transformers_out(tmp_path, monkeypatch):
+    settings = _pooling_inputs(tmp_path, monkeypatch)
+    n = small_network()
+    n.add("Generator", "ists_re_plant__pool_wind", bus="A", p_nom=800.0, carrier="coal")
+
+    report = grid.apply_two_level_grid(n, settings)
+
+    assert n.generators.at["ists_re_plant__pool_wind", "bus"] == "A 400kV"
+    assert n.generators.at["big_plant__unit_01", "bus"] == "A 400kV"
+    assert n.generators.at["small_plant__unit_01", "bus"] == "A"
+    branch = n.lines.loc["A ICT 400/230+110 kV"]
+    assert branch.s_nom == pytest.approx(630 * 0.95)  # S1 only
+    assert branch.s_max_pu == pytest.approx(315 / 630)
+    assert n.meta[grid.DEDICATED_KEY] == ["P1"]
+    left_out = report[report.component.eq("Transformer")]
+    assert left_out.name.tolist() == ["P1"] and left_out.rating_mw.iloc[0] == pytest.approx(1000 * 0.95)
+
+
+def test_pooling_station_transformers_stay_without_the_plants(tmp_path, monkeypatch):
+    settings = _pooling_inputs(tmp_path, monkeypatch)
+    n = small_network()
+
+    grid.apply_two_level_grid(n, settings)
+
+    assert n.lines.at["A ICT 400/230+110 kV", "s_nom"] == pytest.approx(1630 * 0.95)
+    assert grid.DEDICATED_KEY not in (n.meta or {})
+
+
+def test_dedicated_transformers_must_be_in_the_inventory(tmp_path, monkeypatch):
+    settings = _pooling_inputs(tmp_path, monkeypatch)
+    levels = pd.read_csv(settings["plant_levels"])
+    levels.loc[1, "dedicated_transformers"] = "P9"
+    levels.to_csv(settings["plant_levels"], index=False)
+    n = small_network()
+    n.add("Generator", "ists_re_plant__pool_wind", bus="A", p_nom=800.0, carrier="coal")
+
+    with pytest.raises(grid.TwoLevelGridError, match="unknown substations"):
+        grid.apply_two_level_grid(n, settings)
+
+
+def test_repository_pooling_stations_match_the_inventory():
+    levels = pd.read_csv(ROOT / grid.DEFAULTS["plant_levels"])
+    units = pd.read_csv(ROOT / grid.DEFAULTS["transformers"])
+    named = levels.dedicated_transformers.dropna()
+    assert sorted(named) == ["KARUR PS", "TTGS"]
+    for substation in named:
+        assert units.bus.eq(substation).sum() >= 2
+
+
+def test_sps_relief_adds_to_the_n_minus_1_limit_up_to_the_largest_unit():
+    units = pd.DataFrame({
+        "area": ["A"] * 4, "bus": ["S1", "S1", "S2", "S2"], "kv": ["400/230"] * 4, "mva": [250.0, 250.0, 500.0, 500.0],
+    })
+    plain = grid.transformer_branches(units, ["A"], 0.125, 0.95, "substation").loc["A"]
+    relief = grid.transformer_branches(units, ["A"], 0.125, 0.95, "substation", sps_relief_mw={"S1": 95.0}).loc["A"]
+    too_much = grid.transformer_branches(units, ["A"], 0.125, 0.95, "substation", sps_relief_mw={"S1": 900.0}).loc["A"]
+
+    assert plain.secure_mva == pytest.approx(750.0)
+    assert relief.secure_mva == pytest.approx(750.0 + 95.0 / 0.95)
+    assert too_much.secure_mva == pytest.approx(1000.0)  # at most the whole substation
+    with pytest.raises(grid.TwoLevelGridError, match="sps_relief"):
+        grid.validate_section({"transformer_n_minus_1": "area", "transformer_sps_relief_mw": {"S1": 95}})

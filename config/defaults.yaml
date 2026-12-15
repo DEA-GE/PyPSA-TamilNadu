@@ -18,6 +18,13 @@ run:
   reference_date: "2025-07-11"
   # rolling / selected_weeks: reuse compatible completed checkpoints.
   resume: true
+  # Operation scenario (config/operation/<name>.yaml), which sets how plants
+  # and trades are dispatched: cost_optimal (on cost as far as the data allow)
+  # or tn_practice (coal, hydro and trading as Tamil Nadu ran them in
+  # FY2025-26), each on the same model characteristics. null applies neither.
+  # Its settings come after these defaults and before the run config; a run
+  # config that sets one of them differently is rejected (--set still wins).
+  operation: null
 
 selected_weeks:                   # used by mode: selected_weeks only
   week_starts:
@@ -97,9 +104,10 @@ energy_targets:
   # carrier: one scaling for all units of a carrier. Bio-power and small hydro
   # are observed only as state totals and are always scaled per carrier.
   availability_source: plant      # plant | carrier
-  # energy_cap mode: cap period (annual = FY2025-26, or each month) and flat
-  # availability (CEA NEP 2022-32 / LT-NRAP: gas 90%, biomass 60%).
-  cap_period: annual              # annual | monthly
+  # energy_cap mode: cap period (annual = FY2025-26, each month, or each
+  # Monday-to-Sunday week, summing the observed days) and flat availability
+  # (CEA NEP 2022-32 / LT-NRAP: gas 90%, biomass 60%).
+  cap_period: annual              # annual | monthly | weekly
   oil_gas_cap_availability: 0.9
   bio_power_cap_availability: 0.6
   # How caps reach solves shorter than their period (rolling windows, days).
@@ -156,6 +164,15 @@ rooftop_solar:
   # docs/solar-availability-methodology.md section 6).
   include: true
 
+demand:
+  # Scale the nine area demands of whole months to a target energy, GWh per
+  # month ("YYYY-MM": GWh); {} keeps the demand as built. Stand-in until the
+  # real March demand: in the NITI ICED export March 2026 is a copy of January
+  # 2026 (10,143 GWh); Grid-India's daily reports give 12,234 GWh. The shape
+  # within the month stays January's (scripts/demand_adjustment.py).
+  monthly_energy_gwh:
+    "2026-03": 12234
+
 analysis:
   # Run scripts/build_results_report.py on the finished run.
   enabled: true
@@ -174,7 +191,11 @@ grid:
   circuits: data/model_inputs/TN_9BA_with_interconnectors_pypsa_FY2025-26.xlsx
   # Transformer units with balancing area (prepare_tn_ict_inventory.py).
   transformers: data/source/srldc_transmission_elements/tn_icts_2026-03.csv
-  # Generator-name patterns of plants connected at 400/765 kV.
+  # Generator-name patterns of plants connected at 400/765 kV. It includes the
+  # interstate wind and solar plants (ists_re_plants.enabled) of the Tuticorin-II
+  # GIS and Karur pooling stations: their 230 kV collection bus reaches the
+  # grid only through the station's own transformers, which then leave the
+  # area's transformer branch (column dedicated_transformers).
   plant_levels: data/source/srldc_transmission_elements/tn_plant_connection_levels.csv
   # Transformer reactance on each unit's own rating (typical 400/230 kV ICT).
   transformer_reactance_pu: 0.125
@@ -190,6 +211,37 @@ grid:
   # NNTPP and NLC STG2 (Villupuram) as operated beyond N-1 for up to 77% of a
   # month (data/source/srldc_quarterly_reports_fy2025_26).
   transformer_n_minus_1_exempt: []
+  # Substations (transformer inventory names) with a special protection scheme
+  # that sheds load when one transformer trips: MW of relief. The substation may
+  # carry its N-1 secure capacity plus this relief. NLC TS-II (Neyveli,
+  # Villupuram): about 95 MW since 2022 when one ICT trips while the other is
+  # above 250 MVA (SRPC, 226th OCC); SRPC wants about 200 MW.
+  transformer_sps_relief_mw:
+    NLC STG2: 95
+  # A transformer on forced outage (outages.grid): n_minus_1 keeps the N-1
+  # rule on the other units of its substation, so losing one more must not
+  # overload the rest; rating treats the outage as the contingency itself and
+  # lets them run to their rating until it is back. Planned outages always keep
+  # the N-1 rule. SRLDC records NLC TS-II above its N-1 limit for 21% of August
+  # 2025 (37% in July, 2% in September), when NNTPP's ICT-2 was on forced
+  # outage for 20% of the month (docs/04-transmission-grid.md).
+  transformer_forced_outage: rating
+  # Reactances of the corridors and transformer branches: circuits (parallel
+  # reactance of each branch's own circuits or units) or equivalent (fitted to
+  # the substation-level network, scripts/data_preparation/prepare_grid_equivalent.py;
+  # needs ists_re_plants.enabled). equivalent_key: how a model bus's injection
+  # spreads over its substations in the fit (uniform, load, generation, mixed).
+  # pypsa_eur: as PyPSA-Eur's clustering, each circuit's reactance per km over
+  # the straight distance between the two area buses times line_length_factor.
+  reactances: pypsa_eur
+  line_length_factor: 1.25
+  equivalent: data/model_inputs/tn_grid_equivalent_FY2025_26.csv
+  equivalent_key: mixed
+  # Puducherry: link keeps it a neighbour joined by controllable ties (power can
+  # pass through it at will); ac makes it part of the AC grid with a 400 kV and a
+  # 230 kV bus, its Pondy 400/230 kV transformers and its four circuits to
+  # Tamil Nadu as lines. reactances: equivalent needs ac.
+  puducherry: ac
 
 
 interstate:
@@ -204,6 +256,20 @@ interstate:
   transfer_capability: data/source/grid_india_ttc_fy2025_26/transfer_capability_fy2025_26.csv
   # Hourly output of interstate-connected RE inside Tamil Nadu (interstate_re_mw).
   metered_interchange: data/model_inputs/tn_metered_interchange_FY2025_26.csv
+  # allowed: power may leave Tamil Nadu into a neighbour and come straight back
+  # through another of its ties (each neighbour is one bus, so this bypasses
+  # Tamil Nadu's own grid); blocked: each neighbour sends into Tamil Nadu at
+  # most its net scheduled supply plus the exchange purchases delivered to it,
+  # and with exchange trading the purchases and sales are split over the
+  # neighbours in the fixed gateway shares, so the exchange cannot carry power
+  # from one neighbour to another either. charged: the same excess is allowed
+  # but costs pass_through_charge_inr_per_mwh (a wheeling charge across the
+  # neighbour's own network, as the hurdle rates of production cost models).
+  # In the 5-week test the charge cut the excess from 406 to 275 GWh; the annual
+  # LP with it and this grid has 1.7 TWh a year, against 6.9 TWh in the
+  # reference annual LP (docs/05-imports-and-exports.md).
+  pass_through: charged
+  pass_through_charge_inr_per_mwh: 1000
 
 ists_re_plants:
   # The interstate-connected wind and solar plants at Tuticorin, Karur and
@@ -283,6 +349,80 @@ outages:
   # Random seed of the sampled forced outages; each unit has its own stream,
   # so every scenario with the same seed gets the same outages.
   seed: 1
+  # Coal plants (plant_name in the auxiliary table) that run at their
+  # availability in every hour: not committable, minimum output equal to the
+  # hourly availability. In FY2025-26 Tamil Nadu scheduled 90-96% of its
+  # entitlement from the NLC lignite stations (Neyveli (New) TPP /Neyveli
+  # Extension, Neyveli (EXT) TPS I and II, Neyveli TPS II; SRPC Regional
+  # Energy Account).
+  must_run: []
+  # Share of their availability that must-run plants produce (and may
+  # produce): Tamil Nadu's FY2025-26 schedule from each NLC lignite station
+  # over its entitlement (data/model_inputs/central_station_rea_energy_FY2025_26.csv,
+  # schedule_tamilnadu; central_station_tn_entitlement_FY2025_26.csv). The
+  # rest of its share went to other states or stayed unscheduled. Plants not
+  # listed run at their full availability; shares of plants that are not in
+  # must_run are ignored.
+  must_run_share:
+    Neyveli TPS II: 0.960
+    Neyveli (EXT) TPS I: 0.924
+    Neyveli (EXT) TPS II: 0.922
+    Neyveli (New) TPP /Neyveli Extension: 0.905
+  # Tamil Nadu's observed daily curve for must-run central stations, instead of
+  # the flat share: CSV of station, month, hour and share (its schedule over its
+  # entitled declared capacity, SRPC REA FY2025-26), e.g.
+  # data/model_inputs/central_station_tn_schedule_shape_FY2025_26.csv from
+  # scripts/prepare_central_station_energy.py. Minimum output = availability x
+  # share of the hour's month and hour; maximum = the full availability. Units
+  # map to stations through declared_units; must_run_share is ignored for them.
+  # null: flat must-run.
+  must_run_profile: null
+  # Central stations (plant_name in the auxiliary table, with declared_units)
+  # kept on bar: their units never stop while available; the station (Tamil
+  # Nadu's units plus the other states' observed schedule) runs at least
+  # on_bar_min_load of its declared capacity in every hour, and cost decides
+  # the rest up to the availability. In FY2025-26 Vallur and NTPL went down to
+  # about 0.55 of their declared capacity at midday on nearly every day and
+  # were never scheduled to zero. A plant that is no central station runs at
+  # least on_bar_min_load of its available output (at most its output_cap).
+  # Not with must_run for the same plant.
+  on_bar: []
+  on_bar_min_load: 0.55
+  # The other beneficiaries' hourly schedule from each central station (MW,
+  # station total less Tamil Nadu's, SRPC REA; prepare_central_station_energy.py).
+  on_bar_other_states: data/model_inputs/central_station_other_states_schedule_FY2025_26.csv
+  # Coal plants (plant_name in the auxiliary table) that must produce at least
+  # their observed energy (station_generation, net of auxiliary use, at most
+  # 95% of their available energy) in each Monday-to-Sunday week, or each
+  # rolling window's committed days; the model chooses the hours. Mettur and
+  # Coastal Energen (Muthiara TPP) ran far more in FY2025-26 than their
+  # charges place them in the merit order.
+  energy_floor: []
+  # Coal plants whose output is capped in every hour at their best observed
+  # day of the month (station_generation, net of auxiliary use, as average
+  # MW): stands in for the partial deratings and coal supply limits the
+  # outage record misses.
+  output_cap: []
+  # Coal plants that produced nothing in FY2025-26 (CEA daily generation
+  # report): no output and no commitment decision.
+  off_all_year: []
+  # Coal plants that produce their observed daily energy (station_generation,
+  # net of auxiliary use) on a fixed hourly curve: Tamil Nadu's observed daily
+  # schedule shape of the central stations daily_energy_shape_stations
+  # (month x hour, SRPC REA; prepare_central_station_energy.py) times the
+  # available output, at most the available output. Not committable; a plant
+  # listed here is in none of the other lists.
+  daily_energy: []
+  daily_energy_shape: data/model_inputs/central_station_tn_schedule_shape_FY2025_26.csv
+  daily_energy_shape_stations: [vallur, ntpl]
+  # REA export reservations (rea_export_reservation__* generators in the
+  # network): the energy floor, output cap and daily energy take the plant's
+  # observed energy net of what it exports through them.
+  export_mapping: data/model_inputs/rea_plant_export_mapping.csv
+  export_hourly: data/model_inputs/rea_plant_export_hourly_FY2025_26.csv
+  # Daily station generation (gross) from the CEA daily generation report,
+  # scripts/data_preparation/prepare_cea_hydro_gas_outages.py.
+  station_generation: data/model_inputs/tn_coal_station_daily_generation_FY2025_26.csv
   # Outage record, auxiliary consumption and demonstrated capability, from
   # scripts/prepare_coal_outages.py.
   record: data/model_inputs/coal_unit_outages_FY2025_26.csv
@@ -327,6 +467,18 @@ outages:
   # scripts/data_preparation/prepare_transmission_outages.py.
   grid_record: data/model_inputs/tn_transmission_outages_FY2025_26.csv
   grid_norms: data/model_inputs/transmission_maintenance_norms_FY2025_26.csv
+  # Large hydro stations (scripts/hydro_outages.py):
+  #   none    every hydro unit available all year
+  #   actual  each station's daily capacity under outage in CEA's daily
+  #           generation report, FY2025-26 (no reason or planned/forced split,
+  #           so planned and forced above do not apply). The turbines, run-of-
+  #           river units and Suruliyar keep the station's available share of
+  #           their rating; the hydro energy targets are unchanged.
+  hydro: none
+  # Station record and the station-to-component mapping, from
+  # scripts/data_preparation/prepare_cea_hydro_gas_outages.py.
+  hydro_record: data/model_inputs/tn_hydro_gas_station_outages_FY2025_26.csv
+  hydro_components: data/model_inputs/hydro_outage_station_components.csv
 
 exchange_trading:
   # Price-responsive power-exchange trading (scripts/exchange_trading.py). Off
@@ -339,8 +491,16 @@ exchange_trading:
   enabled: false
   # headroom: volume limited by the merit-order steps and by the interstate
   # link capacity left by the fixed flows; observed: each hour's imports and
-  # exports capped at the observed exchange imports and exports.
+  # exports capped at the observed exchange imports and exports; weekly_max:
+  # each hour's imports and exports capped at the largest hourly import and
+  # export observed in its week (Monday to Sunday).
   limit: headroom
+  # Cap on the traded energy, on top of the hourly limit: none; daily: each
+  # day's purchases and sales at most the observed exchange purchases and
+  # sales of that day; weekly: each week's (a rolling window's committed days,
+  # Monday-to-Sunday weeks in other solves; a look-ahead day gets its own
+  # day's volume).
+  volume_cap: none
   # Hourly exchange price (timestamp, price_inr_per_mwh): IEX day-ahead price
   # of Tamil Nadu's bid area.
   price: data/source/iex_dam_fy2025_26/iex_dam_tamil_nadu_hourly_fy2025_26.csv
@@ -361,3 +521,16 @@ exchange_trading:
   # that, with the headroom limit, the interstate links bind first.
   import_steps: [[30000, 0]]
   export_steps: [[30000, 0]]
+  # Short-term bilateral imports (T-GNA in SRPC's composite schedule,
+  # scripts/prepare_exchange_trades.py): fixed keeps them in the fixed
+  # schedule, so their contract price never sets a price; dispatchable takes
+  # the observed imports in bilateral_hours (start, end; 18-24 h is the evening
+  # block of Tamil Nadu's short-term tenders) out of it, and the model may buy
+  # them back, up to the observed MW of each hour, at the month's contract
+  # price: bilateral_price_column of bilateral_price (trader_peak: CERC's sale
+  # price of peak-hour contracts through traders, all India).
+  bilateral: fixed
+  bilateral_trades: data/model_inputs/tn_bilateral_trades_FY2025_26.csv
+  bilateral_hours: [18, 24]
+  bilateral_price: data/source/cerc_short_term_market_fy2025_26/cerc_short_term_market_monthly_fy2025_26.csv
+  bilateral_price_column: trader_peak
