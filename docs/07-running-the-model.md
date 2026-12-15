@@ -96,8 +96,8 @@ the run's `profile/highs/` folder instead.
 | `selected_weeks.soc_boundary_tolerance_pu` | For `selected_weeks` only, the band (share of energy capacity, default `0.05`) around monthly stored-energy targets at a week's boundaries, used when `model/hydro_monthly_stored_energy.csv` is present. |
 | `formulation.unit_commitment` | `full` uses binary on/off decisions; `relaxed` uses continuous on/off fractions and is faster but approximate; `none` removes commitment decisions and minimum stable output from formerly committable generators. `annual` requires `none`. Result folders are categorised by this setting: `_UC` (`full`), `_relaxed`, or `_LP` (`none`). |
 | `solver.name` | Use `highs`, the solver used by the repository's run workflows. The thread and MIP settings below configure HiGHS. |
-| `solver.threads` | Leave as `Default` to use the runner's defaults: 8 for `full`, `relaxed` and an `annual` LP solved with `lp_method: ipm`, 3 for other `none` (LP) runs. Set an integer from 1 to 8 to override the default. `full` uses HiGHS MIP parallelism; `none` uses the parallel dual simplex when more than one thread is selected. `relaxed` uses HiGHS' interior-point solver with crossover, which is single-threaded and was about 4× faster than the parallel dual simplex on a relaxed week with the same optimum; its threads are used by the dual-simplex retry. |
-| `solver.lp_method`, `solver.crossover` | For `annual` only. `lp_method: Default` solves the full-year LP (about 2 million rows after presolve) with the dual simplex; `ipm` selects HiGHS' interior-point method and `simplex` the simplex. On the battery capacity-expansion LP the interior point was far slower: about 28 minutes to build its starting basis and 21 minutes per iteration, more than 10 hours projected. `crossover` (with `ipm`) runs the final crossover to a basic solution. `auto` (the default) turns it on only with `energy_targets.cap_transfer: shadow_price`, whose cap shadow prices are read from which hours a capped plant runs part-loaded; an interior-point solution without crossover leaves many plants part-loaded and its prices are only of interior-point accuracy, while its energies are close enough for `allocation` and `prorate`. A rolling run with `shadow_price` refuses a `cap_source` solved by the interior point without crossover. |
+| `solver.threads` | Leave as `Default` to use the runner's defaults: 8 for `full`, `relaxed` and an `annual` LP solved with `lp_method: ipm` or `hipo`, 3 for other `none` (LP) runs. Set an integer from 1 to 8 to override the default. `full` uses HiGHS MIP parallelism; `none` uses the parallel dual simplex when more than one thread is selected. `relaxed` uses HiGHS' interior-point solver with crossover, which is single-threaded and was about 4× faster than the parallel dual simplex on a relaxed week with the same optimum; its threads are used by the dual-simplex retry. |
+| `solver.lp_method`, `solver.crossover` | For `annual` only. `lp_method: Default` solves the full-year LP (about 2 million rows after presolve) with the dual simplex; `ipm` selects HiGHS' interior-point method (IPX) and `simplex` the simplex. `hipo` selects HiGHS' newer HiPO interior point, which the PyPI `highspy` wheels do not include: run it in a separate environment with [TZ-HiGHS](https://github.com/transition-zero/TZ-HiGHS), a fork of HiGHS 1.16 that is a drop-in replacement for `highspy` (see [TZ-HiGHS environment](#tz-highs-environment)). A `hipo` run stops at once if the installed HiGHS has no HiPO. On the battery capacity-expansion LP the interior point was far slower: about 28 minutes to build its starting basis and 21 minutes per iteration, more than 10 hours projected. `crossover` (with `ipm`) runs the final crossover to a basic solution. `auto` (the default) turns it on only with `energy_targets.cap_transfer: shadow_price`, whose cap shadow prices are read from which hours a capped plant runs part-loaded; an interior-point solution without crossover leaves many plants part-loaded and its prices are only of interior-point accuracy, while its energies are close enough for `allocation` and `prorate`. A rolling run with `shadow_price` refuses a `cap_source` solved by the interior point without crossover. |
 | `solver.simplex_strategy` | For `annual` and `rolling` only: an integer overriding HiGHS' `simplex_strategy`; `null` (the default) keeps the runner's choice. |
 | `solver.parallel_workers` | Leave as `Default` to use 2 workers for independent daily, monthly, or selected-week solves. Set a positive integer to override it. Peak, annual, and rolling runs use one effective worker regardless of this setting. Active workers × effective solver threads cannot exceed the logical CPUs visible to Python. |
 | `solver.mip_rel_gap` | Target relative optimality gap for `full` mixed-integer solves; `0.01` means 1%. It is ignored by `relaxed` and `none`. |
@@ -119,6 +119,35 @@ the run's `profile/highs/` folder instead.
 | `exchange_trading.*` | `exchange_trading.enabled: true` takes Tamil Nadu's observed power-exchange trades out of the fixed interstate schedule and lets the model buy and sell at the hourly IEX price of Tamil Nadu's bid area; off by default. See [Exchange trading](05-imports-and-exports.md#exchange-trading-at-iex-prices-optional). |
 | `ists_re_plants.*` | `ists_re_plants.enabled: true` runs the 13 interstate-connected wind and solar plants at Tuticorin, Karur and Pugalur on their FY2025-26 output and shrinks the area fleets by their capacity; `ists_re_plants.wind_seasonal: true` reshapes every other wind generator to the plants' monthly pattern. Both off by default. See [Interstate wind and solar plants](technologies/wind.md#interstate-wind-and-solar-plants-on-their-real-output-optional). |
 | `technologies.*` | Batteries and offshore wind added for a scenario; empty by default, so runs use the model as it is. See [Scenarios](09-scenarios.md#running-scenarios). |
+
+### TZ-HiGHS environment
+
+`solver.lp_method: hipo` needs a HiGHS build that includes the HiPO interior
+point. [TZ-HiGHS](https://github.com/transition-zero/TZ-HiGHS) (TransitionZero;
+a research prototype, not an official HiGHS release) installs as `highspy`,
+so it must not share an environment with the PyPI `highspy`. Build a second
+environment with the same packages as `.venv` and swap HiGHS. PyPSA depends
+on `highspy`, so the first install brings the PyPI build back: remove it and
+install TZ-HiGHS without dependencies.
+
+```powershell
+uv pip freeze --python .venv\Scripts\python.exe | Where-Object { $_ -notmatch '^highspy' } | Set-Content -Encoding utf8 freeze.txt
+uv venv .venv-tzhighs --python 3.11
+uv pip install --python .venv-tzhighs\Scripts\python.exe -r freeze.txt
+uv pip uninstall --python .venv-tzhighs\Scripts\python.exe highspy
+uv pip install --python .venv-tzhighs\Scripts\python.exe --no-deps tz-highspy tz-highspy-extras --find-links https://github.com/transition-zero/TZ-HiGHS/releases/expanded_assets/v1.0.0
+```
+
+Then run with that environment's Python, for example
+`.venv-tzhighs\Scripts\python.exe scripts/run_model.py config/runs/reference_annual_lp.yaml --set solver.lp_method=hipo --set run.name=reference_annual_lp_hipo`.
+On Windows, HiPO crashes the Python process if pandas is imported before
+`highspy`: its library then runs on pyarrow's 2020 copy of the C++ runtime.
+`run_model.py` imports `highspy` first. In a notebook or another script, put
+`import highspy` before every other import; a `hipo` solve otherwise stops
+with an error naming the runtime instead of crashing.
+The release's licence notes are incomplete (a note of 9 December 2026 lists
+LGPL-2.1 code from CSparse in every build), so check them before
+redistributing the environment.
 
 ## Run modes
 

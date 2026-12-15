@@ -81,7 +81,9 @@ def test_profiled_optimize_matches_network_optimize(tmp_path, committable):
         assert record["log_original_integer_cols"] > 0
         assert record["log_mip_timing"] >= 0.0
         assert record["log_mip_solve_s"] >= 0.0
-        assert record["log_mip_lp_iterations_heuristics"] >= 0
+        # HiGHS 1.16 omits the per-source breakdown when no LP iterations ran.
+        if record["log_mip_lp_iterations"]:
+            assert record["log_mip_lp_iterations_heuristics"] >= 0
         assert record["log_mip_first_incumbent_s"] >= 0.0
         assert record["highs_mip_node_count"] is not None
     else:

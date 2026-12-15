@@ -24,6 +24,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import TextIO
 
+# HiGHS is imported before anything that imports pandas. On Windows, the HiPO
+# library of TZ-HiGHS loads the C++ runtime (MSVCP140.dll) by name; pyarrow,
+# which pandas imports, ships a 2020 copy of it, and HiPO crashes the process
+# when that copy is loaded first. Imported first, HiGHS gets the system copy,
+# which pyarrow then shares. See highs_solver_options.require_hipo.
+import highspy  # noqa: E402, F401  isort: skip
+
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))

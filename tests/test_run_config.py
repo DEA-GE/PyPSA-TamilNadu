@@ -186,3 +186,33 @@ def test_annual_lp_method_and_crossover_settings(tmp_path):
     assert highs_solver_options("none", None, 8, lp_solver="ipm", ipm_optimality_tolerance=1e-7)[
         "ipm_optimality_tolerance"] == 1e-7
     assert highs_solver_options("none", None, 3)["solver"] == "simplex"  # weekly windows unchanged
+
+    config = load_run_config(None, [*annual, "solver.lp_method=HiPO"])
+    assert config["solver"]["lp_method"] == "hipo"
+    assert run_selection_kwargs(config)["lp_method"] == "hipo"
+    hipo = highs_solver_options("none", None, 8, lp_solver="hipo", ipm_optimality_tolerance=1e-7)
+    assert hipo["solver"] == "hipo" and hipo["run_crossover"] == "on"
+    assert hipo["ipm_optimality_tolerance"] == 1e-7
+    with pytest.raises(ValueError, match="basic solution"):
+        etp._check_basic_solution(
+            _write(tmp_path / "run_config.yaml", "solver:\n  lp_method: hipo\n  crossover: false\n")
+        )
+
+
+def test_require_hipo_matches_the_installed_highs():
+    import highspy
+    from highs_solver_options import _HIPO_MIN_CPP_RUNTIME, _loaded_cpp_runtime, require_hipo
+
+    probe = highspy.Highs()
+    probe.setOptionValue("output_flag", False)
+    if probe.setOptionValue("solver", "hipo") != highspy.HighsStatus.kOk:
+        with pytest.raises(RuntimeError, match="TZ-HiGHS"):
+            require_hipo()
+        return
+    runtime = _loaded_cpp_runtime()
+    if runtime is not None and runtime[1] < _HIPO_MIN_CPP_RUNTIME:
+        # pytest imported pandas (and pyarrow's old runtime) before highspy.
+        with pytest.raises(RuntimeError, match="C\\+\\+ runtime"):
+            require_hipo()
+    else:
+        require_hipo()

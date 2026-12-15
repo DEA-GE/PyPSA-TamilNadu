@@ -173,8 +173,8 @@ def _validate(config: dict[str, Any]) -> dict[str, Any]:
     )
     solver["mip_rel_gap"] = _number(solver["mip_rel_gap"], "solver.mip_rel_gap")
     lp_method = str(solver["lp_method"]).strip().lower()
-    if lp_method not in {"default", "ipm", "simplex"}:
-        raise ConfigError("solver.lp_method must be 'Default', 'ipm' or 'simplex'")
+    if lp_method not in {"default", "ipm", "hipo", "simplex"}:
+        raise ConfigError("solver.lp_method must be 'Default', 'ipm', 'hipo' or 'simplex'")
     solver["lp_method"] = "Default" if lp_method == "default" else lp_method
     if solver["lp_method"] != "Default" and mode != "annual":
         raise ConfigError("solver.lp_method applies to run.mode: annual only")

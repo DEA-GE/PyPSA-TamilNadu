@@ -1633,8 +1633,8 @@ def _run_selection(
             raise ValueError("solver_threads must be 'Default' or an integer from 1 to 8")
         solver_threads = None
     lp_method = str(lp_method).strip().lower()
-    if lp_method not in {"default", "ipm", "simplex"}:
-        raise ValueError("lp_method must be 'Default', 'ipm' or 'simplex'")
+    if lp_method not in {"default", "ipm", "hipo", "simplex"}:
+        raise ValueError("lp_method must be 'Default', 'ipm', 'hipo' or 'simplex'")
     if lp_method != "default" and mode != "annual":
         raise ValueError("lp_method applies to the annual mode only")
     # The annual LP defaults to the dual simplex: on the battery
@@ -1643,10 +1643,10 @@ def _run_selection(
     annual_lp_solver = "simplex" if lp_method == "default" else lp_method
     if solver_threads is None:
         # No-UC simplex solves scale poorly beyond 3 threads; an explicitly
-        # chosen annual interior-point solve uses 8.
+        # chosen annual interior-point solve (IPX or HiPO) uses 8.
         solver_threads = (
             8 if unit_commitment in {"full", "relaxed"}
-            or (mode == "annual" and annual_lp_solver == "ipm") else 3
+            or (mode == "annual" and annual_lp_solver in {"ipm", "hipo"}) else 3
         )
     if isinstance(parallel_workers, str):
         if parallel_workers.strip().casefold() != "default":

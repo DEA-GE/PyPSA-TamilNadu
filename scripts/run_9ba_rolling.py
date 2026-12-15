@@ -27,6 +27,7 @@ from highs_solver_options import (
     DEFAULT_ROLLING_TIME_LIMIT_SECONDS,
     NON_RETRYABLE_CONDITIONS,
     highs_solver_options,
+    require_hipo,
     reset_highs_global_scheduler,
     solve_attempts,
 )
@@ -929,6 +930,8 @@ def run_annual_no_uc(
     dual simplex by default. The interior-point method (``lp_solver="ipm"``)
     was far slower on the battery capacity-expansion LP: HiGHS' IPX took about
     28 min to build its starting basis and 21 min per iteration.
+    ``lp_solver="hipo"`` uses HiGHS' HiPO interior point, which needs a HiGHS
+    build that includes it, such as TZ-HiGHS.
 
     This keeps the operational constraints used by the rolling workflow, but
     adds them to a single chronological optimisation model.  There are no
@@ -945,6 +948,8 @@ def run_annual_no_uc(
         raise ValueError(f"Annual mode requires the complete 8,760-hour horizon, got {len(snapshots)}")
     if base_network.generators.committable.any():
         raise ValueError("Annual mode requires UNIT_COMMITMENT = 'none'")
+    if lp_solver == "hipo" and simplex_strategy is None:
+        require_hipo()
 
     cascade_targets = hydro_weekly_targets()
     constraint_periods = _annual_constraint_periods(snapshots, cascade_targets)

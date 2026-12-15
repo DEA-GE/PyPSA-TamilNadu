@@ -16,6 +16,86 @@ def reset_highs_global_scheduler() -> None:
     highspy.Highs.resetGlobalScheduler(True)
 
 
+def require_hipo() -> None:
+    """Fail unless the installed HiGHS offers the HiPO interior-point solver.
+
+    The PyPI highspy wheels do not include HiPO, and HiGHS refuses
+    ``solver="hipo"`` with only a log warning, which linopy does not turn into
+    an error: the solve would silently fall back to HiGHS' default method.
+    TZ-HiGHS (``tz-highspy[extras]``, installed as ``highspy``) includes it.
+
+    On Windows it also refuses an outdated C++ runtime: HiPO's library loads
+    MSVCP140.dll by name and crashes the process (access violation) on the
+    2020 copy that pyarrow ships, which is the one in use when pandas was
+    imported before highspy. ``run_model.py`` imports highspy first.
+    """
+    import highspy
+
+    probe = highspy.Highs()
+    probe.setOptionValue("output_flag", False)
+    if probe.setOptionValue("solver", "hipo") != highspy.HighsStatus.kOk:
+        raise RuntimeError(
+            "solver.lp_method: hipo needs a HiGHS build with HiPO, such as TZ-HiGHS "
+            "(the .venv-tzhighs environment); the installed highspy has none"
+        )
+    runtime = _loaded_cpp_runtime()
+    if runtime is not None and runtime[1] < _HIPO_MIN_CPP_RUNTIME:
+        raise RuntimeError(
+            f"HiPO would crash on the C++ runtime {runtime[0]} "
+            f"(version {'.'.join(map(str, runtime[1]))}, older than "
+            f"{'.'.join(map(str, _HIPO_MIN_CPP_RUNTIME))}). Import highspy before pandas "
+            "or pyarrow, as scripts/run_model.py does."
+        )
+
+
+# The TZ-HiGHS 1.0.0 Windows wheels bundle MSVCP140 14.40; Microsoft's C++
+# runtime is backward compatible only, so HiPO needs at least that version.
+_HIPO_MIN_CPP_RUNTIME = (14, 40)
+
+
+def _loaded_cpp_runtime() -> tuple[str, tuple[int, int]] | None:
+    """Return the path and major.minor version of the process' MSVCP140.dll.
+
+    None off Windows, when it is not loaded, or when its version is unreadable.
+    """
+    import sys
+
+    if sys.platform != "win32":
+        return None
+    import ctypes
+    from ctypes import wintypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.GetModuleHandleW.restype = wintypes.HMODULE
+    kernel32.GetModuleHandleW.argtypes = [wintypes.LPCWSTR]
+    module = kernel32.GetModuleHandleW("msvcp140.dll")
+    if not module:
+        return None
+    path = ctypes.create_unicode_buffer(32_768)
+    kernel32.GetModuleFileNameW.argtypes = [wintypes.HMODULE, wintypes.LPWSTR, wintypes.DWORD]
+    if not kernel32.GetModuleFileNameW(module, path, len(path)):
+        return None
+
+    version = ctypes.WinDLL("version")
+    version.GetFileVersionInfoSizeW.argtypes = [wintypes.LPCWSTR, wintypes.LPDWORD]
+    version.GetFileVersionInfoW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p]
+    version.VerQueryValueW.argtypes = [
+        ctypes.c_void_p, wintypes.LPCWSTR, ctypes.POINTER(ctypes.c_void_p), ctypes.POINTER(wintypes.UINT)
+    ]
+    size = version.GetFileVersionInfoSizeW(path.value, None)
+    if not size:
+        return None
+    data = ctypes.create_string_buffer(size)
+    if not version.GetFileVersionInfoW(path.value, 0, size, data):
+        return None
+    info, length = ctypes.c_void_p(), wintypes.UINT()
+    if not version.VerQueryValueW(data, "\\", ctypes.byref(info), ctypes.byref(length)):
+        return None
+    # VS_FIXEDFILEINFO: signature, struct version, then dwFileVersionMS.
+    file_version_ms = ctypes.cast(info, ctypes.POINTER(wintypes.DWORD))[2]
+    return path.value, (file_version_ms >> 16, file_version_ms & 0xFFFF)
+
+
 # Per-attempt rolling-window time limits, by unit-commitment mode. Measured
 # solve times (FY2025-26 model, Nov 2026): none ~3-8 s (simplex); relaxed
 # with coal-only commitment ~70 s per week (interior point; the parallel dual
@@ -51,7 +131,9 @@ def highs_solver_options(
     Full unit commitment uses parallel MIP tree search. Relaxed unit
     commitment uses the interior-point solver with crossover (basic solution
     and duals); no-UC uses the parallel PAMI dual simplex. ``lp_solver``
-    ("ipm" or "simplex") overrides the mode default; an explicit
+    ("ipm", "hipo" or "simplex") overrides the mode default; "ipm" is HiGHS'
+    IPX interior point and "hipo" its HiPO interior point, which needs a HiGHS
+    build that includes it (see ``require_hipo``). An explicit
     ``simplex_strategy`` implies the simplex. ``crossover=False`` stops the
     interior-point solver at its interior solution (no basis; faster on very
     large LPs, with duals of interior-point accuracy).
@@ -87,10 +169,10 @@ def highs_solver_options(
     else:
         if lp_solver is None:
             lp_solver = "simplex" if simplex_strategy is not None else default_lp_solver(unit_commitment)
-        if lp_solver not in {"ipm", "simplex"}:
-            raise ValueError(f"lp_solver must be 'ipm' or 'simplex', not {lp_solver!r}")
-        if lp_solver == "ipm":
-            options.update({"solver": "ipm", "run_crossover": "on" if crossover else "off"})
+        if lp_solver not in {"ipm", "hipo", "simplex"}:
+            raise ValueError(f"lp_solver must be 'ipm', 'hipo' or 'simplex', not {lp_solver!r}")
+        if lp_solver in {"ipm", "hipo"}:
+            options.update({"solver": lp_solver, "run_crossover": "on" if crossover else "off"})
             if ipm_optimality_tolerance is not None:
                 options["ipm_optimality_tolerance"] = ipm_optimality_tolerance
         else:

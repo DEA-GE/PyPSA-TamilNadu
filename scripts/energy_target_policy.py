@@ -615,7 +615,7 @@ def _check_basic_solution(config_file: Path) -> None:
     if not config_file.exists():
         return
     solver = (yaml.safe_load(config_file.read_text(encoding="utf-8")) or {}).get("solver") or {}
-    if str(solver.get("lp_method", "")).lower() == "ipm" and solver.get("crossover") is False:
+    if str(solver.get("lp_method", "")).lower() in {"ipm", "hipo"} and solver.get("crossover") is False:
         raise ValueError(
             f"energy_targets.cap_transfer: shadow_price needs a basic solution, but cap_source was "
             f"solved by the interior point without crossover ({config_file}). Rerun the annual LP "
