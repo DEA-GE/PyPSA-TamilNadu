@@ -149,18 +149,15 @@ def test_resolved_config_round_trips(tmp_path):
     assert load_run_config(saved) == original
 
 
-def test_annual_lp_method_and_crossover_settings(tmp_path):
+def test_annual_lp_method_and_crossover_settings(tmp_path, monkeypatch):
+    import highs_solver_options as hso
     from highs_solver_options import highs_solver_options
-
-    from highs_solver_options import default_annual_lp_solver
 
     annual = ["run.name=x", "run.mode=annual", "formulation.unit_commitment=none"]
     config = load_run_config(None, annual)
-    # Default is recorded as the method used: HiPO where available, else the simplex.
-    assert config["solver"]["lp_method"] == default_annual_lp_solver()
+    assert config["solver"]["lp_method"] == "Default"  # the dual simplex; HiPO is optional
     assert config["solver"]["crossover"] is False  # auto: off unless the cap shadow prices are read
-    assert run_selection_kwargs(config)["lp_method"] == default_annual_lp_solver()
-    assert load_run_config(None, ["run.name=x"])["solver"]["lp_method"] == "Default"
+    assert run_selection_kwargs(config)["lp_method"] == "Default"
     config = load_run_config(None, [*annual, "energy_targets.cap_transfer=shadow_price"])
     assert config["solver"]["crossover"] is True
     config = load_run_config(None, [*annual, "solver.crossover=true"])
@@ -191,9 +188,15 @@ def test_annual_lp_method_and_crossover_settings(tmp_path):
         "ipm_optimality_tolerance"] == 1e-7
     assert highs_solver_options("none", None, 3)["solver"] == "simplex"  # weekly windows unchanged
 
+    # HiPO: optional in every mode; its availability is checked when its options are built.
+    monkeypatch.setattr(hso, "require_hipo", lambda: None)
     config = load_run_config(None, [*annual, "solver.lp_method=HiPO"])
     assert config["solver"]["lp_method"] == "hipo"
     assert run_selection_kwargs(config)["lp_method"] == "hipo"
+    rolling = load_run_config(None, ["run.name=x", "run.mode=rolling", "solver.lp_method=hipo"])
+    assert run_selection_kwargs(rolling)["lp_method"] == "hipo"
+    with pytest.raises(ConfigError, match="exclude each other"):
+        load_run_config(None, ["run.name=x", "run.mode=rolling", "solver.lp_method=hipo", "solver.simplex_strategy=1"])
     hipo = highs_solver_options("none", None, 8, lp_solver="hipo", ipm_optimality_tolerance=1e-7)
     assert hipo["solver"] == "hipo" and hipo["run_crossover"] == "on"
     assert hipo["hipo_system"] == "augmented"
@@ -205,36 +208,42 @@ def test_annual_lp_method_and_crossover_settings(tmp_path):
         )
 
 
-@pytest.mark.parametrize("available", [True, False])
-def test_hipo_is_the_default_interior_point_where_available(monkeypatch, available):
+@pytest.mark.parametrize("selected", [False, True])
+def test_hipo_is_used_only_when_the_run_selects_it(monkeypatch, selected):
     import highs_solver_options as hso
 
-    monkeypatch.setattr(hso, "_HIPO_AVAILABLE", available)
+    checks = []
+    monkeypatch.setattr(hso, "require_hipo", lambda: checks.append(True))
+    monkeypatch.setenv(hso.HIPO_ENV, "0")  # restored after the test
+    monkeypatch.delenv(hso.HIPO_ENV)
+    assert not hso.hipo_selected()  # off unless a run switches it on
+    hso.set_hipo(selected)
+    assert hso.hipo_selected() is selected
+
     relaxed = hso.highs_solver_options("relaxed", None, 8)
+    none = hso.highs_solver_options("none", None, 3)
     full = hso.highs_solver_options("full", 0.01, 8)
-    assert hso.highs_solver_options("none", None, 3)["solver"] == "simplex"  # no-UC weeks unchanged
-    assert hso.default_annual_lp_solver() == ("hipo" if available else "simplex")
-    if available:
-        assert relaxed["solver"] == "hipo" and relaxed["hipo_system"] == "augmented"
-        assert relaxed["run_crossover"] == "on"
+    if selected:
+        assert relaxed["solver"] == none["solver"] == "hipo"
+        assert relaxed["hipo_system"] == "augmented" and relaxed["run_crossover"] == "on"
         assert full["mip_lp_solver"] == full["mip_ipm_solver"] == "hipo"
-        assert full["hipo_system"] == "augmented"
+        assert checks  # every HiPO choice checks that HiPO can run
     else:
-        assert relaxed["solver"] == "ipm" and "hipo_system" not in relaxed
-        assert not any(key.startswith(("mip_lp", "mip_ipm", "hipo")) for key in full)
-    # An explicit simplex strategy keeps the MIP off HiPO.
+        assert relaxed["solver"] == "ipm" and none["solver"] == "simplex"
+        assert not any(key.startswith(("mip_lp", "mip_ipm", "hipo")) for key in {**relaxed, **full})
+        assert not checks
+    # An explicit simplex strategy keeps a MIP off HiPO; explicit choices win.
     assert "mip_lp_solver" not in hso.highs_solver_options("full", 0.01, 8, simplex_strategy=1)
-    # Explicit settings override the detection.
     assert hso.highs_solver_options("relaxed", None, 8, lp_solver="ipm")["solver"] == "ipm"
     assert hso.highs_solver_options("relaxed", None, 8, use_hipo=False)["solver"] == "ipm"
 
     relaxed_attempts = hso.solve_attempts("relaxed", None, 8, None, 700.0)
     assert [options["solver"] for _, options in relaxed_attempts] == [
-        "hipo" if available else "ipm", "simplex"
+        "hipo" if selected else "ipm", "simplex"
     ]
     full_attempts = hso.solve_attempts("full", 0.01, 8, None, 1800.0)
     assert [options.get("mip_lp_solver") for _, options in full_attempts] == (
-        ["hipo", None, None] if available else [None, None, None]
+        ["hipo", None, None] if selected else [None, None, None]
     )
     assert full_attempts[1][1]["random_seed"] == hso.RETRY_RANDOM_SEED
     assert all(options["time_limit"] == 1800.0 for _, options in full_attempts)

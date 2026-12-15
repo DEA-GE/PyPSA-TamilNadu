@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 
 def reset_highs_global_scheduler() -> None:
     """Release HiGHS' process-wide thread scheduler before a new solve.
@@ -56,26 +58,20 @@ def require_hipo() -> None:
         raise RuntimeError(f"solver.lp_method: hipo cannot be used: {reason}")
 
 
-_HIPO_AVAILABLE: bool | None = None
+# HiPO is optional: a run switches it on with solver.lp_method: hipo. The
+# switch is an environment variable, so that the process pools of daily and
+# monthly runs (spawned processes) inherit it.
+HIPO_ENV = "PYPSA_TN_SOLVER_HIPO"
 
 
-def hipo_available() -> bool:
-    """Whether the defaults use HiPO: checked once per process.
+def set_hipo(enabled: bool) -> None:
+    """Switch HiPO on or off for this process and the processes it starts."""
+    os.environ[HIPO_ENV] = "1" if enabled else "0"
 
-    HiPO is the default interior point wherever this process can run it
-    (TZ-HiGHS installed, current C++ runtime loaded); otherwise the defaults
-    stay on IPX and the simplex, with a warning when HiPO is installed but
-    unusable, since that is an import-order mistake rather than a choice.
-    """
-    global _HIPO_AVAILABLE
-    if _HIPO_AVAILABLE is None:
-        reason = hipo_unavailable_reason()
-        _HIPO_AVAILABLE = reason is None
-        if reason is not None and "has no HiPO" not in reason:
-            import warnings
 
-            warnings.warn(f"Default solvers fall back from HiPO: {reason}", RuntimeWarning, stacklevel=2)
-    return _HIPO_AVAILABLE
+def hipo_selected() -> bool:
+    """Whether the current run asked for HiPO (``set_hipo``); off by default."""
+    return os.environ.get(HIPO_ENV) == "1"
 
 
 # The TZ-HiGHS 1.0.0 Windows wheels bundle MSVCP140 14.40; Microsoft's C++
@@ -139,32 +135,21 @@ DEFAULT_ROLLING_TIME_LIMIT_SECONDS = {"none": 300.0, "relaxed": 700.0, "full": 1
 
 
 def default_lp_solver(unit_commitment: str, use_hipo: bool | None = None) -> str:
-    """Return the LP algorithm used by default for a unit-commitment mode.
+    """Return the LP algorithm used for a unit-commitment mode.
 
     Relaxed unit commitment produces large LPs (~400k rows per week after
     presolve) on which HiGHS' interior-point solver with crossover was 3.9x
-    faster than the parallel dual simplex with an identical objective; HiPO
-    (where available, see ``hipo_available``) was 2.4x faster again than IPX
-    on week 1 (21 s against 52 s, Dec 2026). No-UC weeks are small and solve
-    fastest with the dual simplex (2.8 s; IPX and HiPO about 5 s).
-    """
-    if unit_commitment != "relaxed":
-        return "simplex"
-    if use_hipo is None:
-        use_hipo = hipo_available()
-    return "hipo" if use_hipo else "ipm"
-
-
-def default_annual_lp_solver(use_hipo: bool | None = None) -> str:
-    """Return the full-year LP's default algorithm: HiPO where available.
-
-    Otherwise the dual simplex: on the battery capacity-expansion LP, HiGHS'
-    IPX needed about 28 min to build its starting basis and 21 min per
-    iteration.
+    faster than the parallel dual simplex with an identical objective. No-UC
+    weeks are small and solve fastest with the dual simplex (2.8 s; IPX and
+    HiPO about 5 s). With HiPO switched on (``use_hipo``; None: the run's
+    ``hipo_selected``) every LP uses HiPO: on the relaxed week-1 LP it was
+    2.4x faster than IPX (21 s against 52 s, Dec 2026).
     """
     if use_hipo is None:
-        use_hipo = hipo_available()
-    return "hipo" if use_hipo else "simplex"
+        use_hipo = hipo_selected()
+    if use_hipo:
+        return "hipo"
+    return "ipm" if unit_commitment == "relaxed" else "simplex"
 
 
 # HiPO's own choice of Newton system (normal equations) stalled at a 2e-5 gap
@@ -186,18 +171,20 @@ def highs_solver_options(
     """Return explicit, formulation-appropriate HiGHS options.
 
     HiGHS recommends no more than eight threads for most memory-bound solves.
-    Full unit commitment uses parallel MIP tree search, with HiPO for the root
-    LP and the analytic centre where available (week 1: 25 s against 34 s;
-    the tree's node LPs stay on the dual simplex, which can warm-start).
-    Relaxed unit commitment uses an interior-point solver with crossover
-    (basic solution and duals): HiPO where available, otherwise IPX. No-UC
-    uses the parallel PAMI dual simplex. ``lp_solver`` ("ipm", "hipo" or
-    "simplex") overrides the LP default; "ipm" is HiGHS' IPX interior point
-    and "hipo" its HiPO interior point, which needs a HiGHS build that
-    includes it (see ``require_hipo``). ``use_hipo`` overrides the detection
-    of HiPO for the defaults (None: ``hipo_available``). An explicit
-    ``simplex_strategy`` implies the simplex and, for full unit commitment, no
-    HiPO. ``crossover=False`` stops the interior-point solver at its interior
+    Full unit commitment uses parallel MIP tree search. Relaxed unit
+    commitment uses the IPX interior-point solver with crossover (basic
+    solution and duals). No-UC uses the parallel PAMI dual simplex.
+
+    HiPO is optional (``use_hipo``; None: the run's ``hipo_selected``). When
+    on, every LP is solved by HiPO with crossover, and a MIP uses it for its
+    root LP and analytic centre (the tree's node LPs stay on the dual
+    simplex, which can warm-start). HiPO needs a HiGHS build that includes
+    it; ``require_hipo`` stops the run otherwise.
+
+    ``lp_solver`` ("ipm", "hipo" or "simplex") overrides the LP choice; "ipm"
+    is HiGHS' IPX interior point. An explicit ``simplex_strategy`` implies
+    the simplex and, for full unit commitment, no HiPO.
+    ``crossover=False`` stops the interior-point solver at its interior
     solution (no basis; faster on very large LPs, with duals of
     interior-point accuracy). ``ipm_optimality_tolerance`` overrides HiGHS'
     relative-gap stopping tolerance of the interior-point solver (default
@@ -229,7 +216,8 @@ def highs_solver_options(
             options["mip_rel_gap"] = mip_rel_gap
         if simplex_strategy is not None:
             options["simplex_strategy"] = simplex_strategy
-        elif use_hipo or (use_hipo is None and hipo_available()):
+        elif use_hipo or (use_hipo is None and hipo_selected()):
+            require_hipo()
             options.update({"mip_lp_solver": "hipo", "mip_ipm_solver": "hipo", **_HIPO_OPTIONS})
     else:
         if lp_solver is None:
@@ -242,6 +230,7 @@ def highs_solver_options(
         if lp_solver in {"ipm", "hipo"}:
             options.update({"solver": lp_solver, "run_crossover": "on" if crossover else "off"})
             if lp_solver == "hipo":
+                require_hipo()
                 options.update(_HIPO_OPTIONS)
             if ipm_optimality_tolerance is not None:
                 options["ipm_optimality_tolerance"] = ipm_optimality_tolerance
@@ -275,7 +264,8 @@ def solve_attempts(
 ) -> list[tuple[str, dict[str, object]]]:
     """Return the ordered solver settings to try for one optimization.
 
-    Interior-point runs (relaxed unit commitment by default; HiPO or IPX):
+    Interior-point runs (relaxed unit commitment with IPX, or any LP with
+    HiPO switched on):
     1. Interior point with crossover.
     2. The dual simplex (parallel when threads > 1): a different algorithm,
        so it cannot repeat the first attempt's failure.

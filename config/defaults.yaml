@@ -49,8 +49,10 @@ solver:
   parallel_workers: Default       # "Default" (2) or a positive integer; independent solves only
   mip_rel_gap: 0.01               # full only; 0.01 = 1 %
   simplex_strategy: null          # annual/rolling only: HiGHS simplex_strategy override
-  # annual only: LP algorithm. "Default" = dual simplex; or ipm | simplex.
-  # ipm (HiGHS IPX) was far slower on the battery capacity-expansion LP.
+  # "Default" = each mode's solvers (annual: dual simplex). annual only: ipm |
+  # simplex; ipm (HiGHS IPX) was far slower on the battery capacity-expansion LP.
+  # Any mode: hipo, the optional HiPO solver (needs TZ-HiGHS; see
+  # docs/07-running-the-model.md, HiPO (optional)).
   lp_method: Default
   # annual with ipm only: run crossover to a basic solution. false skips it
   # (faster; energies close, prices of interior-point accuracy). auto = on only

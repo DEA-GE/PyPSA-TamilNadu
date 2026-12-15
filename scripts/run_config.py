@@ -215,15 +215,13 @@ def _validate(config: dict[str, Any]) -> dict[str, Any]:
     if lp_method not in {"default", "ipm", "hipo", "simplex"}:
         raise ConfigError("solver.lp_method must be 'Default', 'ipm', 'hipo' or 'simplex'")
     solver["lp_method"] = "Default" if lp_method == "default" else lp_method
-    if solver["lp_method"] != "Default" and mode != "annual":
-        raise ConfigError("solver.lp_method applies to run.mode: annual only")
-    if solver["lp_method"] == "Default" and mode == "annual":
-        # Record the method actually used (HiPO where available, otherwise
-        # the dual simplex), so the saved run_config.yaml says how the cap
-        # source was solved and repeats it.
-        from highs_solver_options import default_annual_lp_solver
-
-        solver["lp_method"] = default_annual_lp_solver()
+    if solver["lp_method"] in {"ipm", "simplex"} and mode != "annual":
+        raise ConfigError(
+            "solver.lp_method: ipm and simplex apply to run.mode: annual only; "
+            "hipo (optional HiPO solver) applies to every mode"
+        )
+    if solver["lp_method"] == "hipo" and solver["simplex_strategy"] is not None:
+        raise ConfigError("solver.lp_method: hipo and solver.simplex_strategy exclude each other")
     if not (isinstance(solver["crossover"], bool) or str(solver["crossover"]).strip().lower() == "auto"):
         raise ConfigError("solver.crossover must be true, false or auto")
     if solver["simplex_strategy"] is not None:

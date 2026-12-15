@@ -19,9 +19,10 @@ import xarray as xr
 
 from highs_solver_options import (
     DEFAULT_ROLLING_TIME_LIMIT_SECONDS,
-    default_annual_lp_solver,
     highs_solver_options,
+    require_hipo,
     reset_highs_global_scheduler,
+    set_hipo,
 )
 from bio_power_targets import bio_power_energy_target_mwh, read_bio_power_monthly_targets
 from commitment_prices import price_fixed_commitment
@@ -1679,14 +1680,21 @@ def _run_selection(
     lp_method = str(lp_method).strip().lower()
     if lp_method not in {"default", "ipm", "hipo", "simplex"}:
         raise ValueError("lp_method must be 'Default', 'ipm', 'hipo' or 'simplex'")
-    if lp_method != "default" and mode != "annual":
-        raise ValueError("lp_method applies to the annual mode only")
-    # The annual LP defaults to HiPO where available, otherwise to the dual
-    # simplex (see default_annual_lp_solver).
-    annual_lp_solver = (
-        (default_annual_lp_solver() if mode == "annual" else "simplex")
-        if lp_method == "default" else lp_method
-    )
+    if lp_method in {"ipm", "simplex"} and mode != "annual":
+        raise ValueError("lp_method 'ipm' and 'simplex' apply to the annual mode only")
+    if lp_method == "hipo" and simplex_strategy is not None:
+        raise ValueError("lp_method 'hipo' and a simplex_strategy override exclude each other")
+    # HiPO is optional: lp_method 'hipo' switches it on for every solve of the
+    # run (all LPs, and the root LP of a MIP), in this process and in the
+    # processes it starts. Set on every run, so a notebook's earlier choice
+    # does not carry over.
+    set_hipo(lp_method == "hipo")
+    if lp_method == "hipo":
+        require_hipo()
+    # The annual LP defaults to the dual simplex: on the battery
+    # capacity-expansion LP, HiGHS' interior point (IPX) needed about 28 min to
+    # build its starting basis and 21 min per iteration.
+    annual_lp_solver = "simplex" if lp_method == "default" else lp_method
     if solver_threads is None:
         # No-UC simplex solves scale poorly beyond 3 threads; an annual
         # interior-point solve (IPX or HiPO) uses 8.
