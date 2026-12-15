@@ -22,7 +22,10 @@ def reset_highs_global_scheduler() -> None:
 # simplex fallback ~210-230 s); full is a MIP and keeps its existing limit
 # with gap-based acceptance. 700 s is ~10x a normal relaxed week, so a
 # stalled interior-point solve falls back to the simplex within ~12 minutes.
-DEFAULT_ROLLING_TIME_LIMIT_SECONDS = {"none": 300.0, "relaxed": 700.0, "full": 1800.0}
+# full: 600 s since 2026-12-15 (was 1,800 s). With weekly coal energy floors, the slowest
+# weeks spent up to 30 min closing small gaps; the first schedule came within 352 s
+# in every tn_practice week.
+DEFAULT_ROLLING_TIME_LIMIT_SECONDS = {"none": 300.0, "relaxed": 700.0, "full": 600.0}
 
 
 def default_lp_solver(unit_commitment: str) -> str:

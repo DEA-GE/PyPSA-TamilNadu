@@ -13,5 +13,5 @@ solver:
   mip_rel_gap: 0.01
 
 rolling:
-  time_limit: Default             # 1800 s per window attempt for full UC
+  time_limit: Default             # 600 s per window attempt for full UC
   max_time_limit_mip_gap: 0.10

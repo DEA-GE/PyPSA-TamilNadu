@@ -59,7 +59,7 @@ solver:
 
 rolling:                          # used by mode: rolling only
   # Seconds per window attempt. "Default" = per mode (none 300, relaxed 700,
-  # full 1800); null = unlimited, which disables automatic retries.
+  # full 600); null = unlimited, which disables automatic retries.
   time_limit: Default
   max_time_limit_mip_gap: 0.10    # full only: largest gap accepted at the time limit
   max_windows: null               # debugging: stop after this many windows
