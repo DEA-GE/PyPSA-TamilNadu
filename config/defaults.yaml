@@ -383,7 +383,9 @@ outages:
   # on_bar_min_load of its declared capacity in every hour, and cost decides
   # the rest up to the availability. In FY2025-26 Vallur and NTPL went down to
   # about 0.55 of their declared capacity at midday on nearly every day and
-  # were never scheduled to zero. Not with must_run for the same plant.
+  # were never scheduled to zero. A plant that is no central station runs at
+  # least on_bar_min_load of its available output (at most its output_cap).
+  # Not with must_run for the same plant.
   on_bar: []
   on_bar_min_load: 0.55
   # The other beneficiaries' hourly schedule from each central station (MW,
@@ -401,6 +403,23 @@ outages:
   # MW): stands in for the partial deratings and coal supply limits the
   # outage record misses.
   output_cap: []
+  # Coal plants that produced nothing in FY2025-26 (CEA daily generation
+  # report): no output and no commitment decision.
+  off_all_year: []
+  # Coal plants that produce their observed daily energy (station_generation,
+  # net of auxiliary use) on a fixed hourly curve: Tamil Nadu's observed daily
+  # schedule shape of the central stations daily_energy_shape_stations
+  # (month x hour, SRPC REA; prepare_central_station_energy.py) times the
+  # available output, at most the available output. Not committable; a plant
+  # listed here is in none of the other lists.
+  daily_energy: []
+  daily_energy_shape: data/model_inputs/central_station_tn_schedule_shape_FY2025_26.csv
+  daily_energy_shape_stations: [vallur, ntpl]
+  # REA export reservations (rea_export_reservation__* generators in the
+  # network): the energy floor, output cap and daily energy take the plant's
+  # observed energy net of what it exports through them.
+  export_mapping: data/model_inputs/rea_plant_export_mapping.csv
+  export_hourly: data/model_inputs/rea_plant_export_hourly_FY2025_26.csv
   # Daily station generation (gross) from the CEA daily generation report,
   # scripts/data_preparation/prepare_cea_hydro_gas_outages.py.
   station_generation: data/model_inputs/tn_coal_station_daily_generation_FY2025_26.csv

@@ -111,8 +111,22 @@ schedules show for Vallur and NTPL in FY2025-26. The station as a whole
 ``on_bar_other_states``, from the SRPC Regional Energy Accounts) runs at least
 ``on_bar_min_load`` (0.55, the grid code's technical minimum) of its declared
 capacity in every hour; Tamil Nadu's units cover what the other states leave
-of that, at most their availability. The units are not committable and have
+of that, at most their availability. A plant that is not a central station
+(not in ``declared_units``) runs at least ``on_bar_min_load`` of its available
+output, at most its ``output_cap``. The units are not committable and have
 no ramp limits; a plant cannot be both ``must_run`` and ``on_bar``.
+
+**Off all year** (``off_all_year``): plants that produced nothing in the record; their units
+have no output and no commitment decision.
+
+**Observed daily energy** (``daily_energy``): the listed plants produce their
+observed daily energy (the same CEA station generation as the energy floor)
+on a fixed hourly curve: Tamil Nadu's observed daily schedule shape of the
+central stations ``daily_energy_shape_stations`` (Vallur and NTPL; month x
+hour, from ``daily_energy_shape``) times the plant's available output, at
+most the available output. The units are not committable, have no ramp limits
+and leave no choice to the model. A plant listed here is in none of the other
+lists.
 
 **Weekly energy floor** (``energy_floor``): the listed plants must produce at
 least their observed energy in each period: each Monday-to-Sunday week in
@@ -133,6 +147,12 @@ deratings, coal supply limits and outages the record misses: a plant that
 never averaged more than that output on any day of the month is taken to
 have been unable to. The plant still chooses which units run; the energy
 floor's available energy counts the capped output.
+
+**REA exports**: a plant that sells part of its output to other states
+through a fixed ``rea_export_reservation__*`` generator (``export_mapping``,
+``export_hourly``) delivers that part outside its own units, so the observed
+energy of the energy floor, the output cap and the daily energy is taken net
+of the plant's daily exports.
 """
 
 from __future__ import annotations
@@ -161,6 +181,15 @@ DEFAULT_STATION_GENERATION = "data/model_inputs/tn_coal_station_daily_generation
 DEFAULT_OTHER_STATES = "data/model_inputs/central_station_other_states_schedule_FY2025_26.csv"
 # Technical minimum of central stations, share of the declared capacity (grid code).
 ON_BAR_MIN_LOAD = 0.55
+# Plants' verified exports to other states (SRPC REA), held by the build's
+# fixed rea_export_reservation__* generators.
+DEFAULT_EXPORT_MAPPING = "data/model_inputs/rea_plant_export_mapping.csv"
+DEFAULT_EXPORT_HOURLY = "data/model_inputs/rea_plant_export_hourly_FY2025_26.csv"
+EXPORT_RESERVATION_PREFIX = "rea_export_reservation__"
+# Tamil Nadu's observed schedule from the central stations (month x hour), the
+# source of the daily_energy shape.
+DEFAULT_SCHEDULE_SHAPE = "data/model_inputs/central_station_tn_schedule_shape_FY2025_26.csv"
+DAILY_ENERGY_SHAPE_STATIONS = ("vallur", "ntpl")
 ENERGY_FLOOR_META = "coal_energy_floor"
 OUTPUT_CAP_META = "coal_output_cap"
 # The floor is at most this share of the plant's available energy in the
@@ -184,7 +213,8 @@ FORCED_CHOICES = ("none", "actual", "sampled")
 SECTION_KEYS = {
     "enabled", "base_availability", "partial_derating", "central_availability", "resolution",
     "planned", "forced", "seed", "record", "auxiliary", "capability", "declared_capacity",
-    "declared_units", "maintenance_schedule", "must_run", "must_run_share", "must_run_profile", "on_bar", "on_bar_min_load", "on_bar_other_states", "energy_floor", "output_cap", "station_generation", *NUCLEAR_DEFAULTS, *GRID_DEFAULTS, *HYDRO_DEFAULTS,
+    "declared_units", "maintenance_schedule", "must_run", "must_run_share", "must_run_profile", "on_bar", "on_bar_min_load", "on_bar_other_states", "energy_floor", "output_cap", "station_generation",
+    "off_all_year", "daily_energy", "daily_energy_shape", "daily_energy_shape_stations", "export_mapping", "export_hourly", *NUCLEAR_DEFAULTS, *GRID_DEFAULTS, *HYDRO_DEFAULTS,
 }
 ALWAYS_IMPOSED = ("commissioning", "commercial")
 KINDS = ("planned", "forced", "commercial", "commissioning", "reserve_shutdown")
@@ -284,6 +314,27 @@ def validate_section(section: Mapping[str, Any]) -> dict[str, Any]:
         raise OutageError("outages.output_cap must be a list of plant names (plant_name in outages.auxiliary)")
     settings["output_cap"] = list(output_cap)
     settings["station_generation"] = str(settings.get("station_generation") or DEFAULT_STATION_GENERATION)
+    for key in ("off_all_year", "daily_energy"):
+        names = settings.get(key) or []
+        if not isinstance(names, (list, tuple)) or not all(isinstance(name, str) for name in names):
+            raise OutageError(f"outages.{key} must be a list of plant names (plant_name in outages.auxiliary)")
+        settings[key] = list(names)
+    listed = {
+        key: set(settings[key])
+        for key in ("must_run", "on_bar", "energy_floor", "output_cap", "off_all_year", "daily_energy")
+    }
+    for key in ("off_all_year", "daily_energy"):
+        for other, names in listed.items():
+            if other != key and (both := sorted(listed[key] & names)):
+                raise OutageError(f"outages.{key} and outages.{other} both list {both}")
+    stations = settings.get("daily_energy_shape_stations")
+    stations = list(DAILY_ENERGY_SHAPE_STATIONS) if stations is None else stations
+    if not isinstance(stations, (list, tuple)) or not stations or not all(isinstance(s, str) for s in stations):
+        raise OutageError("outages.daily_energy_shape_stations must be a list of central station codes")
+    settings["daily_energy_shape_stations"] = list(stations)
+    settings["daily_energy_shape"] = str(settings.get("daily_energy_shape") or DEFAULT_SCHEDULE_SHAPE)
+    settings["export_mapping"] = str(settings.get("export_mapping") or DEFAULT_EXPORT_MAPPING)
+    settings["export_hourly"] = str(settings.get("export_hourly") or DEFAULT_EXPORT_HOURLY)
     schedule = settings.get("maintenance_schedule")
     if schedule is not None:
         if settings["planned"] != "optimise":
@@ -299,8 +350,14 @@ def energy_floor_spec(
     station_path: str | Path,
     *,
     net: bool = True,
+    exports: Mapping[str, pd.Series] | None = None,
 ) -> dict[str, Any]:
-    """Units and observed daily energy (MWh, net of auxiliary use when ``net``) of each floor plant."""
+    """Units and observed daily energy (MWh, net of auxiliary use when ``net``) of each floor plant.
+
+    ``exports`` (plant -> daily MWh, ex-bus) is the part of the plant's output
+    the REA export reservations already deliver to other states; it is taken
+    off the observed energy, which the plant's own units then cover.
+    """
     table = pd.read_csv(_resolve(auxiliary_path)).set_index("component")
     unknown = sorted(set(plants) - set(table.plant_name))
     if unknown:
@@ -319,6 +376,11 @@ def energy_floor_spec(
         daily = observed[observed.plant_name.eq(plant)].groupby("date").generation_mu.sum() * 1e3
         if net:
             daily = daily * (1.0 - auxiliary / 100.0)
+        exported = (exports or {}).get(plant)
+        if exported is not None and not exported.empty:
+            # Exports are ex-bus; on a gross basis they are grossed up.
+            factor = 1.0 if net else 1.0 / (1.0 - auxiliary / 100.0)
+            daily = (daily - exported.reindex(daily.index).fillna(0.0) * factor).clip(lower=0.0)
         spec["plants"][plant] = {
             "units": members,
             "daily_mwh": {f"{day:%Y-%m-%d}": float(value) for day, value in daily.items()},
@@ -461,15 +523,19 @@ def on_bar_minimum(
     units: pd.Index,
     availability: pd.DataFrame,
     settings: Mapping[str, Any],
+    caps: Mapping[str, pd.Series] | None = None,
 ) -> tuple[pd.DataFrame, dict[str, float]]:
-    """Hourly minimum (per unit of p_nom) of central-station units kept on bar.
+    """Hourly minimum (per unit of p_nom) of the units kept on bar.
 
-    The station as a whole (Tamil Nadu's units plus the other beneficiaries'
-    observed schedule, ``on_bar_other_states``) runs at least
-    ``on_bar_min_load`` of its declared capacity. Tamil Nadu's units cover
-    what the other states' schedule leaves of that minimum, at most their
-    availability, spread in proportion to each unit's availability. Returns
-    the minimum and, per plant, its mean share of the availability.
+    A central station as a whole (Tamil Nadu's units plus the other
+    beneficiaries' observed schedule, ``on_bar_other_states``) runs at least
+    ``on_bar_min_load`` of its declared capacity; Tamil Nadu's units cover
+    what the other states' schedule leaves of that minimum. Any other plant
+    (not in ``declared_units``) runs at least ``on_bar_min_load`` of its
+    available output. The minimum is at most the availability and at most a
+    plant's hourly output cap (``caps``, MW), and is spread in proportion to
+    each unit's availability. Returns the minimum and, per plant, its mean
+    share of the availability.
     """
     names = pd.read_csv(_resolve(settings["auxiliary"])).set_index("component").plant_name
     unknown = sorted(set(plants) - set(names))
@@ -482,13 +548,26 @@ def on_bar_minimum(
     minimum, shares = {}, {}
     for plant in plants:
         members = units[names.reindex(units).eq(plant).to_numpy()]
+        if members.empty:
+            raise OutageError(f"outages.on_bar: no unit of {plant} is in the network")
         stations = station_of.reindex(members)
-        if members.empty or stations.isna().any() or stations.nunique() != 1:
+        mw = availability[members].mul(network.generators.loc[members, "p_nom"].astype(float), axis=1)
+        total = mw.sum(axis=1)
+        if stations.isna().all():
+            # The plant's own units: the technical minimum of what is available.
+            need = settings["on_bar_min_load"] * total
+            if caps and plant in caps:
+                need = np.minimum(need, caps[plant].reindex(snapshots).fillna(np.inf))
+            fraction = (need / total.where(total > 0)).clip(upper=1.0).fillna(0.0)
+            for unit in members:
+                minimum[unit] = availability[unit] * fraction
+            shares[plant] = float((fraction * total).sum() / total.sum()) if total.sum() > 0 else 0.0
+            continue
+        if stations.isna().any() or stations.nunique() != 1:
             raise OutageError(
                 f"outages.on_bar: {plant} is not one central station in {settings['declared_units']}"
             )
         station = str(stations.iloc[0])
-        mw = availability[members].mul(network.generators.loc[members, "p_nom"].astype(float), axis=1)
         if station not in other_states:
             raise OutageError(f"{settings['on_bar_other_states']}: no schedule for station {station}")
         others = other_states[station].reindex(snapshots)
@@ -498,12 +577,136 @@ def on_bar_minimum(
         if station_mw.isna().any():
             raise OutageError(f"Declared capacity of {station} misses {int(station_mw.isna().sum())} hours")
         need = (settings["on_bar_min_load"] * station_mw - others).clip(lower=0.0)
-        total = mw.sum(axis=1)
         fraction = (need / total.where(total > 0)).clip(upper=1.0).fillna(0.0)
         for unit in members:
             minimum[unit] = availability[unit] * fraction
         shares[plant] = float((fraction * total).sum() / total.sum()) if total.sum() > 0 else 0.0
     return pd.DataFrame(minimum, index=snapshots), shares
+
+
+def plant_exports_daily(
+    network: pypsa.Network, plants: list[str], settings: Mapping[str, Any]
+) -> dict[str, pd.Series]:
+    """Daily energy (MWh, ex-bus) each plant exports through its REA reservations in the network.
+
+    Only REA plants whose fixed ``rea_export_reservation__*`` generator is in
+    the network count: their export is not the own units' to produce.
+    """
+    reserved = {
+        name for name in network.generators.index if str(name).startswith(EXPORT_RESERVATION_PREFIX)
+    }
+    if not plants or not reserved:
+        return {}
+    names = pd.read_csv(_resolve(settings["auxiliary"])).set_index("component").plant_name
+    mapping = pd.read_csv(_resolve(settings["export_mapping"]))
+    hourly = None
+    result: dict[str, pd.Series] = {}
+    for plant in plants:
+        components = set(names.index[names.eq(plant)])
+        rea = [
+            row.rea_generator_name for row in mapping.itertuples()
+            if components & set(str(row.component_ids).split(";"))
+            and EXPORT_RESERVATION_PREFIX + _reservation_slug(row.rea_generator_name) in reserved
+        ]
+        if not rea:
+            continue
+        if hourly is None:
+            hourly = pd.read_csv(_resolve(settings["export_hourly"]), parse_dates=["snapshot"])
+        rows = hourly[hourly.generator_name.isin(rea)]
+        result[plant] = rows.groupby(rows.snapshot.dt.normalize()).energy_MWh.sum()
+    return result
+
+
+def _reservation_slug(value: object) -> str:
+    """The build's slug of an REA plant name (``build_9ba_model.slugify``)."""
+    import re
+    import unicodedata
+
+    text = unicodedata.normalize("NFKD", str(value)).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-zA-Z0-9]+", "_", text).strip("_").lower()
+
+
+def daily_energy_shape(path: str | Path, stations: list[str]) -> pd.DataFrame:
+    """Relative weight of each hour within the day (month x hour, mean 1 per month).
+
+    From Tamil Nadu's observed schedule of the listed central stations: their
+    combined schedule over their combined entitlement, per month and hour,
+    divided by that month's mean over the day.
+    """
+    table = pd.read_csv(_resolve(path))
+    missing = {"station", "month", "hour", "tn_schedule_mwh", "tn_entitled_mwh"} - set(table.columns)
+    if missing:
+        raise OutageError(f"{path}: missing columns {sorted(missing)}")
+    unknown = sorted(set(stations) - set(table.station))
+    if unknown:
+        raise OutageError(f"outages.daily_energy_shape_stations: no schedule for {unknown} in {path}")
+    rows = table[table.station.isin(stations)].groupby(["month", "hour"])[["tn_schedule_mwh", "tn_entitled_mwh"]].sum()
+    share = (rows.tn_schedule_mwh / rows.tn_entitled_mwh).unstack("hour")
+    if share.shape != (12, 24) or share.isna().any().any() or (share <= 0).any().any():
+        raise OutageError(f"{path}: the shape needs a positive share for every month and hour")
+    return share.div(share.mean(axis=1), axis=0)
+
+
+def _fill_day(weights: np.ndarray, room: np.ndarray, energy: float) -> np.ndarray:
+    """Hourly output: ``energy`` spread in proportion to ``weights``, at most ``room`` each hour."""
+    output = np.zeros_like(room)
+    if energy <= 0.0 or room.sum() <= 0.0:
+        return output
+    if energy >= room.sum():
+        return room.copy()
+    free = room > 0.0
+    remaining = energy
+    while remaining > 1e-9 and free.any():
+        step = weights * free
+        if step.sum() <= 0.0:
+            step = free.astype(float)
+        addition = np.minimum(remaining * step / step.sum(), room - output)
+        output += addition
+        remaining -= addition.sum()
+        free = room - output > 1e-9
+    return output
+
+
+def daily_energy_dispatch(
+    network: pypsa.Network,
+    plants: list[str],
+    units: pd.Index,
+    availability: pd.DataFrame,
+    spec: Mapping[str, Any],
+    shape: pd.DataFrame,
+) -> tuple[pd.DataFrame, dict[str, tuple[float, float]]]:
+    """Fixed hourly output (per unit of p_nom) of the ``daily_energy`` plants.
+
+    Each day the plant produces its observed energy (``spec``, from
+    :func:`energy_floor_spec`), spread over the hours in proportion to the
+    shape of the snapshot's month times the plant's available output, and at
+    most the available output; the plant's hourly output is split over its
+    units in proportion to their availability. Days outside the observed
+    record produce nothing. Returns the output and, per plant, the observed
+    and the placed energy (MWh) over the snapshots.
+    """
+    snapshots = availability.index
+    output, energy = {}, {}
+    for plant in plants:
+        entry = spec["plants"][plant]
+        members = pd.Index(entry["units"])
+        capacity = network.generators.loc[members, "p_nom"].astype(float)
+        mw = availability[members].mul(capacity, axis=1)
+        total = mw.sum(axis=1)
+        daily = pd.Series(entry["daily_mwh"], dtype=float)
+        daily.index = pd.to_datetime(daily.index)
+        placed = pd.Series(0.0, index=snapshots)
+        observed_sum = 0.0
+        for day, hours in total.groupby(snapshots.normalize()):
+            target = float(daily.get(day, 0.0)) * len(hours) / HOURS_PER_DAY
+            observed_sum += target
+            weights = shape.loc[day.month].reindex(hours.index.hour).to_numpy() * hours.to_numpy()
+            placed.loc[hours.index] = _fill_day(weights, hours.to_numpy(), target)
+        fraction = (placed / total.where(total > 0)).clip(upper=1.0).fillna(0.0)
+        for unit in members:
+            output[unit] = availability[unit] * fraction
+        energy[plant] = (observed_sum, float(placed.sum()))
+    return pd.DataFrame(output, index=snapshots), energy
 
 
 def must_run_curve(
@@ -1038,10 +1241,43 @@ def apply_outages(
                 + ", ".join(f"{plant} {value:.3f} of availability on average" for plant, value in mean.items())
                 + "; up to the full availability."
             )
+    net = settings["base_availability"] == "net_of_auxiliary"
+    exports = plant_exports_daily(
+        network, sorted({*settings["energy_floor"], *settings["output_cap"], *settings["daily_energy"]}), settings
+    )
+    cap = None
+    if settings["output_cap"]:
+        cap = energy_floor_spec(
+            settings["output_cap"], units, settings["auxiliary"], settings["station_generation"],
+            net=net, exports=exports,
+        )
+        for entry in cap["plants"].values():
+            daily = pd.Series(entry.pop("daily_mwh"), dtype=float)
+            best = daily.groupby(pd.to_datetime(daily.index).strftime("%Y-%m")).max() / HOURS_PER_DAY
+            entry["monthly_mw"] = {month: float(value) for month, value in best.items()}
+    if settings["off_all_year"]:
+        plants = pd.read_csv(_resolve(settings["auxiliary"])).set_index("component").plant_name
+        unknown = sorted(set(settings["off_all_year"]) - set(plants))
+        if unknown:
+            raise OutageError(f"outages.off_all_year: plants not in {settings['auxiliary']}: {unknown}")
+        off = units[plants.reindex(units).isin(settings["off_all_year"]).to_numpy()]
+        # Plants that produced nothing in the record: no output, no commitment.
+        network.generators.loc[off, "committable"] = False
+        network.generators.loc[off, ["p_min_pu", "p_max_pu"]] = 0.0
+        availability[off] = 0.0
+        zero = pd.DataFrame(0.0, index=network.snapshots, columns=off)
+        _set_series(network, "p_max_pu", zero)
+        _set_series(network, "p_min_pu", zero)
+        notes.append(f"Off all year: {len(off)} units of {', '.join(settings['off_all_year'])}.")
     if settings["on_bar"]:
-        minimum, shares = on_bar_minimum(network, settings["on_bar"], units, availability, settings)
+        months = pd.Series(availability.index.strftime("%Y-%m"), index=availability.index)
+        caps = {
+            plant: months.map(pd.Series(entry["monthly_mw"], dtype=float))
+            for plant, entry in (cap or {}).get("plants", {}).items()
+        }
+        minimum, shares = on_bar_minimum(network, settings["on_bar"], units, availability, settings, caps)
         kept = minimum.columns
-        # Kept on bar: always committed while available, at least the station's
+        # Kept on bar: always committed while available, at least the
         # technical minimum, the rest on cost up to the availability; no ramp
         # limits (an outage would otherwise need a faster ramp than allowed).
         network.generators.loc[kept, "committable"] = False
@@ -1051,30 +1287,52 @@ def apply_outages(
         network.generators.loc[kept, "p_min_pu"] = 0.0
         _set_series(network, "p_min_pu", minimum.reindex(index=network.snapshots, fill_value=0.0))
         notes.append(
-            f"Kept on bar at {settings['on_bar_min_load']:.0%} of the station's declared capacity "
-            "(less the other states' schedule): "
+            f"Kept on bar at {settings['on_bar_min_load']:.0%} of the declared capacity (central stations, "
+            "less the other states' schedule) or of the available output (other plants): "
             + ", ".join(f"{plant} {value:.3f} of availability on average" for plant, value in shares.items())
             + "; above that on cost."
+        )
+    if settings["daily_energy"]:
+        spec = energy_floor_spec(
+            settings["daily_energy"], units, settings["auxiliary"], settings["station_generation"],
+            net=net, exports=exports,
+        )
+        shape = daily_energy_shape(settings["daily_energy_shape"], settings["daily_energy_shape_stations"])
+        fixed, energy = daily_energy_dispatch(network, settings["daily_energy"], units, availability, spec, shape)
+        members = fixed.columns
+        # Observed daily energy on the observed daily shape: fixed output, no
+        # commitment decision and no ramp limits.
+        network.generators.loc[members, "committable"] = False
+        for attribute in ("ramp_limit_up", "ramp_limit_down"):
+            if attribute in network.generators:
+                network.generators.loc[members, attribute] = np.nan
+        network.generators.loc[members, ["p_min_pu", "p_max_pu"]] = 0.0
+        series = fixed.reindex(index=network.snapshots, fill_value=0.0)
+        _set_series(network, "p_max_pu", series)
+        _set_series(network, "p_min_pu", series)
+        notes.append(
+            "Observed daily energy (CEA daily generation report"
+            + (", less REA exports" if any(plant in exports for plant in settings["daily_energy"]) else "")
+            + f") on Tamil Nadu's daily schedule shape of {', '.join(settings['daily_energy_shape_stations'])}: "
+            + ", ".join(
+                f"{plant} {placed / 1e3:,.0f} of {observed / 1e3:,.0f} GWh"
+                for plant, (observed, placed) in energy.items()
+            )
+            + " (the rest exceeds the available output)."
         )
     if settings["energy_floor"]:
         floor = energy_floor_spec(
             settings["energy_floor"], units, settings["auxiliary"], settings["station_generation"],
-            net=settings["base_availability"] == "net_of_auxiliary",
+            net=net, exports=exports,
         )
         network.meta = {**(network.meta or {}), ENERGY_FLOOR_META: floor}
         notes.append(
-            "Weekly energy floor at observed (CEA daily generation report) output: "
-            + ", ".join(f"{plant} ({len(entry['units'])} units)" for plant, entry in floor["plants"].items()) + "."
+            "Weekly energy floor at observed (CEA daily generation report) output"
+            + (f", less REA exports for {', '.join(sorted(set(exports) & set(settings['energy_floor'])))}"
+               if set(exports) & set(settings["energy_floor"]) else "")
+            + ": " + ", ".join(f"{plant} ({len(entry['units'])} units)" for plant, entry in floor["plants"].items()) + "."
         )
-    if settings["output_cap"]:
-        cap = energy_floor_spec(
-            settings["output_cap"], units, settings["auxiliary"], settings["station_generation"],
-            net=settings["base_availability"] == "net_of_auxiliary",
-        )
-        for entry in cap["plants"].values():
-            daily = pd.Series(entry.pop("daily_mwh"), dtype=float)
-            best = daily.groupby(pd.to_datetime(daily.index).strftime("%Y-%m")).max() / HOURS_PER_DAY
-            entry["monthly_mw"] = {month: float(value) for month, value in best.items()}
+    if cap is not None:
         network.meta = {**(network.meta or {}), OUTPUT_CAP_META: cap}
         notes.append(
             "Hourly output cap at the best observed day of each month (CEA daily generation report): "

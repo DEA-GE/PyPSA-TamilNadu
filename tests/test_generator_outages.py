@@ -583,3 +583,136 @@ def test_output_cap_limits_a_plant_to_its_best_observed_day(tmp_path):
     assert network.generators_t.p["coal_a"].sum() == pytest.approx(0.95 * 46.0 * 96, rel=1e-6)
     with pytest.raises(OutageError, match="output_cap"):
         apply_outages(_network(), {**settings, "output_cap": "Plant A", "station_generation": str(stations)})
+
+
+def _plants(settings: dict, names: list[str]) -> None:
+    """Name the plants of coal_a and coal_b (100 MW each) in the auxiliary table."""
+    aux = pd.read_csv(settings["auxiliary"]).assign(plant_name=names, capacity_mw=100.0)
+    aux.to_csv(settings["auxiliary"], index=False)
+
+
+def _stations(tmp_path: Path, generation_mu: list[float], plant: str = "Plant A") -> str:
+    """CEA daily station generation (MU, gross) of one plant over DAYS."""
+    path = tmp_path / "stations.csv"
+    pd.DataFrame({"date": DAYS.strftime("%Y-%m-%d")[: len(generation_mu)], "station": "TPS", "plant_name": plant,
+                  "generation_mu": generation_mu}).to_csv(path, index=False)
+    return str(path)
+
+
+def test_on_bar_keeps_an_own_plant_at_its_minimum_of_the_available_output(tmp_path):
+    settings = _files(tmp_path, [])
+    _plants(settings, ["Plant A", "Plant B"])
+    # Plant A is no central station: its units are not in declared_units.
+    pd.DataFrame({"station": "st", "component": ["elsewhere"], "unit_rating_mw": 100.0}).to_csv(
+        settings["declared_units"], index=False
+    )
+    others = tmp_path / "others.csv"
+    pd.DataFrame({"st": 0.0}, index=pd.Index(HOURS, name="snapshot")).to_csv(others)
+    run = {**settings, "on_bar": ["Plant A"], "on_bar_other_states": str(others)}
+
+    network = _network()
+    network.generators.at["coal_a", "marginal_cost"] = 20_000.0  # dearer than gas: only the minimum
+    result = apply_outages(network, run)
+    network.optimize(solver_name="highs")
+    assert not network.generators.at["coal_a", "committable"]
+    assert network.generators_t.p["coal_a"].tolist() == pytest.approx([0.55 * 92.0] * len(HOURS))
+    assert any("Plant A 0.550" in note for note in result.notes)
+
+    # The output cap (best day 1.2 GWh gross -> 46 MW net) bounds the minimum too.
+    network = _network()
+    network.generators.at["coal_a", "marginal_cost"] = 20_000.0
+    apply_outages(network, {**run, "output_cap": ["Plant A"], "station_generation": _stations(tmp_path, [1.2] * 4)})
+    network.optimize(solver_name="highs", extra_functionality=add_coal_energy_floor)
+    assert network.generators_t.p["coal_a"].tolist() == pytest.approx([46.0] * len(HOURS))
+
+
+def test_off_plants_produce_nothing(tmp_path):
+    settings = _files(tmp_path, [])
+    _plants(settings, ["Plant A", "Plant B"])
+    network = _network()
+    network.generators.loc[["coal_a", "coal_b"], "committable"] = True
+    network.generators.at["coal_a", "marginal_cost"] = 1.0  # cheapest, but off
+    result = apply_outages(network, {**settings, "off_all_year": ["Plant A"]})
+    network.optimize(solver_name="highs")
+    assert network.generators_t.p["coal_a"].abs().max() < 1e-6
+    assert not network.generators.at["coal_a", "committable"]
+    assert network.generators.at["coal_b", "committable"]
+    assert result.units.at["coal_a", "mean_availability"] == 0.0
+    assert any("Off all year: 1 units of Plant A" in note for note in result.notes)
+    with pytest.raises(OutageError, match="off_all_year: plants not in"):
+        apply_outages(_network(), {**settings, "off_all_year": ["Plant X"]})
+    with pytest.raises(OutageError, match="outages.off_all_year and outages.energy_floor both list"):
+        apply_outages(_network(), {**settings, "off_all_year": ["Plant A"], "energy_floor": ["Plant A"]})
+
+
+def _shape(tmp_path: Path, night: float, day: float) -> str:
+    """Tamil Nadu's schedule share of vallur and ntpl: ``night`` in hours 0-11, ``day`` in hours 12-23."""
+    rows = [
+        {"station": station, "month": month, "hour": hour, "tn_schedule_mwh": night if hour < 12 else day,
+         "tn_entitled_mwh": 1.0}
+        for station in ("vallur", "ntpl") for month in range(1, 13) for hour in range(24)
+    ]
+    path = tmp_path / "shape.csv"
+    pd.DataFrame(rows).assign(share=lambda t: t.tn_schedule_mwh).to_csv(path, index=False)
+    return str(path)
+
+
+@pytest.mark.parametrize(
+    ("generation_mu", "night_mw", "day_mw"),
+    [
+        (1.0, 920.0 / 36, 2 * 920.0 / 36),  # 920 MWh net, day hours twice the night hours
+        (2.2, (2.2 * 920 - 12 * 92.0) / 12, 92.0),  # day hours at the availability, the rest at night
+    ],
+)
+def test_daily_energy_fixes_the_observed_energy_on_the_daily_shape(tmp_path, generation_mu, night_mw, day_mw):
+    settings = _files(tmp_path, [])
+    _plants(settings, ["Plant A", "Plant B"])
+    run = {**settings, "daily_energy": ["Plant A"], "daily_energy_shape": _shape(tmp_path, 0.5, 1.0),
+           "station_generation": _stations(tmp_path, [generation_mu] * 3)}
+    for cost in (1.0, 20_000.0):  # fixed whatever the cost
+        network = _network()
+        network.generators.at["coal_a", "marginal_cost"] = cost
+        result = apply_outages(network, run)
+        network.optimize(solver_name="highs")
+        p = network.generators_t.p["coal_a"]
+        assert p["2025-04-01 00:00":"2025-04-03 23:00"].tolist() == pytest.approx(
+            ([night_mw] * 12 + [day_mw] * 12) * 3
+        )
+        assert p["2025-04-04"].abs().max() < 1e-6  # no observed energy: nothing
+        assert not network.generators.at["coal_a", "committable"]
+    assert any("Observed daily energy" in note and "Plant A" in note for note in result.notes)
+    with pytest.raises(OutageError, match="outages.daily_energy and outages.output_cap both list"):
+        apply_outages(_network(), {**run, "output_cap": ["Plant A"]})
+    with pytest.raises(OutageError, match="no schedule for"):
+        apply_outages(_network(), {**run, "daily_energy_shape_stations": ["nowhere"]})
+
+
+def test_floor_counts_only_the_output_left_after_rea_exports(tmp_path):
+    settings = _files(tmp_path, [])
+    _plants(settings, ["Plant A", "Plant B"])
+    mapping = tmp_path / "mapping.csv"
+    pd.DataFrame({"rea_generator_name": ["Plant A Unit 1"], "component_ids": ["coal_a"]}).to_csv(mapping, index=False)
+    exports = tmp_path / "exports.csv"
+    pd.DataFrame({"snapshot": HOURS, "generator_name": "Plant A Unit 1", "flow_MW": 10.0, "energy_MWh": 10.0}).to_csv(
+        exports, index=False
+    )
+    run = {**settings, "energy_floor": ["Plant A"], "station_generation": _stations(tmp_path, [1.0] * 4),
+           "export_mapping": str(mapping), "export_hourly": str(exports)}
+
+    def floor(with_reservation: bool) -> float:
+        network = _network()
+        network.generators.at["coal_a", "marginal_cost"] = 20_000.0
+        if with_reservation:
+            network.add("Generator", "rea_export_reservation__plant_a_unit_1", bus="Erode", carrier="coal",
+                        p_nom=10.0, p_min_pu=0.0, p_max_pu=0.0)
+        result = apply_outages(network, run)
+        network.optimize(solver_name="highs", extra_functionality=add_coal_energy_floor)
+        return network.generators_t.p["coal_a"].sum(), result
+
+    # 920 MWh net a day, of which 240 MWh are exported through the reservation.
+    produced, result = floor(True)
+    assert produced == pytest.approx(4 * (920.0 - 240.0), rel=1e-6)
+    assert any("less REA exports for Plant A" in note for note in result.notes)
+    # Without the reservation in the network the plant delivers it all.
+    produced, _ = floor(False)
+    assert produced == pytest.approx(4 * 920.0, rel=1e-6)

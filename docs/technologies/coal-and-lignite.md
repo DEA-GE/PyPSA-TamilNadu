@@ -57,7 +57,10 @@ Nadu's share exceeds the rating (by 707 MW in total); at the NLC TPS-II
 stations it falls short (by 249 MW). `capacity_overlap_mw` in
 `model/rea_plant_export_reservation_audit.csv` records the difference, and the
 reported installed capacity removes it. OPG and Tulsyan keep the rating less
-the export peak.
+the export peak. For OPG (414 MW) that leaves Tamil Nadu 99 MW, although its
+exports through the accounts were only 564 GWh of its 1,745 GWh net
+generation in FY2025-26: the remaining 1,181 GWh need about 135 MW on average,
+more than the 99 MW can give.
 
 ## Marginal costs
 
@@ -574,7 +577,16 @@ constraint; the plant still chooses which units run). It stands in for the
 partial deratings, coal supply and quality limits and short outages that the
 outage record misses: a plant that never averaged more than that on any day
 of the month is taken to have been unable to. With the floor, the floor's
-available energy counts the capped output. The list is empty by default. The
+available energy counts the capped output.
+
+**REA exports.** A plant that sells part of its output to other states
+through its fixed export reservation (OPG of the eight plants below) delivers
+that part outside its own units. The floor, the cap and the daily energy
+therefore take the plant's observed energy net of its daily export in the
+Regional Energy Accounts
+(`data/model_inputs/rea_plant_export_hourly_FY2025_26.csv`, matched to the
+units through `rea_plant_export_mapping.csv`). Without the reservation in the
+network the full energy counts. The list is empty by default. The
 reason to try it: in FY2025-26 Tamil Nadu bought on the exchange in every
 evening hour (up to the observed volume, the model's exchange limit) at about
 6,500 INR/MWh, above the energy charge of its coal, while the model left
@@ -586,8 +598,10 @@ central stations whose units never stop while available. In every hour the
 station as a whole, Tamil Nadu's units plus the other beneficiaries'
 observed schedule, runs at least `on_bar_min_load` (0.55) of its declared
 capacity; Tamil Nadu's units cover what the other states leave of that, at
-most their availability, and cost decides the rest. The units are not
-committable and have no ramp limits. The other states' schedule is the
+most their availability, and cost decides the rest. A plant that is not a
+central station runs at least 0.55 of its available output, at most its
+output cap. The units are not committable and have no ramp limits. The other
+states' schedule is the
 station's total schedule less Tamil Nadu's in the SRPC Regional Energy
 Accounts, hourly
 (`data/model_inputs/central_station_other_states_schedule_FY2025_26.csv`,
@@ -618,6 +632,32 @@ minimum of 562 MW at Vallur and 128 MW at NTPL at 10–15 h, against 560 and
 the minimum in 9–10% of hours. At Vallur, Tamil Nadu's schedule exceeds the
 station's in 29% of hours (most in October–November, when Tamil Nadu's
 energy is 1.02 of the station's); the other states' schedule is then zero.
+
+**Off all year (optional).** `outages.off_all_year` lists plants that
+produced nothing in the year: no output and no commitment decision. TCP
+Limited and Tuticorin (P) TPP have no generation in the CEA report and
+Tulsyan NEC is not in it; the outage record already leaves them at zero or
+near zero availability, so the list only removes their unit-commitment
+variables.
+
+**Observed daily energy (optional).** `outages.daily_energy` lists plants
+that produce their observed daily energy (the same CEA report, net of
+auxiliary consumption and exports) on a fixed hourly curve: Tamil Nadu's
+average daily schedule shape of Vallur and NTPL in the Regional Energy
+Accounts, per month
+(`data/model_inputs/central_station_tn_schedule_shape_FY2025_26.csv`,
+`outages.daily_energy_shape_stations`), times the plant's available output in
+the hour, at most the available output. The CEA report gives only daily
+energy for state and private plants; the curve borrows the shape the
+central stations were scheduled on: at midday 0.68 of the day's mean, in the
+evening up to 1.19 (19 h), with the midday dip deepest in July (midday over
+evening 0.38) and shallowest in November (0.83). The units are not
+committable and have no ramp limits, so the model has no choice at these
+plants; a plant listed here is in none of the other lists. For the eight
+plants of `tn_practice` the curve places 32.6 of 33.2 TWh observed net
+energy; the rest is OPG (0.56 of 1.18 TWh, see
+[Central stations and export reservations](#central-stations-and-export-reservations))
+and a few days on which an outage leaves less than the observed energy.
 
 The operation scenario `tn_practice` sets these together: the NLC lignite
 stations must-run at Tamil Nadu's share, Vallur and NTPL on bar, and the
