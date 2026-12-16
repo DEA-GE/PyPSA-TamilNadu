@@ -34,11 +34,13 @@ outages:
   # (first 14 weeks of the December 2026 year runs: less Kadamparai pumping,
   # flows and evening price closer to observed)
   hydro: actual
-  # operation: no coal plant is held on, held to its observed energy or capped
+  # operation: no coal plant is held on, held to its observed energy, capped or
+  # switched off; unit commitment decides
   must_run: []
   on_bar: []
   energy_floor: []
   output_cap: []
+  off_all_year: []
 
 energy_targets:
   # operation: gas and biomass capped at their observed monthly fuel, as in

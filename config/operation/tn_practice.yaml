@@ -1,18 +1,25 @@
 # Operation scenario: coal, hydro and trading as Tamil Nadu ran them in FY2025-26.
-#   python scripts/run_model.py config/runs/rolling_full_uc.yaml --set run.operation=tn_practice
+#   python scripts/run_model.py config/runs/rolling_relaxed.yaml --set run.operation=tn_practice
 #
 # Coal follows the December 2026 tests (docs/technologies/coal-and-lignite.md):
 # the NLC lignite stations run at Tamil Nadu's scheduled share of their
 # availability; Vallur and NTPL never stop and run at least at the station's
 # technical minimum (55% of its declared capacity, less the other states'
-# schedule), cost deciding the rest; the state and private coal plants produce at least their
-# observed weekly energy and at most, in every hour, their best observed day
-# of the month. Of the variants tested over 12 weeks, this one came closest to
-# the observed exchange flows (mean hourly error 599 MW, against 651 MW with
-# the floor on Mettur and Muthiara only). Gas produces its observed energy
-# every day and biomass every month, large hydro each station's observed CEA
-# energy every week; exchange trades are capped at the observed hourly
-# volumes and bilateral imports keep their observed schedule.
+# schedule), cost deciding the rest; the state and private coal plants never
+# stop either, run at least at 55% of their available output, produce at least
+# their observed weekly energy and at most, in every hour, their best observed
+# day of the month; the three plants that produced nothing in FY2025-26 are off.
+# No coal unit is left with an on/off decision, so every week is an LP: run it
+# with rolling_relaxed.yaml (rolling_full_uc.yaml gives the same LP but solves
+# each week twice). Keeping the state and private plants on bar ("variant 2")
+# replaced unit commitment for them on 16 Dec 2026: over 12 selected weeks the
+# exchange flows came out as close to observed as with unit commitment (mean
+# hourly error 574 MW, against 586 MW), in 9 instead of 191 minutes of solving;
+# over the year 567 against 575 MW, in 13 minutes instead of 7.3 hours. Gas
+# produces its observed energy every day and biomass every month, large hydro
+# each station's observed CEA energy every week; exchange trades are capped at
+# the observed hourly volumes and bilateral imports keep their observed
+# schedule.
 #
 # The model characteristics (grid, outages, interstate RE plants, import
 # limit) are the same as in cost_optimal.yaml; only the settings marked
@@ -46,10 +53,20 @@ outages:
     - Neyveli (EXT) TPS II
     - Neyveli TPS II
   # operation: central coal stations kept on bar at the technical minimum, as
-  # SRPC's schedules show (midday about 0.55 of declared capacity, never zero)
+  # SRPC's schedules show (midday about 0.55 of declared capacity, never zero);
+  # the state and private coal plants kept on bar at 0.55 of their available
+  # output (at most their output cap)
   on_bar:
     - Vallur TPP
     - Tuticorin Joint Venture
+    - Mettur TPS
+    - Muthiara TPP
+    - North Chennai TPS
+    - Tuticorin TPS
+    - ITPCL or Cuddalore TPP
+    - OPG Power Generation Private Ltd.
+    - Tuticorin Thermal Power Plant
+    - Neyveli TPS (Z)
   # operation: state and private coal plants at least at their observed weekly energy
   energy_floor: &state_and_private_coal
     - Mettur TPS
@@ -62,6 +79,12 @@ outages:
     - Neyveli TPS (Z)
   # operation: the same plants at most at their best observed day of the month
   output_cap: *state_and_private_coal
+  # operation: no output and no commitment decision for the plants that
+  # produced nothing in FY2025-26 (CEA daily generation report)
+  off_all_year:
+    - TCP Limited
+    - Tulsyan NEC Limited
+    - Tuticorin (P) TPP
 
 energy_targets:
   # operation: gas produces its observed energy every day and biomass every

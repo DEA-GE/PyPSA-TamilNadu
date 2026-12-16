@@ -664,13 +664,47 @@ plants of `tn_practice` the curve places all but 8 GWh of the 33.2 TWh observed
 net energy; the rest falls on days on which an outage leaves less than the
 observed energy.
 
-The operation scenario `tn_practice` sets these together: the NLC lignite
-stations must-run at Tamil Nadu's share, Vallur and NTPL on bar, and the
-weekly floor and the output cap on the eight state and private plants
-(Mettur, Coastal Energen (Muthiara), North Chennai, Tuticorin TPS, ITPCL,
-OPG, Tuticorin Thermal and Neyveli TPS Zero). `cost_optimal` uses none of
-them. See
+**The coal settings of `tn_practice`.** The operation scenario `tn_practice`
+sets these together: the NLC lignite stations must-run at Tamil Nadu's share;
+Vallur and NTPL on bar; the eight state and private plants (Mettur, Coastal
+Energen (Muthiara), North Chennai, Tuticorin TPS, ITPCL, OPG, Tuticorin
+Thermal and Neyveli TPS Zero) on bar at 0.55 of their available output, with
+the weekly floor and the output cap; and TCP, Tulsyan NEC and Tuticorin (P)
+off all year. No coal unit has an on/off decision, so every week is an LP.
+`cost_optimal` uses none of them. See
 [Operation scenarios](../09-scenarios.md#operation-scenarios).
+
+Until 16 December 2026 the eight plants were under unit commitment, with the
+floor and the cap. Three ways of running them were compared over the 12
+selected weeks (December 2026, OPG at its full rating less its hourly
+sales). The flow is Tamil Nadu's exchange net purchase plus the evening
+bilateral imports, the part the model decides; + means Tamil Nadu buys.
+
+| 12 selected weeks | Unit commitment (until 16 Dec) | On bar at 0.55 (now) | Observed daily energy on a fixed curve | Observed |
+|---|---|---|---|---|
+| Solve time | 191 min | 9 min | 4 min | |
+| Mean hourly error of the flow | 586 MW | 574 MW | 603 MW | |
+| Hours with the observed trade direction | 77% | 77% | 77% | |
+| Flow at 10–14 h | −1,309 MW | −1,386 MW | −1,126 MW | −1,650 MW |
+| Flow at 18–24 h | 2,005 MW | 2,003 MW | 2,039 MW | 2,498 MW |
+| Net purchase | 318 GWh | 262 GWh | 448 GWh | 700 GWh |
+| Mean price (IEX 3,957 INR/MWh) | 2,630 | 2,433 | 2,527 | |
+| Hourly correlation with IEX | 0.48 | 0.46 | 0.30 | |
+
+On bar gives the flows of unit commitment, a little closer to observed at
+midday, in a twentieth of the time; the price is about 200 INR/MWh lower and
+follows IEX slightly less. The 0.55 minimum lifts ITPCL 8% and Muthiara 3%
+above their observed energy in these weeks; under unit commitment the floor
+held every plant at its observed energy. The fixed daily curve
+(`outages.daily_energy`) solves fastest but follows IEX clearly worse and
+sells less at midday. Over the full year (rolling, March at the NITI
+profile) on bar gives a flow error of 567 MW against 575 MW, the observed
+direction in 76.7% of hours against 77.3%, a mean price of 1,889 against
+2,235 INR/MWh (IEX 3,848; correlation 0.32 against 0.38) and 7.9 against
+27.6 GWh unserved, in 13 minutes of solve time (HiPO) against 7.3 hours. ITPCL
+produces 6% and Muthiara 2% more than observed; OPG 1.34 TWh against 1.75
+observed (the unit-commitment year run predates the OPG correction and gave
+0.61).
 
 Each run with outages writes `coal_unit_availability.csv` (per unit:
 availability source, auxiliary consumption, capability or station factor, base

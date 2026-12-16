@@ -16,6 +16,7 @@ OPERATIONS = ["cost_optimal", "tn_practice"]
 # set is the model characteristics, shared by both.
 OPERATION_KEYS = {
     ("outages", "must_run"), ("outages", "on_bar"), ("outages", "energy_floor"), ("outages", "output_cap"),
+    ("outages", "off_all_year"),
     ("energy_targets", "hydro"), ("energy_targets", "oil_gas"), ("energy_targets", "bio_power"),
     ("exchange_trading", "limit"), ("exchange_trading", "volume_cap"), ("exchange_trading", "bilateral"),
 }
@@ -39,6 +40,7 @@ def test_cost_optimal_holds_no_plant_to_observed_operation():
     config = load_run_config(ROOT / "config" / "runs" / "rolling_full_uc.yaml", ["run.operation=cost_optimal"])
     outages = config["outages"]
     assert outages["must_run"] == outages["on_bar"] == outages["energy_floor"] == outages["output_cap"] == []
+    assert outages["off_all_year"] == []
     assert config["energy_targets"]["hydro"] == "water_value"
     assert config["energy_targets"]["oil_gas"] == config["energy_targets"]["bio_power"] == "energy_cap"
     trading = config["exchange_trading"]
@@ -49,9 +51,12 @@ def test_tn_practice_sets_the_coal_practice_of_the_december_tests():
     config = load_run_config(ROOT / "config" / "runs" / "rolling_full_uc.yaml", ["run.operation=tn_practice"])
     outages = config["outages"]
     assert len(outages["must_run"]) == 4 and all("Neyveli" in name for name in outages["must_run"])
-    assert outages["on_bar"] == ["Vallur TPP", "Tuticorin Joint Venture"]
+    assert outages["on_bar"][:2] == ["Vallur TPP", "Tuticorin Joint Venture"]
     assert outages["on_bar_min_load"] == 0.55
     assert outages["energy_floor"] == outages["output_cap"]
+    # Variant 2 (16 Dec 2026): the floored state and private plants are kept on bar too.
+    assert outages["on_bar"][2:] == outages["energy_floor"]
+    assert outages["off_all_year"] == ["TCP Limited", "Tulsyan NEC Limited", "Tuticorin (P) TPP"]
     assert {"Mettur TPS", "North Chennai TPS", "ITPCL or Cuddalore TPP"} <= set(outages["energy_floor"])
     assert config["energy_targets"]["hydro"] == "weekly"
     assert config["energy_targets"]["oil_gas"] == config["energy_targets"]["bio_power"] == "target"
@@ -60,6 +65,18 @@ def test_tn_practice_sets_the_coal_practice_of_the_december_tests():
     # The run config's own settings still apply.
     assert config["formulation"]["unit_commitment"] == "full"
 
+
+
+def test_tn_practice_leaves_no_coal_plant_to_unit_commitment():
+    # Every coal and lignite plant is must-run, on bar or off, so each week is an LP.
+    import pandas as pd
+
+    config = load_run_config(ROOT / "config" / "runs" / "rolling_relaxed.yaml", ["run.operation=tn_practice"])
+    outages = config["outages"]
+    plants = set(pd.read_csv(ROOT / outages["auxiliary"])["plant_name"])
+    lists = [outages["must_run"], outages["on_bar"], outages["off_all_year"]]
+    assert set().union(*lists) == plants
+    assert sum(len(names) for names in lists) == len(plants)
 
 @pytest.mark.parametrize("operation", OPERATIONS)
 @pytest.mark.parametrize("path", sorted((ROOT / "config" / "scenarios").glob("*.yaml")))

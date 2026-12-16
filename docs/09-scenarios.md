@@ -17,7 +17,7 @@ An operation scenario is a file in `config/operation/`, selected with
 `run.operation` in a run config or on the command line:
 
 ```powershell
-python scripts/run_model.py config/runs/rolling_full_uc.yaml --set run.operation=tn_practice
+python scripts/run_model.py config/runs/rolling_relaxed.yaml --set run.operation=tn_practice
 python scripts/run_model.py config/runs/rolling_full_uc.yaml --set run.operation=cost_optimal
 ```
 
@@ -25,7 +25,8 @@ python scripts/run_model.py config/runs/rolling_full_uc.yaml --set run.operation
 | --- | --- | --- |
 | NLC lignite stations | Unit commitment on cost | Must-run at Tamil Nadu's scheduled share of their availability (90–96%) |
 | Central coal stations (Vallur, NTPL) | Unit commitment on cost | Never stop while available: at least the station's technical minimum (55% of declared capacity, less the other states' observed schedule), cost decides the rest (`outages.on_bar`) |
-| State and private coal plants (8) | Unit commitment on cost | At least their observed energy each week, at most their best observed day of the month in every hour |
+| State and private coal plants (8) | Unit commitment on cost | Never stop while available: at least 55% of their available output (`outages.on_bar`), at least their observed energy each week, at most their best observed day of the month in every hour |
+| Coal plants idle in FY2025-26 (TCP, Tulsyan NEC, Tuticorin (P)) | Unit commitment on cost (their outage record leaves them at or near zero availability) | Off all year (`outages.off_all_year`) |
 | Gas and biomass | On cost, within their observed monthly fuel (`energy_targets: energy_cap`, as in CEA's planning studies) | Observed energy: gas every day, biomass every month (`target`) |
 | Large hydro | Weekly water values of the reference annual LP (`energy_targets.hydro: water_value`) | Each station's observed CEA energy every week (`weekly`) |
 | Exchange trading | At the IEX price: each week at most the observed weekly purchases and sales (`volume_cap: weekly`), each hour at most the week's busiest observed hour (`limit: weekly_max`) | Each hour at most the observed purchases and sales (`limit: observed`) |
@@ -40,10 +41,16 @@ prices. `tests/test_operation_scenarios.py` checks that the two files differ
 only in the settings in the table.
 
 `tn_practice` reproduces FY2025-26 operation. Its coal settings come from the
-December 2026 tests: of the variants tested over 12 weeks, it came closest to
+December 2026 tests: of the variants tested over 12 weeks, they came closest to
 the observed exchange flows (see
-[Coal and lignite](technologies/coal-and-lignite.md)). `cost_optimal` shows
-what the same system would do if every plant and trade followed cost.
+[Coal and lignite](technologies/coal-and-lignite.md#availability-maintenance-and-outages)).
+No coal unit in `tn_practice` has an on/off decision, so every week is an LP:
+run it with `rolling_relaxed.yaml`. HiGHS solves the year in about 8 minutes
+with HiPO and about 12 with IPX; with building the weeks and writing the
+report the run takes 30–40 minutes. `rolling_full_uc.yaml` gives the same LP but solves
+each week twice, a MIP pass and a price LP. `cost_optimal` shows what the same
+system would do if every plant and trade followed cost; it keeps unit
+commitment for coal, so run it with `rolling_full_uc.yaml`.
 
 The scenario's settings are applied after `config/defaults.yaml` and before
 the run config. A run config that sets one of them to another value is
