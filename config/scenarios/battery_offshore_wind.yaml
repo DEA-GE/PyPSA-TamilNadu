@@ -1,7 +1,8 @@
 # Baseline plus grid batteries and offshore wind: battery capacity optimised
 # in all nine balancing areas, offshore wind (IEA 15 MW turbines) in
 # Tirunelveli at a fixed, scenario-chosen capacity. Parameters are in
-# config/technologies.yaml. Operational settings match the baseline.
+# config/technologies.yaml. Operational settings match the baseline; the farm
+# is set up as in offshore_wind.yaml (400 kV connection, export buffer).
 
 run:
   name: battery_offshore_wind
@@ -30,4 +31,10 @@ technologies:
   offshore_wind:
     block2:
       bus: Tirunelveli               # the only area offshore wind can connect to
+      connection_kv: 400             # Tirunelveli 400 kV bus, as in offshore_wind.yaml
       capacity_mw: 1020              # scenario choice: one 68 x 15 MW block 2 farm
+
+exchange_trading:
+  # As in offshore_wind.yaml: Tamil Nadu may sell the farm's output on the
+  # exchange on top of its observed sales.
+  export_buffer: [offshore_wind]
