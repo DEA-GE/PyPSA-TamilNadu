@@ -58,4 +58,4 @@ def test_attempts_carry_the_time_limit():
     attempts = prices.price_attempts(threads=4, time_limit=120)
     assert [label for label, _ in attempts] == ["dual simplex", "interior point"]
     assert all(options["time_limit"] == 120.0 for _, options in attempts)
-    assert attempts[1][1]["solver"] == "ipm"
+    assert attempts[1][1]["solver"] == "ipx"

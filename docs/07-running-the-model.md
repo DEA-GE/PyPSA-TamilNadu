@@ -182,6 +182,18 @@ on a relaxed week and fell back to IPX. Week 1 (1–8 April 2025) through
 | `full`, solve | 44 s, gap 0.19% | 68 s, gap 0.006% (TZ-HiGHS without HiPO: 55 s, gap 0.15%) |
 | `none`, solve | 2.8 s (simplex) | about 5 s |
 
+On a year of weekly LPs (tn_practice with every coal unit on or off for the
+year, so no commitment decisions; 77,000 rows per week after presolve,
+December 2026), HiPO solved the 53 weeks in 8.1 minutes of HiGHS time, the
+parallel dual simplex in 16.7 and HiPO with its own Newton system in 19.0. IPX,
+run on the first 13 weeks, took 1.5 times as long as HiPO per week. All found
+the same optimum to within 0.044% per week.
+
+The model asks HiGHS for IPX by name (`solver=ipx`). HiGHS' own `ipm`
+setting starts HiPO with the normal equations in builds that include HiPO, so
+until 16 December 2026 relaxed runs in a TZ-HiGHS `.venv` used that instead of
+IPX (same optimum, 1.4 to 1.8 times as long).
+
 The full-UC MIP is path-dependent, so one week's time is not a verdict; with
 HiPO its schedule was 0.18% cheaper. A neighbour bus can get a different but
 equally optimal price from a different solver (Puducherry, week 1). The

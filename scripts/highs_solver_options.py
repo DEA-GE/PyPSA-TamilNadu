@@ -182,7 +182,8 @@ def highs_solver_options(
     it; ``require_hipo`` stops the run otherwise.
 
     ``lp_solver`` ("ipm", "hipo" or "simplex") overrides the LP choice; "ipm"
-    is HiGHS' IPX interior point. An explicit ``simplex_strategy`` implies
+    is HiGHS' IPX interior point, passed to HiGHS as ``solver="ipx"``
+    (HiGHS' own ``"ipm"`` starts HiPO where the build includes it). An explicit ``simplex_strategy`` implies
     the simplex and, for full unit commitment, no HiPO.
     ``crossover=False`` stops the interior-point solver at its interior
     solution (no basis; faster on very large LPs, with duals of
@@ -228,7 +229,15 @@ def highs_solver_options(
         if lp_solver not in {"ipm", "hipo", "simplex"}:
             raise ValueError(f"lp_solver must be 'ipm', 'hipo' or 'simplex', not {lp_solver!r}")
         if lp_solver in {"ipm", "hipo"}:
-            options.update({"solver": lp_solver, "run_crossover": "on" if crossover else "off"})
+            # HiGHS' "ipm" means its default interior point, which is HiPO with
+            # HiPO's own Newton system in builds that include HiPO (TZ-HiGHS
+            # 1.16): every week of a December 2026 relaxed year run labelled IPX
+            # ran HiPO (normal equations), at 2.3x the time of lp_method: hipo.
+            # "ipx" asks for IPX in every build.
+            options.update({
+                "solver": "ipx" if lp_solver == "ipm" else lp_solver,
+                "run_crossover": "on" if crossover else "off",
+            })
             if lp_solver == "hipo":
                 require_hipo()
                 options.update(_HIPO_OPTIONS)
@@ -286,11 +295,11 @@ def solve_attempts(
     if time_limit is None:
         return [("configured", configured)]
     configured["time_limit"] = time_limit
-    if configured.get("solver") in {"ipm", "hipo"}:
+    if configured.get("solver") in {"ipx", "hipo"}:
         simplex = highs_solver_options(unit_commitment, mip_rel_gap, threads, lp_solver="simplex")
         simplex["time_limit"] = time_limit
         return [
-            ("interior point" if configured["solver"] == "ipm" else "HiPO interior point", configured),
+            ("interior point" if configured["solver"] == "ipx" else "HiPO interior point", configured),
             ("parallel dual simplex" if threads > 1 else "dual simplex", simplex),
         ]
     with_hipo = configured.get("mip_lp_solver") == "hipo"

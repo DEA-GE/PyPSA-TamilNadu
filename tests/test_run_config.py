@@ -229,17 +229,18 @@ def test_hipo_is_used_only_when_the_run_selects_it(monkeypatch, selected):
         assert full["mip_lp_solver"] == full["mip_ipm_solver"] == "hipo"
         assert checks  # every HiPO choice checks that HiPO can run
     else:
-        assert relaxed["solver"] == "ipm" and none["solver"] == "simplex"
+        assert relaxed["solver"] == "ipx" and none["solver"] == "simplex"
         assert not any(key.startswith(("mip_lp", "mip_ipm", "hipo")) for key in {**relaxed, **full})
         assert not checks
     # An explicit simplex strategy keeps a MIP off HiPO; explicit choices win.
     assert "mip_lp_solver" not in hso.highs_solver_options("full", 0.01, 8, simplex_strategy=1)
-    assert hso.highs_solver_options("relaxed", None, 8, lp_solver="ipm")["solver"] == "ipm"
-    assert hso.highs_solver_options("relaxed", None, 8, use_hipo=False)["solver"] == "ipm"
+    # lp_solver "ipm" is IPX, asked for by name: HiGHS' "ipm" can start HiPO.
+    assert hso.highs_solver_options("relaxed", None, 8, lp_solver="ipm")["solver"] == "ipx"
+    assert hso.highs_solver_options("relaxed", None, 8, use_hipo=False)["solver"] == "ipx"
 
     relaxed_attempts = hso.solve_attempts("relaxed", None, 8, None, 700.0)
     assert [options["solver"] for _, options in relaxed_attempts] == [
-        "hipo" if selected else "ipm", "simplex"
+        "hipo" if selected else "ipx", "simplex"
     ]
     full_attempts = hso.solve_attempts("full", 0.01, 8, None, 1800.0)
     assert [options.get("mip_lp_solver") for _, options in full_attempts] == (
