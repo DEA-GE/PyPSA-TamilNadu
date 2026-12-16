@@ -28,8 +28,14 @@ overrides: []
 
 capacity_expansion:
   # Scenarios with capacity_mw: optimise first solve one annual LP without
-  # unit commitment to choose those capacities. Extra settings for that run:
-  overrides: []
+  # unit commitment to choose those capacities. Extra settings for that run.
+  # The two solver settings take effect only with solver.lp_method=hipo: HiPO's
+  # normal equations, stopped at a 1e-5 gap, solved the battery LP in about
+  # 15 min in one run; HiPO's path varies, and a run that stalls (another at
+  # 1.4e-3, the augmented system at 4e-3) hands the LP to IPX for hours (Dec 2026).
+  overrides:
+    - solver.hipo_system=normaleq
+    - solver.ipm_optimality_tolerance=1.0e-5
   # Build the results report for the capacity-expansion run as well.
   analysis: false
 

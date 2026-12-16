@@ -58,6 +58,14 @@ solver:
   # (faster; energies close, prices of interior-point accuracy). auto = on only
   # with energy_targets.cap_transfer: shadow_price, which reads the prices.
   crossover: auto
+  # annual with hipo only: HiPO's Newton system, "Default" (augmented),
+  # augmented, normaleq or choose. normaleq suits the capacity-expansion LP
+  # (config/workflow.yaml sets it there).
+  hipo_system: Default
+  # annual with ipm or hipo only: relative gap at which the interior point
+  # stops; "Default" = 1e-7. The capacity-expansion LP uses 1e-5 (HiPO can
+  # stall short of 1e-7 and then hands the LP to IPX for hours).
+  ipm_optimality_tolerance: Default
 
 rolling:                          # used by mode: rolling only
   # Seconds per window attempt. "Default" = per mode (none 300, relaxed 700,

@@ -194,6 +194,24 @@ setting starts HiPO with the normal equations in builds that include HiPO, so
 until 16 December 2026 relaxed runs in a TZ-HiGHS `.venv` used that instead of
 IPX (same optimum, 1.4 to 1.8 times as long).
 
+On the annual battery capacity-expansion LP (tn_practice, 15 million rows,
+3.9 million after presolve; December 2026) HiPO with the augmented system
+stalled near a 1% gap after about 12 minutes and handed the LP to IPX, which
+was at iteration 20 after six hours; the same LP without batteries converged
+in 12 minutes. The nine battery capacities were dense columns (26,280 entries
+each), so the annual LP now gives each optimised capacity a copy per week
+(`scripts/capacity_periods.py`); IPX then finds no dense column. With the
+copies the normal equations work (they overflowed before): one run reached a
+3e-6 gap in 16 minutes, a second run of the same LP stalled at 1.4e-3 after
+15 minutes (HiPO's path differs between runs); the augmented system stalled
+at 4e-3. HiPO gives up after five short steps in a row and restarts with IPX,
+which takes hours, so the expansion LP stops at a 1e-5 gap (about 3 million
+INR of a 300 billion INR year, the annual cost of about 1 MW of battery)
+when HiPO gets there. Both are annual-only
+settings, `solver.hipo_system` (`Default` = augmented, `normaleq`, `choose`)
+and `solver.ipm_optimality_tolerance` (`Default` = 1e-7), which
+`config/workflow.yaml` sets for the capacity-expansion run.
+
 The full-UC MIP is path-dependent, so one week's time is not a verdict; with
 HiPO its schedule was 0.18% cheaper. A neighbour bus can get a different but
 equally optimal price from a different solver (Puducherry, week 1). The

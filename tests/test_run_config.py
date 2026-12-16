@@ -200,6 +200,23 @@ def test_annual_lp_method_and_crossover_settings(tmp_path, monkeypatch):
     hipo = highs_solver_options("none", None, 8, lp_solver="hipo", ipm_optimality_tolerance=1e-7)
     assert hipo["solver"] == "hipo" and hipo["run_crossover"] == "on"
     assert hipo["hipo_system"] == "augmented"
+    assert highs_solver_options("none", None, 8, lp_solver="hipo", hipo_system="normaleq")["hipo_system"] == "normaleq"
+    with pytest.raises(ValueError, match="hipo_system"):
+        highs_solver_options("none", None, 8, lp_solver="hipo", hipo_system="cholesky")
+    # Annual-only settings: HiPO's Newton system and the interior-point gap.
+    config = load_run_config(None, annual)
+    assert config["solver"]["hipo_system"] == config["solver"]["ipm_optimality_tolerance"] == "Default"
+    assert run_selection_kwargs(config)["hipo_system"] is None
+    assert run_selection_kwargs(config)["ipm_optimality_tolerance"] is None
+    config = load_run_config(None, [*annual, "solver.hipo_system=NormalEq", "solver.ipm_optimality_tolerance=1e-5"])
+    assert run_selection_kwargs(config)["hipo_system"] == "normaleq"
+    assert run_selection_kwargs(config)["ipm_optimality_tolerance"] == 1e-5
+    with pytest.raises(ConfigError, match="annual only"):
+        load_run_config(None, ["run.name=x", "solver.hipo_system=normaleq"])
+    with pytest.raises(ConfigError, match="between 0 and 1"):
+        load_run_config(None, [*annual, "solver.ipm_optimality_tolerance=2"])
+    with pytest.raises(ConfigError, match="hipo_system"):
+        load_run_config(None, [*annual, "solver.hipo_system=cholesky"])
     assert "hipo_system" not in highs_solver_options("none", None, 8, lp_solver="ipm")
     assert hipo["ipm_optimality_tolerance"] == 1e-7
     with pytest.raises(ValueError, match="basic solution"):

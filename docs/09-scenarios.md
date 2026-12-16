@@ -142,6 +142,13 @@ For each scenario the workflow:
    `results/scenarios/<operation>/<scenario>/optimised_capacities.csv`. Rolling, monthly and
    selected-week runs solve periods separately and could not choose one
    capacity for the year, so capacities are sized in this one continuous LP.
+   Each optimised capacity gets one copy per week for its hourly limits
+   (`scripts/capacity_periods.py`; copy at most the capacity, 0.01 INR per MW
+   and week): one variable in all 26,280 hourly battery limits is a dense
+   column that stalls interior-point solvers. With `solver.lp_method=hipo`,
+   `config/workflow.yaml` also sets HiPO's normal equations and a 1e-5 gap for
+   this LP; HiPO can still stall on it and hand it to IPX
+   ([HiPO](07-running-the-model.md#hipo-optional)).
 2. **Operation**: runs the scenario's own settings (here the rolling year with
    relaxed unit commitment) with those capacities fixed
    (`technologies.fixed_capacities`). Results and the report are in

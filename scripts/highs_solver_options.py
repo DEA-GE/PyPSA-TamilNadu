@@ -156,6 +156,10 @@ def default_lp_solver(unit_commitment: str, use_hipo: bool | None = None) -> str
 # on the relaxed week-1 LP and restarted with IPX (39 s); the augmented system
 # converged alone (21 s; IPX 52 s), Dec 2026.
 _HIPO_OPTIONS = {"hipo_system": "augmented"}
+# The normal equations suit the annual capacity-expansion LP once its
+# capacities are split by week (capacity_periods): HiPO reached a 3e-6 gap in
+# 16 min there, where the augmented system stalled at 4e-3 (Dec 2026).
+HIPO_SYSTEMS = {"augmented", "normaleq", "choose"}
 
 
 def highs_solver_options(
@@ -167,6 +171,7 @@ def highs_solver_options(
     crossover: bool = True,
     ipm_optimality_tolerance: float | None = None,
     use_hipo: bool | None = None,
+    hipo_system: str | None = None,
 ) -> dict[str, object]:
     """Return explicit, formulation-appropriate HiGHS options.
 
@@ -189,10 +194,13 @@ def highs_solver_options(
     solution (no basis; faster on very large LPs, with duals of
     interior-point accuracy). ``ipm_optimality_tolerance`` overrides HiGHS'
     relative-gap stopping tolerance of the interior-point solver (default
-    1e-8).
+    1e-8). ``hipo_system`` ("augmented", "normaleq" or "choose") overrides
+    HiPO's Newton system for an LP (default augmented).
     """
     if isinstance(threads, bool) or not isinstance(threads, int) or threads < 1:
         raise ValueError("solver_threads must be a positive integer")
+    if hipo_system is not None and hipo_system not in HIPO_SYSTEMS:
+        raise ValueError(f"hipo_system must be one of {sorted(HIPO_SYSTEMS)}, not {hipo_system!r}")
     if threads > 8:
         raise ValueError(
             "solver_threads must not exceed 8; HiGHS parallelism is normally "
@@ -241,6 +249,8 @@ def highs_solver_options(
             if lp_solver == "hipo":
                 require_hipo()
                 options.update(_HIPO_OPTIONS)
+                if hipo_system is not None:
+                    options["hipo_system"] = hipo_system
             if ipm_optimality_tolerance is not None:
                 options["ipm_optimality_tolerance"] = ipm_optimality_tolerance
         else:

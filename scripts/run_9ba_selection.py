@@ -1570,6 +1570,8 @@ def run_selection(
     ists_re_plants: Mapping[str, Any] | None = None,
     lp_method: str = "Default",
     crossover: bool = True,
+    hipo_system: str | None = None,
+    ipm_optimality_tolerance: float | None = None,
     energy_targets: Mapping[str, Any] | None = None,
     marginal_costs: Mapping[str, Any] | None = None,
     rooftop_solar: Mapping[str, Any] | None = None,
@@ -1652,6 +1654,8 @@ def _run_selection(
     ists_re_plants: Mapping[str, Any] | None = None,
     lp_method: str = "Default",
     crossover: bool = True,
+    hipo_system: str | None = None,
+    ipm_optimality_tolerance: float | None = None,
     energy_targets: Mapping[str, Any] | None = None,
     marginal_costs: Mapping[str, Any] | None = None,
     rooftop_solar: Mapping[str, Any] | None = None,
@@ -2009,6 +2013,7 @@ def _run_selection(
             soc_boundary_tolerance_pu=soc_boundary_tolerance_pu,
             resume=resume, max_windows=max_windows,
             annual_lp_solver=annual_lp_solver, crossover=crossover,
+            hipo_system=hipo_system, ipm_optimality_tolerance=ipm_optimality_tolerance,
         )
 
     validation["unit_commitment"] = unit_commitment
@@ -2079,6 +2084,8 @@ def _solve_mode(
     max_windows: int | None,
     annual_lp_solver: str = "simplex",
     crossover: bool = True,
+    hipo_system: str | None = None,
+    ipm_optimality_tolerance: float | None = None,
 ) -> tuple[pd.DataFrame, dict, pypsa.Network | None]:
     """Dispatch to the solver workflow of one run mode."""
     if mode == "annual":
@@ -2092,6 +2099,8 @@ def _solve_mode(
             lp_solver=annual_lp_solver,
             crossover=crossover,
             output_dir=output_dir,
+            hipo_system=hipo_system,
+            ipm_optimality_tolerance=ipm_optimality_tolerance,
         )
     elif mode == "rolling":
         modeled, validation, solved_network = run_rolling_year(

@@ -224,6 +224,29 @@ def _validate(config: dict[str, Any]) -> dict[str, Any]:
         raise ConfigError("solver.lp_method: hipo and solver.simplex_strategy exclude each other")
     if not (isinstance(solver["crossover"], bool) or str(solver["crossover"]).strip().lower() == "auto"):
         raise ConfigError("solver.crossover must be true, false or auto")
+    hipo_system = str(solver["hipo_system"]).strip().lower()
+    if hipo_system not in {"default", "augmented", "normaleq", "choose"}:
+        raise ConfigError("solver.hipo_system must be 'Default', 'augmented', 'normaleq' or 'choose'")
+    solver["hipo_system"] = "Default" if hipo_system == "default" else hipo_system
+    tolerance = solver["ipm_optimality_tolerance"]
+    if isinstance(tolerance, str) and tolerance.strip().lower() == "default":
+        solver["ipm_optimality_tolerance"] = "Default"
+    else:
+        if isinstance(tolerance, str):  # YAML reads 1e-5 (no dot) as text
+            try:
+                tolerance = float(tolerance)
+            except ValueError:
+                pass
+        tolerance = _number(tolerance, "solver.ipm_optimality_tolerance")
+        if not 0 < tolerance < 1:
+            raise ConfigError("solver.ipm_optimality_tolerance must be 'Default' or between 0 and 1")
+        solver["ipm_optimality_tolerance"] = tolerance
+    if mode != "annual" and (
+        solver["hipo_system"] != "Default" or solver["ipm_optimality_tolerance"] != "Default"
+    ):
+        raise ConfigError(
+            "solver.hipo_system and solver.ipm_optimality_tolerance apply to run.mode: annual only"
+        )
     if solver["simplex_strategy"] is not None:
         if isinstance(solver["simplex_strategy"], bool) or not isinstance(
             solver["simplex_strategy"], int
@@ -415,6 +438,11 @@ def run_selection_kwargs(config: Mapping[str, Any]) -> dict[str, Any]:
         "ists_re_plants": dict(config["ists_re_plants"]),
         "lp_method": config["solver"]["lp_method"],
         "crossover": config["solver"]["crossover"],
+        "hipo_system": None if config["solver"]["hipo_system"] == "Default" else config["solver"]["hipo_system"],
+        "ipm_optimality_tolerance": (
+            None if config["solver"]["ipm_optimality_tolerance"] == "Default"
+            else config["solver"]["ipm_optimality_tolerance"]
+        ),
         "energy_targets": dict(config["energy_targets"]),
         "marginal_costs": dict(config["marginal_costs"]),
         "rooftop_solar": dict(config["rooftop_solar"]),

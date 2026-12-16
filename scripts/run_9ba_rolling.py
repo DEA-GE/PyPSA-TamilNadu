@@ -60,6 +60,7 @@ from run_profiling import (
     report,
 )
 from run_9ba_weekly_days_2025_26 import MODEL_DIR
+from capacity_periods import split_capacity_by_period
 from exchange_trading import add_exchange_volume_caps
 from generator_outages import add_coal_energy_floor
 from grid_outages import open_lines_out_of_service
@@ -926,6 +927,8 @@ def run_annual_no_uc(
     lp_solver: str | None = "simplex",
     crossover: bool = True,
     output_dir: Path | None = None,
+    hipo_system: str | None = None,
+    ipm_optimality_tolerance: float | None = None,
 ) -> tuple[pd.DataFrame, dict, pypsa.Network]:
     """Solve all annual snapshots as one continuous no-unit-commitment LP.
 
@@ -934,7 +937,10 @@ def run_annual_no_uc(
     was far slower on the battery capacity-expansion LP: HiGHS' IPX took about
     28 min to build its starting basis and 21 min per iteration.
     ``lp_solver="hipo"`` uses HiGHS' HiPO interior point, which needs a HiGHS
-    build that includes it, such as TZ-HiGHS.
+    build that includes it, such as TZ-HiGHS. Extendable capacities (capacity
+    expansion) get one copy per week for their hourly limits
+    (``capacity_periods``): with one capacity per battery in 26,280 rows, HiPO
+    stalled at a 1% gap on the battery LP.
 
     This keeps the operational constraints used by the rolling workflow, but
     adds them to a single chronological optimisation model.  There are no
@@ -1037,6 +1043,11 @@ def run_annual_no_uc(
         _timed("open_lines", open_lines_out_of_service, active_network, active_snapshots)
         _timed("coal_energy_floor", add_coal_energy_floor, active_network, active_snapshots)
         _timed("exchange_volume_cap", add_exchange_volume_caps, active_network, active_snapshots)
+        # Last, once every hourly limit exists: weekly copies of extendable
+        # capacities, so that no capacity is a dense column (capacity_periods).
+        split = _timed("capacity_periods", split_capacity_by_period, active_network)
+        if split:
+            report(f"Extendable capacities split into weekly copies: {split}")
 
     report(
         f"Solving annual no-UC LP: {snapshots[0].date()} to {snapshots[-1].date()} "
@@ -1052,7 +1063,11 @@ def run_annual_no_uc(
                 "none", None, solver_threads, simplex_strategy,
                 lp_solver=None if simplex_strategy is not None else lp_solver,
                 crossover=crossover,
-                ipm_optimality_tolerance=ANNUAL_IPM_OPTIMALITY_TOLERANCE,
+                ipm_optimality_tolerance=(
+                    ipm_optimality_tolerance if ipm_optimality_tolerance is not None
+                    else ANNUAL_IPM_OPTIMALITY_TOLERANCE
+                ),
+                hipo_system=hipo_system,
             ),
             extra_functionality=extra_functionality,
             tag="annual_no_uc",
@@ -1100,6 +1115,11 @@ def run_annual_no_uc(
         "unit_commitment": "none",
         "lp_solver": "simplex" if simplex_strategy is not None else lp_solver,
         "crossover": crossover,
+        "hipo_system": hipo_system,
+        "ipm_optimality_tolerance": (
+            ipm_optimality_tolerance if ipm_optimality_tolerance is not None
+            else ANNUAL_IPM_OPTIMALITY_TOLERANCE
+        ),
         "formulation": "single 8,760-hour no-unit-commitment LP",
         "snapshots_solved": len(snapshots),
         "full_horizon_snapshots": len(snapshots),
