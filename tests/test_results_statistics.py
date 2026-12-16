@@ -319,6 +319,23 @@ def test_prices_and_market_values(rolling_run):
     assert market.at["coal", "capture_ratio"] == pytest.approx(3_000.0 / AVERAGE_PRICE)
 
 
+def test_demand_counts_tamil_nadu_buses_only(rolling_run):
+    # Without bus kinds every electricity bus counts (older builds, this toy network).
+    everything = system_metrics(rolling_run).at["demand_energy", "value"]
+    assert everything > 0.0
+    # Chennai, which holds the only load, marked as a neighbouring region: its
+    # load is an interstate schedule, not Tamil Nadu demand.
+    buses = rolling_run.network.buses
+    buses["kind"] = "neighbouring region"
+    buses.loc["Erode", "kind"] = "TN balancing area"
+    metrics = system_metrics(rolling_run)
+    assert metrics.at["demand_energy", "value"] == pytest.approx(0.0)
+    assert metrics.at["peak_demand", "value"] == pytest.approx(0.0)
+    # A Tamil Nadu 400 kV bus counts as Tamil Nadu.
+    buses.loc["Chennai", "kind"] = "TN balancing area (400 kV)"
+    assert system_metrics(rolling_run).at["demand_energy", "value"] == pytest.approx(everything)
+
+
 def test_price_outputs_are_empty_without_duals():
     run = _run(prices=False)
 

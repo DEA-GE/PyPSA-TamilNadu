@@ -18,12 +18,16 @@ import yaml
 
 from .config import CARRIER_COLORS, CARRIER_LABELS
 from .loaders import AnalysisRun
-from .metrics import _area_timeseries, coal_own_use_timeseries, generation_by_carrier_timeseries
+from .metrics import (
+    TN_AREA_KIND,
+    _area_timeseries,
+    coal_own_use_timeseries,
+    generation_by_carrier_timeseries,
+    tn_buses,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 EMISSION_FACTORS_FILE = ROOT / "config" / "emission_factors.yaml"
-TN_AREA_KIND = "TN balancing area"
-TN_400KV_KIND = "TN balancing area (400 kV)"
 IMPORTS_COLOR = CARRIER_COLORS["imports"]
 
 
@@ -39,13 +43,6 @@ def tn_areas(run: AnalysisRun) -> pd.Index:
     """The Tamil Nadu balancing areas (buses marked ``kind == "TN balancing area"``)."""
     buses = run.network.buses
     return buses.index[buses.get("kind", pd.Series("", index=buses.index)).eq(TN_AREA_KIND)]
-
-
-def tn_buses(run: AnalysisRun) -> pd.Index:
-    """All Tamil Nadu buses: the balancing areas and, in the two-level grid, their 400 kV buses."""
-    buses = run.network.buses
-    kind = buses.get("kind", pd.Series("", index=buses.index))
-    return buses.index[kind.isin([TN_AREA_KIND, TN_400KV_KIND])]
 
 
 def tn_net_imports(run: AnalysisRun) -> pd.Series:

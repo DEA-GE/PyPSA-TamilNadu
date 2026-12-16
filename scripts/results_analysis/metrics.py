@@ -30,6 +30,16 @@ from .statistics import (
 
 # Generator carriers that are modelling devices, not installed plant.
 NON_PLANT_CARRIERS = ("unserved_energy", "imports")
+# Bus kinds of Tamil Nadu's own buses; the neighbouring regions carry other kinds.
+TN_AREA_KIND = "TN balancing area"
+TN_400KV_KIND = "TN balancing area (400 kV)"
+
+
+def tn_buses(run: AnalysisRun) -> pd.Index:
+    """All Tamil Nadu buses: the balancing areas and, in the two-level grid, their 400 kV buses."""
+    buses = run.network.buses
+    kind = buses.get("kind", pd.Series("", index=buses.index))
+    return buses.index[kind.isin([TN_AREA_KIND, TN_400KV_KIND])]
 
 
 def generation_by_carrier_timeseries(run: AnalysisRun) -> pd.DataFrame:
@@ -597,7 +607,13 @@ def market_values(run: AnalysisRun) -> pd.DataFrame:
 def system_metrics(run: AnalysisRun) -> pd.DataFrame:
     generation = generation_by_carrier_timeseries(run)
     area = _area_timeseries(run)
-    demand = area["demand"].sum(axis=1)
+    # Tamil Nadu's demand only: the neighbouring-region buses carry the interstate
+    # schedules as loads (imports negative), which are not demand. Networks without
+    # bus kinds (older builds, tests) count every electricity bus.
+    demand_buses = tn_buses(run)
+    if demand_buses.empty:
+        demand_buses = area["demand"].columns
+    demand = area["demand"].reindex(columns=demand_buses, fill_value=0.0).sum(axis=1)
     weights = run.weights
     ramps = ramp_timeseries(run)
     corridors = corridor_metrics(run)
