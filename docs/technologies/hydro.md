@@ -371,9 +371,16 @@ a short-term model, and as `cap_transfer` does for gas and bio-power:
    committed days and the look-ahead day separately and split by month, as
    `cap_transfer: allocation` caps gas; `none` leaves only the water value.
 
-Water values from the annual LP are used as they are, including negative
-values of equality targets that force more generation than the system wants.
-The six unobserved cascades receive exactly the inflow their CEA energy needs,
+Water values from the annual LP are used as they are, except that a negative
+value of an equality target (the target forcing more generation than the
+system wants) becomes 0: in `water_value` mode the asset's inflow may spill
+(below), so its water is worth at least nothing. Such negative values also
+depend on the solver: Suruliyar, whose storage the equality leaves no
+freedom, got -26,788 INR/MWh in April from the reference LP (interior point
+with crossover) and -1.4 to -2.9 million INR/MWh in every month from the
+cost_optimal annual LP (HiPO, December 2026); the latter, as a turbine cost,
+also distorted the rolling objective. `hydro_water_value_costs.csv` lists both
+the annual LP's value and the one applied. The six unobserved cascades receive exactly the inflow their CEA energy needs,
 as fixed inflows, and Upper Bhavani, Pykara and the Glenmorgan forebay have no
 spill path, so a window that generated less than the inflow would eventually
 fill them and become infeasible. In `water_value` mode these inflows may

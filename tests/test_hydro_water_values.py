@@ -185,6 +185,27 @@ def test_water_value_above_the_price_keeps_the_water(components, tmp_path, monke
     assert network.links_t.p0[["turb_a1", "turb_a2"]].abs().sum().sum() == pytest.approx(0.0)
 
 
+def test_negative_water_values_of_equality_assets_become_zero(components, tmp_path, monkeypatch):
+    # Asset "a" has an equality target, so its inflow may spill: a negative
+    # annual-LP value (the equality forcing generation) is not passed on.
+    # Asset "b" has a maximum and keeps its value.
+    monkeypatch.setattr(hydro, "monthly_targets", lambda: _targets("equality"))
+    values = {("a", "2025-04"): -2_900_000.0, ("a", "2025-05"): 3000.0,
+              ("b", "2025-04"): -50.0, ("b", "2025-05"): 100.0}
+    network = _network()
+    report = hydro.apply_hydro_energy_policy(network, {
+        "hydro": "water_value", "hydro_backstop": "none",
+        "hydro_value_source": str(_source(tmp_path, values, daily_mwh=240.0)),
+    })
+    assert network.links_t.marginal_cost["turb_a1"].tolist() == [0.0, 0.0, 3000.0, 3000.0]
+    assert network.generators_t.marginal_cost["ror_b"].tolist() == [250.0, 250.0, 400.0, 400.0]
+    rows = report.set_index(["asset_id", "period_start"])
+    april = pd.Timestamp("2025-04-01")
+    assert rows.loc[("a", april), "annual_lp_water_value_inr_per_mwh"] == -2_900_000.0
+    assert rows.loc[("a", april), "water_value_inr_per_mwh"] == 0.0
+    assert rows.loc[("b", april), "water_value_inr_per_mwh"] == -50.0
+
+
 def test_weekly_and_monthly_modes_only_record_the_mode():
     network = _network()
     assert hydro.apply_hydro_energy_policy(network, {"hydro": "monthly"}).empty

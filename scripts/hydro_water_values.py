@@ -480,29 +480,37 @@ def apply_hydro_energy_policy(network: pypsa.Network, policy: Mapping[str, Any])
         raise ValueError(f"{value_file} has no water values for {missing}")
     components = asset_components(network, assets)
     snapshots = pd.DatetimeIndex(network.snapshots)
+    equality_assets = [
+        asset for asset in assets
+        if targets.xs(asset, level="asset_id").constraint_kind.eq("equality").all()
+    ]
     report_rows = []
     for asset in assets:
         kind, names = components[asset]
         own = values.loc[values.asset_id.eq(asset)].sort_values("period_start")
-        hourly = _period_values(own, snapshots)
+        # An equality asset's inflow may spill here (spillable_inflows), so its
+        # water is worth at least nothing. A negative annual-LP value only
+        # measures the equality that forced the generation there, and is not
+        # unique when the asset's storage leaves no freedom (Suruliyar: -26,788
+        # INR/MWh at a crossover vertex, -2.9 million from HiPO without one).
+        floor = 0.0 if asset in equality_assets else -np.inf
+        applied = own.water_value_inr_per_mwh.clip(lower=floor)
+        hourly = _period_values(own.assign(water_value_inr_per_mwh=applied), snapshots)
         if hourly.isna().any():
             raise ValueError(
                 f"{value_file} has no water value for {asset} at {hourly.index[hourly.isna()][0]}"
             )
         _add_cost(network, kind, pd.DataFrame({name: hourly for name in names}))
-        for row in own.itertuples():
+        for row, value in zip(own.itertuples(), applied):
             report_rows.append({
                 "asset_id": asset, "period": row.period, "period_start": row.period_start,
                 "constraint_kind": row.constraint_kind,
                 "cea_mwh": row.target_mwh, "annual_lp_generation_mwh": row.generation_mwh,
                 "binding_in_annual_lp": bool(row.binding),
-                "water_value_inr_per_mwh": row.water_value_inr_per_mwh,
+                "annual_lp_water_value_inr_per_mwh": row.water_value_inr_per_mwh,
+                "water_value_inr_per_mwh": value,
                 "components": len(names),
             })
-    equality_assets = [
-        asset for asset in assets
-        if targets.xs(asset, level="asset_id").constraint_kind.eq("equality").all()
-    ]
     meta["spillable_inflows"] = spillable_inflows(network, components, equality_assets)
     meta["backstop"] = backstop
     meta["components"] = {asset: [kind, list(names)] for asset, (kind, names) in components.items()}
