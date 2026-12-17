@@ -1,6 +1,7 @@
 # Baseline plus grid batteries and offshore wind: battery capacity optimised
-# in all nine balancing areas, offshore wind (IEA 15 MW turbines) in
-# Tirunelveli at a fixed, scenario-chosen capacity. Parameters are in
+# in the four areas with tendered batteries, as in battery.yaml; offshore
+# wind (IEA 15 MW turbines) in Tirunelveli at a fixed, scenario-chosen
+# capacity. Parameters are in
 # config/technologies.yaml. Operational settings match the baseline; the farm
 # is set up as in offshore_wind.yaml (400 kV connection, export buffer).
 
@@ -18,21 +19,33 @@ rolling:
 
 technologies:
   battery:
-    # Optimised by the model in every balancing area (site name = area).
-    Chennai North: {capacity_mw: optimise}
-    Chennai South: {capacity_mw: optimise}
-    Coimbatore: {capacity_mw: optimise}
-    Erode: {capacity_mw: optimise}
-    Madurai: {capacity_mw: optimise}
-    Tirunelveli: {capacity_mw: optimise}
-    Trichy: {capacity_mw: optimise}
-    Vellore: {capacity_mw: optimise}
-    Villupuram: {capacity_mw: optimise}
+    # As in battery.yaml: investment only in the four balancing areas where Tamil Nadu has
+    # tendered standalone batteries (TNGECL), each at least its tendered power
+    # (sites mapped to areas by district with
+    # data/model_inputs/Balancing_areas.txt):
+    #   500 MW / 1,000 MWh, 2-hour (awarded June 2025): Thennampatty 200,
+    #     Anuppankulam 200, Ottapidaram 200, Kayathar 100 MWh (Tirunelveli);
+    #     Vellalaviduthi 200 MWh (Trichy); Karaikudi 100 MWh (Madurai).
+    #   375 MW / 1,500 MWh, 4-hour (TNERC approved): Anaikadavu 400,
+    #     Karamadai 300, Palladam 100 MWh (Coimbatore); Thatchankurichi 200,
+    #     Thiruvarur 200 MWh (Trichy); Thappagundu 200 MWh (Madurai);
+    #     N. Subbaiahpuram 100 MWh (Tirunelveli).
+    # Minimum MW = 2-hour MWh / 2 + 4-hour MWh / 4 (875 MW in all). The battery
+    # here is the 2-hour one of config/technologies.yaml, so the 4-hour
+    # projects keep their power but get half their energy.
+    Tirunelveli: {capacity_mw: optimise, min_mw: 375}
+    Trichy: {capacity_mw: optimise, min_mw: 200}
+    Madurai: {capacity_mw: optimise, min_mw: 100}
+    Coimbatore: {capacity_mw: optimise, min_mw: 200}
   offshore_wind:
     block2:
       bus: Tirunelveli               # the only area offshore wind can connect to
       connection_kv: 400             # Tirunelveli 400 kV bus, as in offshore_wind.yaml
       capacity_mw: 1020              # scenario choice: one 68 x 15 MW block 2 farm
+  # Total battery cap as in battery.yaml: the Tamil Nadu BESS Policy 2026
+  # target of 2.5 GW.
+  totals:
+    battery: {max_mw: 2500}
 
 exchange_trading:
   # As in offshore_wind.yaml: Tamil Nadu may sell the farm's output on the

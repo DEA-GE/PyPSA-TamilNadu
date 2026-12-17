@@ -123,6 +123,25 @@ def test_sizing_respects_totals():
     )
 
 
+
+def test_sizing_from_a_zero_run_below_the_minimums():
+    # The baseline (no batteries) lies below the sites' minimums. The first step
+    # moves inside the bounds even though it costs more; then the sizing goes on.
+    b = np.array([5000.0, 1000.0])
+    k = np.array([2.0, 1.0])
+    capex = 2000.0
+    sites = [SizingSite("battery", "s0", "StorageUnit", "s0", "bus", capex, lower=100.0),
+             SizingSite("battery", "s1", "StorageUnit", "s1", "bus", capex, lower=200.0)]
+    evaluate, calls = _synthetic_evaluate(b, k)
+    first = evaluate(np.zeros(2), 0)
+    calls.clear()
+    result = size_capacities(evaluate, sites, first=first, radius=300, min_radius=0.5, tolerance=1e-9,
+                             max_iterations=40, report=lambda text: None)
+    # s0 is worth building to (5000 - 2000) / 2 = 1500 MW; s1 never pays, so it stays at its minimum.
+    assert np.allclose(result.capacity, [1500.0, 200.0], atol=2.0)
+    assert result.converged
+    assert result.history["step"].iloc[1] == "moved into bounds"
+
 def _battery_network(p_nom: float) -> pypsa.Network:
     n = pypsa.Network()
     n.set_snapshots(pd.date_range(MONDAY, periods=48, freq="h"))

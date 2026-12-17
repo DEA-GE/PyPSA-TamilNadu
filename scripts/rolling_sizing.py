@@ -346,7 +346,10 @@ def size_capacities(
     ``evaluate(capacity, iteration)`` runs the operation model with the
     capacities fixed and returns its :class:`Evaluation`. ``first``, if
     given, is an evaluation already made (e.g. the baseline run at zero
-    capacity) and is the starting point instead of ``start``.
+    capacity) and is the starting point instead of ``start``. If it lies
+    outside the bounds (the baseline below the sites' minimums), its run
+    still gives a cut, and the first step, which lands inside the bounds, is
+    accepted whatever it costs.
     """
     capital_cost = np.array([site.capital_cost for site in sites], dtype=float)
     lower = np.array([site.lower for site in sites], dtype=float)
@@ -358,24 +361,29 @@ def size_capacities(
         centre = np.clip(np.zeros(len(sites)) if start is None else np.asarray(start, dtype=float), lower, upper)
         evaluations = [evaluate(centre, 0)]
     centre_cost = evaluations[0].total(capital_cost)
+    inside = bool(np.all(centre >= lower - 0.5) and np.all(centre <= upper + 0.5))
     rows = [_history_row(0, sites, centre, centre_cost, np.nan, np.nan, radius, "start", evaluations[0], capital_cost)]
     report(_describe(rows[-1]))
     converged, reason = False, f"stopped after {max_iterations} runs"
     for iteration in range(1, max_iterations):
-        box_lower = np.maximum(lower, centre - radius)
-        box_upper = np.minimum(upper, centre + radius)
+        anchor = np.clip(centre, lower, upper)
+        box_lower = np.maximum(lower, anchor - radius)
+        box_upper = np.minimum(upper, anchor + radius)
         candidate, model_cost = solve_master(evaluations, capital_cost, box_lower, box_upper, totals)
         candidate = np.where(candidate < 0.5, 0.0, np.round(candidate, 1))
         candidate = np.clip(candidate, lower, upper)
         predicted = centre_cost - model_cost
-        if predicted <= tolerance * abs(centre_cost) or np.allclose(candidate, centre, atol=0.5):
+        if inside and (predicted <= tolerance * abs(centre_cost) or np.allclose(candidate, centre, atol=0.5)):
             converged, reason = True, f"predicted saving {predicted / 1e6:,.1f} M below tolerance"
             break
         evaluation = evaluate(candidate, iteration)
         evaluations.append(evaluation)
         cost = evaluation.total(capital_cost)
-        ratio = (centre_cost - cost) / predicted
-        if ratio >= 0.1:
+        ratio = (centre_cost - cost) / predicted if predicted > 0 else np.nan
+        if not inside:
+            # The start lay outside the bounds: the first point inside them is the centre.
+            centre, centre_cost, step, inside = candidate, cost, "moved into bounds", True
+        elif ratio >= 0.1:
             on_box = np.max(np.abs(candidate - centre)) >= 0.99 * radius
             centre, centre_cost, step = candidate, cost, "moved"
             if ratio >= 0.75 and on_box:

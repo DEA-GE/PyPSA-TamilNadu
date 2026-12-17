@@ -194,10 +194,11 @@ def test_scenario_configs_validate_and_optimised_sites_need_annual_mode(tmp_path
     load_run_config(battery, ["run.mode=annual", "formulation.unit_commitment=none"])
 
     areas = list(yaml.safe_load(battery.read_text(encoding="utf-8"))["technologies"]["battery"])
-    assert len(areas) == 9  # optimised in every balancing area
+    # optimised only in the four areas with tendered batteries
+    assert areas == ["Tirunelveli", "Trichy", "Madurai", "Coimbatore"]
     capacities = tmp_path / "capacities.csv"
     pd.DataFrame(
-        {"technology": "battery", "site": areas, "bus": areas, "capacity_mw": 100.0}
+        {"technology": "battery", "site": areas, "bus": areas, "capacity_mw": 400.0}
     ).to_csv(capacities, index=False)
     config = load_run_config(battery, [f"technologies.fixed_capacities={capacities.as_posix()}"])
     assert config["run"]["mode"] == "rolling"

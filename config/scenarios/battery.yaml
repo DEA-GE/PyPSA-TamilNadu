@@ -1,8 +1,10 @@
 # Baseline plus grid batteries: 2-hour lithium-ion (LFP) standalone
 # batteries, as tendered in Tamil Nadu (parameters and costs in
-# config/technologies.yaml). The model chooses how much to build in each of
-# the nine balancing areas in an annual capacity-expansion LP; the rolling
-# run then operates them. Operational settings match the baseline.
+# config/technologies.yaml). The model chooses how much to build in the four
+# balancing areas with tendered batteries (Tirunelveli, Trichy, Madurai,
+# Coimbatore), at least the tendered power in each and at most the BESS
+# policy's 2.5 GW in all; the rolling run then operates them. Operational
+# settings match the baseline.
 #
 # Each site also takes min_mw / max_mw bounds, and technologies.totals can
 # limit or set the total, e.g. totals: {battery: {min_mw: 1000, max_mw: 1000}}.
@@ -21,13 +23,27 @@ rolling:
 
 technologies:
   battery:
-    # Optimised by the model in every balancing area (site name = area).
-    Chennai North: {capacity_mw: optimise}
-    Chennai South: {capacity_mw: optimise}
-    Coimbatore: {capacity_mw: optimise}
-    Erode: {capacity_mw: optimise}
-    Madurai: {capacity_mw: optimise}
-    Tirunelveli: {capacity_mw: optimise}
-    Trichy: {capacity_mw: optimise}
-    Vellore: {capacity_mw: optimise}
-    Villupuram: {capacity_mw: optimise}
+    # Investment only in the four balancing areas where Tamil Nadu has
+    # tendered standalone batteries (TNGECL), each at least its tendered power
+    # (sites mapped to areas by district with
+    # data/model_inputs/Balancing_areas.txt):
+    #   500 MW / 1,000 MWh, 2-hour (awarded June 2025): Thennampatty 200,
+    #     Anuppankulam 200, Ottapidaram 200, Kayathar 100 MWh (Tirunelveli);
+    #     Vellalaviduthi 200 MWh (Trichy); Karaikudi 100 MWh (Madurai).
+    #   375 MW / 1,500 MWh, 4-hour (TNERC approved): Anaikadavu 400,
+    #     Karamadai 300, Palladam 100 MWh (Coimbatore); Thatchankurichi 200,
+    #     Thiruvarur 200 MWh (Trichy); Thappagundu 200 MWh (Madurai);
+    #     N. Subbaiahpuram 100 MWh (Tirunelveli).
+    # Minimum MW = 2-hour MWh / 2 + 4-hour MWh / 4 (875 MW in all). The battery
+    # here is the 2-hour one of config/technologies.yaml, so the 4-hour
+    # projects keep their power but get half their energy.
+    Tirunelveli: {capacity_mw: optimise, min_mw: 375}
+    Trichy: {capacity_mw: optimise, min_mw: 200}
+    Madurai: {capacity_mw: optimise, min_mw: 100}
+    Coimbatore: {capacity_mw: optimise, min_mw: 200}
+  # Total cap: the Tamil Nadu BESS Policy 2026 targets at least 2.5 GW /
+  # 10 GWh of battery storage (TNGECL nodal agency). The policy names no
+  # sites; it ties storage to renewable pooling substations. Its batteries are
+  # 4-hour; this scenario keeps the 2-hour battery, so 2,500 MW = 5,000 MWh.
+  totals:
+    battery: {max_mw: 2500}
