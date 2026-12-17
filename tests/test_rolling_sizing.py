@@ -170,3 +170,23 @@ def test_site_values_use_own_revenue_when_built_and_a_price_taker_when_not():
     plain = _battery_network(0.0)
     plain.remove("StorageUnit", "battery a")
     assert site_values(plain, [site])["battery a"].sum() == pytest.approx(400.0)
+
+
+def test_sizing_runs_take_the_mode_of_the_last_override(tmp_path):
+    import importlib.util
+
+    path = Path(__file__).resolve().parents[1] / "scripts" / "workflow" / "size_capacities_rolling.py"
+    spec = importlib.util.spec_from_file_location("size_capacities_rolling", path)
+    cli = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cli)
+    scenario = tmp_path / "scenario.yaml"
+    scenario.write_text("run:\n  mode: rolling\n", encoding="utf-8")
+    assert cli._trial_mode(scenario, []) == "rolling"
+    assert cli._trial_mode(scenario, ["run.mode=annual", "solver.lp_method=hipo"]) == "annual"
+    assert cli._trial_mode(scenario, ["run.mode=annual", "run.mode = rolling"]) == "rolling"
+    output = tmp_path / "run"
+    output.mkdir()
+    (output / "run_config.yaml").write_text("run:\n  mode: rolling\n", encoding="utf-8")
+    summary = tmp_path / "operation.yaml"
+    summary.write_text(f"output_dir: {output.as_posix()}\n", encoding="utf-8")
+    assert cli._run_mode(summary) == "rolling"

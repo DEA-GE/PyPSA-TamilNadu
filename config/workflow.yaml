@@ -28,11 +28,12 @@ overrides: []
 
 capacity_expansion:
   # How scenarios with capacity_mw: optimise choose those capacities:
-  #   rolling    repeated rolling operation runs with the capacities fixed,
-  #              moved by cutting planes until each built site earns its
-  #              annualised cost (scripts/rolling_sizing.py); every run is
-  #              the scenario's own operation run (about 12 min for a
-  #              tn_practice year with HiPO), typically 5-15 runs;
+  #   rolling    repeated runs with the capacities fixed, moved by cutting
+  #              planes until each built site earns its annualised cost
+  #              (scripts/rolling_sizing.py), typically 5-15 runs. Each run
+  #              is the annual perfect-foresight LP (trials: annual) or the
+  #              scenario's rolling operation run (trials: operation; about
+  #              15 min for a tn_practice year with HiPO);
   #   annual_lp  one annual LP without unit commitment. For the tn_practice
   #              battery scenario neither HiPO nor IPX solved it in 9 h (Dec 2026).
   method: rolling
@@ -40,11 +41,16 @@ capacity_expansion:
   # steps and halves after poor ones); max_iterations: most runs, the first
   # point included; tolerance: stop when the predicted saving is below this
   # share of the total cost (1e-5 is about 3 M INR a year).
-  # zero_run: per scenario, the scenario that is the same without the
-  # optimised sites; its operation run is the first point (zero capacity),
-  # so it is not run twice. start_from: per scenario, the scenario whose
-  # optimised capacities are the first point (a warm start).
+  # trials: operation sizes the capacities on the rolling weeks the
+  # operation run sees; annual on the annual LP with them fixed (perfect
+  # foresight, as the annual_lp method), which with the tn_practice batteries
+  # fixed did not solve in 2.5 h either (HiPO stalls, then IPX; Dec 2026).
+  # zero_run (trials: operation only): per scenario, the scenario that is the
+  # same without the optimised sites; its operation run is the first point
+  # (zero capacity), so it is not run twice. start_from: per scenario, the
+  # scenario whose optimised capacities are the first point (a warm start).
   rolling:
+    trials: operation
     radius: 500
     max_iterations: 15
     tolerance: 1.0e-5

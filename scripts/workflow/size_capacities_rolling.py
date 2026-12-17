@@ -3,10 +3,13 @@
     python scripts/workflow/size_capacities_rolling.py <scenario.yaml> <summary.yaml> <capacities.csv> \
         --work-dir DIR [--set key=value ...] [--radius MW] [--max-iterations N] [--start CSV] [--zero-run YAML]
 
-Runs the scenario's rolling operation repeatedly with the optimised sites
-fixed (``technologies.fixed_capacities``) and moves the capacities by the
-trust-region cutting-plane method of scripts/rolling_sizing.py. Each run goes
-to <work-dir>/run_<k>/; <work-dir>/sizing_history.csv records the steps. The
+Runs the scenario repeatedly with the optimised sites fixed
+(``technologies.fixed_capacities``) and moves the capacities by the
+trust-region cutting-plane method of scripts/rolling_sizing.py. Each run is
+the scenario's rolling operation, or with ``--set run.mode=annual`` the
+perfect-foresight annual LP. Each run goes to <work-dir>/run_<k>/; a run
+already there with the same capacities is reused, so a stopped sizing
+resumes. <work-dir>/sizing_history.csv records the steps. The
 capacities found are written in the ``technologies.fixed_capacities`` format;
 the summary YAML records the method, the runs and the result.
 """
@@ -77,6 +80,21 @@ def _write_capacities(sites: list[SizingSite], capacity: np.ndarray, path: Path)
     ).to_csv(path, index=False)
 
 
+def _trial_mode(scenario: Path, overrides: list[str]) -> str:
+    """run.mode of the sizing runs: the last run.mode override, else the scenario's."""
+    for item in reversed(overrides):
+        key, _, value = item.partition("=")
+        if key.strip() == "run.mode":
+            return value.strip()
+    return str((yaml.safe_load(scenario.read_text(encoding="utf-8")).get("run") or {}).get("mode", "rolling"))
+
+
+def _run_mode(summary: Path) -> str:
+    """run.mode recorded in a run summary's output folder."""
+    output = Path(yaml.safe_load(summary.read_text(encoding="utf-8"))["output_dir"])
+    return str(yaml.safe_load((output / "run_config.yaml").read_text(encoding="utf-8"))["run"]["mode"])
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("scenario", type=Path)
@@ -102,6 +120,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.start:
         fixed = read_fixed_capacities(args.start)
         start = np.array([fixed.get((s.technology, s.site), 0.0) for s in sites])
+    mode = _trial_mode(args.scenario, args.overrides)
     work = args.work_dir.resolve()
     work.mkdir(parents=True, exist_ok=True)
     started = time.perf_counter()
@@ -115,8 +134,13 @@ def main(argv: list[str] | None = None) -> int:
     def evaluate(capacity: np.ndarray, iteration: int) -> Evaluation:
         run_dir = work / f"run_{iteration:02d}"
         fixed = run_dir / "fixed_capacities.csv"
-        _write_capacities(sites, capacity, fixed)
         summary = run_dir / "run.yaml"
+        previous = fixed.read_text(encoding="utf-8") if fixed.exists() and summary.exists() else None
+        _write_capacities(sites, capacity, fixed)
+        if previous is not None and previous == fixed.read_text(encoding="utf-8"):
+            print(f"[sizing] run {iteration}: reusing {summary}", flush=True)
+            return load(summary, capacity)
+        summary.unlink(missing_ok=True)
         command = [sys.executable, str(ROOT / "scripts" / "run_model.py"), str(args.scenario), "--summary", str(summary)]
         for item in [*args.overrides, f"technologies.fixed_capacities={fixed.as_posix()}",
                      f"paths.results_root={run_dir.as_posix()}", f"run.name=sizing_{iteration:02d}",
@@ -128,6 +152,9 @@ def main(argv: list[str] | None = None) -> int:
 
     first = None
     if args.zero_run and (start is None or not np.any(start)):
+        zero_mode = _run_mode(args.zero_run)
+        if zero_mode != mode:
+            raise ValueError(f"the zero run {args.zero_run} is a {zero_mode} run, the sizing runs are {mode}")
         print(f"[sizing] run 0: zero capacity, from {args.zero_run}", flush=True)
         first = load(args.zero_run, np.zeros(len(sites)))
     result = size_capacities(
@@ -141,7 +168,7 @@ def main(argv: list[str] | None = None) -> int:
         yaml.safe_dump(
             {
                 "status": "completed",
-                "method": "rolling cutting planes (scripts/rolling_sizing.py)",
+                "method": f"cutting planes on {mode} runs (scripts/rolling_sizing.py)",
                 "converged": bool(result.converged),
                 "reason": result.reason,
                 "runs": len(result.evaluations) - (first is not None),

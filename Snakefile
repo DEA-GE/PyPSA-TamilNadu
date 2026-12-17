@@ -20,9 +20,10 @@ For each scenario:
    those capacities and saves them to
    <results_dir>/<scenario>/optimised_capacities.csv; with
    capacity_expansion.method: annual_lp one annual LP without unit
-   commitment, with method: rolling repeated rolling operation runs with the
-   capacities fixed (cutting planes, scripts/rolling_sizing.py; runs in
-   <results_dir>/<scenario>/sizing/);
+   commitment, with method: rolling repeated runs with the capacities fixed
+   (cutting planes, scripts/rolling_sizing.py; runs in
+   <results_dir>/<scenario>/sizing/), each the annual perfect-foresight LP
+   (rolling.trials: annual) or the scenario's rolling operation run;
 2. operation: the scenario's own run (mode, unit commitment, ...), with the
    optimised capacities fixed, writes its results and report under
    <results_dir>/<scenario>/;
@@ -177,10 +178,17 @@ rule maintenance_schedule:
         )
 
 
+def _annual_trials():
+    """method: rolling with trials: annual - each sizing run is the annual LP."""
+    return (EXPANSION.get("rolling") or {}).get("trials", "operation") == "annual"
+
+
 def _rolling_option(name, scenario):
     """capacity_expansion.rolling.<name>[scenario]: another scenario, or None."""
     if EXPANSION.get("method", "annual_lp") != "rolling":
         return None
+    if name == "zero_run" and _annual_trials():
+        return None  # the zero run is a rolling operation run, not an annual one
     return ((EXPANSION.get("rolling") or {}).get(name) or {}).get(scenario)
 
 
@@ -221,6 +229,7 @@ rule capacity_expansion:
             *OPERATION_OVERRIDES,
             *_schedule_override(wildcards.scenario),
             *OVERRIDES,
+            *(["run.mode=annual", "formulation.unit_commitment=none"] if _annual_trials() else []),
             *(EXPANSION.get("rolling_overrides") or []),
         ],
     threads: THREADS

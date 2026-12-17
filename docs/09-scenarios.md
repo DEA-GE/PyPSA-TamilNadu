@@ -158,6 +158,15 @@ For each scenario the workflow:
      takes about 13 minutes with HiPO, and a sizing typically 5 to 15 runs.
      The capacities are sized on the model that operates them (weekly
      windows with a look-ahead day), not on a year of perfect foresight.
+     With `rolling.trials: annual` each run is instead the annual LP with
+     the capacities fixed (perfect foresight; no zero run, since the
+     baseline is a rolling run). In December 2026 that LP did not solve
+     either: with the tn_practice batteries fixed at the tendered 875 MW,
+     HiPO stalled at a gap of 4e-4 after 20 minutes and handed the LP to
+     IPX, which was at a gap of 2e-4 after a further 2 hours. The year
+     without batteries solves with HiPO in 12 minutes. The sizing reuses a
+     finished run in `sizing/run_<k>/` that has the same capacities, so a
+     stopped sizing resumes.
    - `annual_lp`: solves the full year as one LP without unit commitment
      (`run.mode: annual`), with the optimised capacities as decision
      variables. Each optimised capacity gets one copy per week for its
