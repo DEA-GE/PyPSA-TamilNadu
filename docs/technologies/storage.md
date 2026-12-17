@@ -6,7 +6,10 @@ Batteries are a scenario technology; the base model has none (apart from the
 Kadamparai pumped-storage plant). They are PyPSA storage units with a fixed
 energy-to-power ratio, connected to a balancing-area bus; scenarios set or
 optimise their power capacity per area (`config/scenarios/battery.yaml`
-optimises it in all nine). They appear in the results as `battery`. The
+optimises it in the four areas of TNGECL's standalone battery tenders,
+Tirunelveli, Trichy, Madurai and Coimbatore: at least the tendered power in
+each, 375, 200, 100 and 200 MW, and at most the 2.5 GW of the Tamil Nadu BESS
+Policy 2026 in all). They appear in the results as `battery`. The
 parameters in `config/technologies.yaml` describe the battery Tamil Nadu is
 procuring: a standalone, grid-connected, 2-hour lithium-ion system.
 
@@ -19,9 +22,8 @@ procuring: a standalone, grid-connected, 2-hour lithium-ion system.
 | `capital_cost` | INR 2,760,000 per MW per year | INR 2.3 lakh per MW per month, the IEEFA-JMK indicative viable benchmark for 2-hour standalone tariffs; 2025–26 tenders cleared at INR 1.78–2.40 lakh (RVUNL 1.775, GUVNL 1.85–1.89 and 2.10, SJVN 1.97). A capacity tariff pays the developer's capital, O&M and return, so it is the annualised cost per MW of a 2-hour system |
 
 The capital cost is per MW of a 2-hour battery. For a 4-hour battery change
-`max_hours` and `capital_cost` together. Capacities are optimised in the
-annual capacity-expansion LP of the scenario workflow
-([Scenarios](../09-scenarios.md)).
+`max_hours` and `capital_cost` together. Capacities are sized in the
+scenario workflow ([Scenarios](../09-scenarios.md)).
 
 Sources:
 

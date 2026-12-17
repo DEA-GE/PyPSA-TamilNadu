@@ -7,7 +7,8 @@ The model has two kinds of scenario, which are not mixed:
 - **Operation scenarios** set how plants and trades are dispatched: on cost
   as far as the data allow, or as Tamil Nadu ran them in FY2025-26.
 - **Investment scenarios** add technologies on top of an operation scenario:
-  batteries in any balancing area and offshore wind off Tirunelveli. Their
+  batteries in the four areas of Tamil Nadu's battery tenders and offshore
+  wind off Tirunelveli. Their
   assumptions are in [Battery storage](technologies/storage.md) and
   [Offshore wind](technologies/wind.md#offshore-wind-scenario).
 
@@ -69,7 +70,7 @@ in `config/scenarios/`; add a scenario by adding a file there.
 | File | Scenario |
 | --- | --- |
 | `baseline.yaml` | The model on the operation scenario, without added technologies |
-| `battery.yaml` | Baseline plus 2-hour lithium-ion batteries, capacity optimised in all nine balancing areas |
+| `battery.yaml` | Baseline plus 2-hour lithium-ion batteries, capacity optimised in Tirunelveli, Trichy, Madurai and Coimbatore (the TNGECL tender areas), at least the tendered power in each and at most 2.5 GW in all (Tamil Nadu BESS Policy 2026) |
 | `offshore_wind.yaml` | Baseline plus offshore wind (IEA 15 MW turbines) in Tirunelveli |
 | `battery_offshore_wind.yaml` | Baseline plus both |
 
