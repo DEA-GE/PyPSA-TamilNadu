@@ -344,6 +344,30 @@ def pass_through_mw(network: pypsa.Network) -> pd.DataFrame:
     return pd.DataFrame(flows)
 
 
+def pass_through_charged_mw(network: pypsa.Network) -> pd.DataFrame:
+    """Flow that the pass-through charge applies to in a solved network (MW per neighbour).
+
+    What a neighbour sends into Tamil Nadu above its own net scheduled supply and
+    its exchange purchases, as in :func:`add_pass_through_block`.
+    """
+    into, _ = ties(network)
+    links = network.links
+    tn = set(network.buses.index[network.buses.kind.astype(str).isin(TN_KINDS)])
+    snapshots = pd.DatetimeIndex(network.snapshots)
+    flows = {}
+    for bus in sorted(set(links.loc[into, "bus0"])):
+        outflow = network.links_t.p0.reindex(columns=into[links.loc[into, "bus0"].eq(bus)], fill_value=0.0).sum(axis=1)
+        feeds = links.index[links.bus1.eq(bus) & ~links.bus0.isin(tn)]
+        if len(feeds):
+            delivered = network.links_t.p0.reindex(columns=feeds, fill_value=0.0).mul(links.loc[feeds, "efficiency"])
+            outflow = outflow - delivered.sum(axis=1)
+        generators = network.generators.index[network.generators.bus.eq(bus)]
+        if len(generators):
+            outflow = outflow - network.generators_t.p.reindex(columns=generators, fill_value=0.0).sum(axis=1)
+        flows[bus] = (outflow - scheduled_supply_mw(network, bus, snapshots)).clip(lower=0.0)
+    return pd.DataFrame(flows, index=snapshots)
+
+
 def add_drawal_limit(network: pypsa.Network, snapshots: pd.DatetimeIndex) -> None:
     """extra_functionality hook: Tamil Nadu's drawal <= declared limit in every
     snapshot, and the neighbour pass-through block when it is set."""

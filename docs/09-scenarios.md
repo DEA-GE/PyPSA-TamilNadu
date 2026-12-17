@@ -136,19 +136,39 @@ For each scenario the workflow:
    the scenario's technologies, and saves them to
    `results/scenarios/<operation>/<scenario>/maintenance_schedule.csv`; both runs below use
    it, so scenarios with the same outage settings share the same dates.
-1. **Capacity expansion** (only if a site is `optimise`): solves the full year
-   as one LP without unit commitment (`run.mode: annual`), with the optimised
-   capacities as decision variables, and saves the chosen capacities to
-   `results/scenarios/<operation>/<scenario>/optimised_capacities.csv`. Rolling, monthly and
-   selected-week runs solve periods separately and could not choose one
-   capacity for the year, so capacities are sized in this one continuous LP.
-   Each optimised capacity gets one copy per week for its hourly limits
-   (`scripts/capacity_periods.py`; copy at most the capacity, 0.01 INR per MW
-   and week): one variable in all 26,280 hourly battery limits is a dense
-   column that stalls interior-point solvers. With `solver.lp_method=hipo`,
-   `config/workflow.yaml` also sets HiPO's normal equations and a 1e-5 gap for
-   this LP; HiPO can still stall on it and hand it to IPX
-   ([HiPO](07-running-the-model.md#hipo-optional)).
+1. **Capacity expansion** (only if a site is `optimise`): chooses the
+   capacities and saves them to
+   `results/scenarios/<operation>/<scenario>/optimised_capacities.csv`.
+   `capacity_expansion.method` in `config/workflow.yaml` sets how:
+   - `rolling` (the default): repeated runs of the scenario's own operation
+     (the rolling year) with the capacities fixed, moved by a trust-region
+     cutting-plane method (`scripts/rolling_sizing.py`) until each built site
+     earns its annualised cost and no unbuilt site would. Each run gives, for
+     every month, the operating cost and the value of one more MW at each
+     site: a built battery's revenue per MW at the price of its bus (by LP
+     duality the rent on its capacity), or for one not built what a marginal
+     1 MW battery would earn there. A master LP over these cuts proposes the
+     next capacities within a box around the best point so far; the sizing
+     stops when the predicted saving is below 1e-5 of the total cost (about
+     3 million INR a year). The baseline's operation run is the first point
+     (zero capacity, `rolling.zero_run`), and battery_offshore_wind starts
+     from the battery scenario's capacities (`rolling.start_from`). The runs
+     and `sizing_history.csv` are in
+     `results/scenarios/<operation>/<scenario>/sizing/`. A tn_practice year
+     takes about 13 minutes with HiPO, and a sizing typically 5 to 15 runs.
+     The capacities are sized on the model that operates them (weekly
+     windows with a look-ahead day), not on a year of perfect foresight.
+   - `annual_lp`: solves the full year as one LP without unit commitment
+     (`run.mode: annual`), with the optimised capacities as decision
+     variables. Each optimised capacity gets one copy per week for its
+     hourly limits (`scripts/capacity_periods.py`; copy at most the capacity,
+     0.01 INR per MW and week): one variable in all 26,280 hourly battery
+     limits is a dense column that stalls interior-point solvers. With
+     `solver.lp_method=hipo`, `config/workflow.yaml` also sets HiPO's normal
+     equations and a 1e-5 gap for this LP. For the tn_practice battery
+     scenario neither HiPO (which stalls and hands the LP to IPX) nor IPX
+     solved it within 9 hours in December 2026
+     ([HiPO](07-running-the-model.md#hipo-optional)).
 2. **Operation**: runs the scenario's own settings (here the rolling year with
    relaxed unit commitment) with those capacities fixed
    (`technologies.fixed_capacities`). Results and the report are in
@@ -194,4 +214,12 @@ expansion first:
 python scripts/run_model.py config/scenarios/battery.yaml --set run.mode=annual --set formulation.unit_commitment=none --set run.name=battery_capacity --summary capacity.yaml
 python scripts/workflow/extract_capacities.py capacity.yaml battery_capacities.csv
 python scripts/run_model.py config/scenarios/battery.yaml --set technologies.fixed_capacities=battery_capacities.csv
+```
+
+or, sized on the rolling model as the workflow does (the `--set` values are
+the operation scenario and any workflow overrides):
+
+```powershell
+python scripts/workflow/size_capacities_rolling.py config/scenarios/battery.yaml sizing.yaml battery_capacities.csv --work-dir sizing --set run.operation=tn_practice --set solver.lp_method=hipo
+python scripts/run_model.py config/scenarios/battery.yaml --set run.operation=tn_practice --set solver.lp_method=hipo --set technologies.fixed_capacities=battery_capacities.csv
 ```

@@ -210,7 +210,12 @@ INR of a 300 billion INR year, the annual cost of about 1 MW of battery)
 when HiPO gets there. Both are annual-only
 settings, `solver.hipo_system` (`Default` = augmented, `normaleq`, `choose`)
 and `solver.ipm_optimality_tolerance` (`Default` = 1e-7), which
-`config/workflow.yaml` sets for the capacity-expansion run.
+`config/workflow.yaml` sets for the capacity-expansion run. IPX from scratch
+on the LP with the copies (no dense columns) was at iteration 54, still at a
+0.6 gap, after 8.7 hours (the no-battery annual LPs took 115 to 163
+iterations in 3.6 to 4.7 hours); the workflow therefore sizes capacities on
+the rolling model by default (`capacity_expansion.method: rolling`,
+[Scenarios](09-scenarios.md)).
 
 The full-UC MIP is path-dependent, so one week's time is not a verdict; with
 HiPO its schedule was 0.18% cheaper. A neighbour bus can get a different but

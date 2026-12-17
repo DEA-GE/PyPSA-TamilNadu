@@ -27,8 +27,34 @@ baseline_scenario: baseline
 overrides: []
 
 capacity_expansion:
-  # Scenarios with capacity_mw: optimise first solve one annual LP without
-  # unit commitment to choose those capacities. Extra settings for that run.
+  # How scenarios with capacity_mw: optimise choose those capacities:
+  #   rolling    repeated rolling operation runs with the capacities fixed,
+  #              moved by cutting planes until each built site earns its
+  #              annualised cost (scripts/rolling_sizing.py); every run is
+  #              the scenario's own operation run (about 12 min for a
+  #              tn_practice year with HiPO), typically 5-15 runs;
+  #   annual_lp  one annual LP without unit commitment. For the tn_practice
+  #              battery scenario neither HiPO nor IPX solved it in 9 h (Dec 2026).
+  method: rolling
+  # method: rolling. radius: first step per site, MW (it doubles after good
+  # steps and halves after poor ones); max_iterations: most runs, the first
+  # point included; tolerance: stop when the predicted saving is below this
+  # share of the total cost (1e-5 is about 3 M INR a year).
+  # zero_run: per scenario, the scenario that is the same without the
+  # optimised sites; its operation run is the first point (zero capacity),
+  # so it is not run twice. start_from: per scenario, the scenario whose
+  # optimised capacities are the first point (a warm start).
+  rolling:
+    radius: 500
+    max_iterations: 15
+    tolerance: 1.0e-5
+    zero_run:
+      battery: baseline
+    start_from:
+      battery_offshore_wind: battery
+  # method: rolling. Extra settings for the sizing runs, after "overrides" below.
+  rolling_overrides: []
+  # method: annual_lp. Extra settings for the annual LP.
   # The two solver settings take effect only with solver.lp_method=hipo: HiPO's
   # normal equations, stopped at a 1e-5 gap, solved the battery LP in about
   # 15 min in one run; HiPO's path varies, and a run that stalls (another at
@@ -36,7 +62,7 @@ capacity_expansion:
   overrides:
     - solver.hipo_system=normaleq
     - solver.ipm_optimality_tolerance=1.0e-5
-  # Build the results report for the capacity-expansion run as well.
+  # method: annual_lp. Build the results report for the annual LP as well.
   analysis: false
 
 # Cores reserved per run when Snakemake schedules runs side by side (each run

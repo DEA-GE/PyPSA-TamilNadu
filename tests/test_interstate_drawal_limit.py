@@ -204,3 +204,13 @@ def test_charged_pass_through_runs_only_when_it_pays_for_the_charge():
     assert drawal.pass_through_mw(dear)["N"].max() == pytest.approx(0.0, abs=1e-6)
     with pytest.raises(drawal.DrawalLimitError, match="charge"):
         drawal.validate_section({"pass_through": "charged", "pass_through_charge_inr_per_mwh": -1})
+
+
+def test_charged_flow_of_a_solved_network_prices_to_the_objective():
+    # The flow pass_through_charged_mw reads back is what the solve paid the charge on.
+    n = two_area_network(internal_mw=100.0, scheduled_supply=200.0)
+    objective = solve(n, "charged", charge=1000.0)
+    charged = drawal.pass_through_charged_mw(n)["N"]
+    assert charged.min() > 500.0
+    fuel = float((n.generators_t.p * n.generators.marginal_cost).sum().sum())
+    assert fuel + 1000.0 * charged.sum() == pytest.approx(objective, rel=1e-6)

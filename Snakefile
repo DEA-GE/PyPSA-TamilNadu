@@ -16,9 +16,13 @@ For each scenario:
    the coal units' maintenance dates once, on the base network without the
    scenario's technologies, and saves them to
    <results_dir>/<scenario>/maintenance_schedule.csv; both runs below use it;
-1. capacity_expansion (only if a site has capacity_mw: optimise): one annual
-   LP without unit commitment chooses those capacities, which are saved to
-   <results_dir>/<scenario>/optimised_capacities.csv;
+1. capacity_expansion (only if a site has capacity_mw: optimise): chooses
+   those capacities and saves them to
+   <results_dir>/<scenario>/optimised_capacities.csv; with
+   capacity_expansion.method: annual_lp one annual LP without unit
+   commitment, with method: rolling repeated rolling operation runs with the
+   capacities fixed (cutting planes, scripts/rolling_sizing.py; runs in
+   <results_dir>/<scenario>/sizing/);
 2. operation: the scenario's own run (mode, unit commitment, ...), with the
    optimised capacities fixed, writes its results and report under
    <results_dir>/<scenario>/;
@@ -173,10 +177,30 @@ rule maintenance_schedule:
         )
 
 
+def _rolling_option(name, scenario):
+    """capacity_expansion.rolling.<name>[scenario]: another scenario, or None."""
+    if EXPANSION.get("method", "annual_lp") != "rolling":
+        return None
+    return ((EXPANSION.get("rolling") or {}).get(name) or {}).get(scenario)
+
+
+def _sizing_input(wildcards):
+    """Runs the rolling sizing builds on: the zero-capacity run and the starting capacities."""
+    files = []
+    zero = _rolling_option("zero_run", wildcards.scenario)
+    if zero:
+        files.append(RESULTS / zero / "operation.yaml")
+    start = _rolling_option("start_from", wildcards.scenario)
+    if start:
+        files.append(RESULTS / start / "optimised_capacities.csv")
+    return files
+
+
 rule capacity_expansion:
     input:
         files=scenario_inputs,
         schedule=_schedule_input,
+        sizing=_sizing_input,
     output:
         summary=RESULTS / "{scenario}" / "capacity_expansion.yaml",
         capacities=RESULTS / "{scenario}" / "optimised_capacities.csv",
@@ -191,13 +215,40 @@ rule capacity_expansion:
             *_schedule_override(wildcards.scenario),
             *(EXPANSION.get("overrides") or []),
         ],
+        # method: rolling sizes on the operation run itself (the same overrides
+        # as rule operation, plus the method's own); see scripts/rolling_sizing.py.
+        rolling=lambda wildcards: [
+            *OPERATION_OVERRIDES,
+            *_schedule_override(wildcards.scenario),
+            *OVERRIDES,
+            *(EXPANSION.get("rolling_overrides") or []),
+        ],
     threads: THREADS
     run:
-        run_model(_scenario_file(wildcards.scenario), params.overrides, output.summary)
-        subprocess.run(
-            [sys.executable, "scripts/workflow/extract_capacities.py", output.summary, output.capacities],
-            check=True,
-        )
+        if EXPANSION.get("method", "annual_lp") == "rolling":
+            options = EXPANSION.get("rolling") or {}
+            command = [
+                sys.executable, "scripts/workflow/size_capacities_rolling.py",
+                str(_scenario_file(wildcards.scenario)), str(output.summary), str(output.capacities),
+                "--work-dir", str(RESULTS / wildcards.scenario / "sizing"),
+                *[argument for item in params.rolling for argument in ("--set", item)],
+            ]
+            for key in ("radius", "max_iterations", "tolerance"):
+                if options.get(key) is not None:
+                    command += [f"--{key.replace('_', '-')}", str(options[key])]
+            zero = _rolling_option("zero_run", wildcards.scenario)
+            if zero:
+                command += ["--zero-run", str(RESULTS / zero / "operation.yaml")]
+            start = _rolling_option("start_from", wildcards.scenario)
+            if start:
+                command += ["--start", str(RESULTS / start / "optimised_capacities.csv")]
+            subprocess.run(command, check=True)
+        else:
+            run_model(_scenario_file(wildcards.scenario), params.overrides, output.summary)
+            subprocess.run(
+                [sys.executable, "scripts/workflow/extract_capacities.py", output.summary, output.capacities],
+                check=True,
+            )
 
 
 rule operation:
